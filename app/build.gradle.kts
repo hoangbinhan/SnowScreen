@@ -21,7 +21,25 @@ android {
     }
 
     buildTypes {
+        // Debug always uses Google's official TEST ids -> never risk an invalid-traffic ban while developing.
+        debug {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
+        }
         release {
+            // Real ids come from ~/.gradle/gradle.properties (or gradle.properties); fall back to test ids.
+            fun prop(name: String, fallback: String) = (findProperty(name) as String?) ?: fallback
+            manifestPlaceholders["admobAppId"] =
+                prop("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
+            buildConfigField("String", "ADMOB_BANNER_ID",
+                "\"${prop("ADMOB_BANNER_ID", "ca-app-pub-3940256099942544/9214589741")}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID",
+                "\"${prop("ADMOB_INTERSTITIAL_ID", "ca-app-pub-3940256099942544/1033173712")}\"")
+            buildConfigField("String", "ADMOB_REWARDED_ID",
+                "\"${prop("ADMOB_REWARDED_ID", "ca-app-pub-3940256099942544/5224354917")}\"")
+
             // R8: minify + obfuscate + resource shrink. Mapping file is written to
             // app/build/outputs/mapping/release/mapping.txt (also bundled in the .aab) for Play Console.
             optimization {
@@ -40,6 +58,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -48,6 +67,10 @@ dependencies {
     implementation("com.google.firebase:firebase-analytics")
 
     implementation("com.android.billingclient:billing-ktx:8.0.0")
+
+    // AdMob + UMP (GDPR/consent form). Check for newer versions on Maven before release.
+    implementation("com.google.android.gms:play-services-ads:24.4.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

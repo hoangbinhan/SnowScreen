@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +55,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.hoangbinhan.snowscreen.ads.AdManager
+import com.hoangbinhan.snowscreen.ads.BannerAd
 import com.hoangbinhan.snowscreen.billing.BillingManager
 import com.hoangbinhan.snowscreen.billing.ProPreferences
 import com.hoangbinhan.snowscreen.model.WeatherMode
@@ -67,6 +70,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var proPreferences: ProPreferences
     private lateinit var billingManager: BillingManager
+    private lateinit var adManager: AdManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // App background is always dark, so keep light (white) system bar icons regardless of system theme.
@@ -79,6 +83,10 @@ class MainActivity : ComponentActivity() {
         billingManager = BillingManager(this, proPreferences)
         billingManager.startConnection()
 
+        // Pro users never get ads: AdManager re-checks this on every load/show.
+        adManager = AdManager(applicationContext) { billingManager.isProUnlocked.value }
+        adManager.initialize(this)
+
         setContent {
             SnowScreenTheme {
                 Surface(
@@ -87,6 +95,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     SnowControlScreen(
                         billingManager = billingManager,
+                        adManager = adManager,
                         onCheckOverlayPermission = { checkOverlayPermission() },
                         hasOverlayPermission = { hasOverlayPermission() },
                         onCheckUsageStatsPermission = { checkUsageStatsPermission() },
@@ -164,6 +173,7 @@ fun loadAssetImage(context: Context, path: String): ImageBitmap? {
 @Composable
 fun SnowControlScreen(
     billingManager: BillingManager,
+    adManager: AdManager,
     onCheckOverlayPermission: () -> Unit,
     hasOverlayPermission: () -> Boolean,
     onCheckUsageStatsPermission: () -> Unit,
@@ -181,8 +191,20 @@ fun SnowControlScreen(
     ) { }
     var showGuideDialog by remember { mutableStateOf(!hasPermission) }
 
-    val isProUnlocked by billingManager.isProUnlocked.collectAsState()
+    val isPro by billingManager.isProUnlocked.collectAsState()
+    val adsReady by adManager.adsReady.collectAsState()
+    val rewardedReady by adManager.rewardedReady.collectAsState()
+    val productDetails by billingManager.productDetails.collectAsState()
+    // Localized price from Google Play (null until the product is loaded)
+    val priceText = productDetails?.oneTimePurchaseOfferDetails?.formattedPrice
+    val showAds = !isPro && adsReady
     var showProDialog by remember { mutableStateOf(false) }
+
+    // Rewarded ad => Configuration unlocked for this app session only (survives rotation, resets on a fresh launch).
+    // Pro stays the permanent unlock and removes ads.
+    var rewardActive by rememberSaveable { mutableStateOf(false) }
+    val isProUnlocked = isPro || rewardActive
+    val activity = context as? android.app.Activity
 
     // Lifecycle observer to auto-detect when user returns from Settings page after granting permission
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -294,6 +316,7 @@ fun SnowControlScreen(
 
     if (showProDialog) {
         ProUnlockDialog(
+            priceText = priceText,
             onDismiss = { showProDialog = false },
             onUnlockClick = {
                 onRequestPurchase()
@@ -302,7 +325,23 @@ fun SnowControlScreen(
             onRestoreClick = {
                 billingManager.queryPurchases()
                 showProDialog = false
-            }
+            },
+            // Shown whenever ads are enabled; button is disabled with a "loading" label until the ad is ready.
+            adLoading = !rewardedReady,
+            onWatchAdClick = if (showAds && activity != null) {
+                {
+                    showProDialog = false
+                    adManager.showRewarded(
+                        activity,
+                        onReward = {
+                            rewardActive = true
+                        },
+                        onUnavailable = {
+                            android.widget.Toast.makeText(context, "Ad not available, try again later", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+            } else null
         )
     }
 
@@ -402,6 +441,8 @@ fun SnowControlScreen(
 
                         if (isRunning) {
                             stopService()
+                            // Natural break: user finished a snow session. Capped inside AdManager.
+                            activity?.let { adManager.maybeShowInterstitial(it) }
                         } else {
                             val allDisabled = !enableDendrite && !enableHexagon && !enableStar && !enableCluster &&
                                               !enableDiamond && !enableStar12 && !enableCross && !enableDust
@@ -889,7 +930,7 @@ fun SnowControlScreen(
                             ),
                             shape = RoundedCornerShape(14.dp)
                         ) {
-                            Text("🔒 Unlock Configuration Pro", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("🔒 Unlock Configuration", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
                         }
                     }
                 }
@@ -905,7 +946,20 @@ fun SnowControlScreen(
                 fontWeight = FontWeight.Normal
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(if (showAds) 80.dp else 16.dp))
+        }
+
+        // Anchored banner at the bottom; removed entirely for Pro users.
+        if (showAds) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(Color(0xFF0B132B))
+                    .navigationBarsPadding()
+            ) {
+                BannerAd()
+            }
         }
     }
 }
