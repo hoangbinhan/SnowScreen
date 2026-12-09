@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -14,10 +16,27 @@ android {
         applicationId = "com.hoangbinhan.snowscreen"
         minSdk = 24
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 8
+        versionName = "1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Upload-key signing. Secrets live in <project root>/keystore.properties, which is gitignored:
+    //   storeFile, storePassword, keyAlias, keyPassword
+    val keystoreProps = Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    signingConfigs {
+        if (keystoreProps.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -29,6 +48,7 @@ android {
             buildConfigField("String", "ADMOB_REWARDED_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
         }
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             // Real ids come from ~/.gradle/gradle.properties (or gradle.properties); fall back to test ids.
             fun prop(name: String, fallback: String) = (findProperty(name) as String?) ?: fallback
             manifestPlaceholders["admobAppId"] =
