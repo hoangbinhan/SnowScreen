@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,6 +62,7 @@ import com.hoangbinhan.snowscreen.ads.BannerAd
 import com.hoangbinhan.snowscreen.billing.BillingManager
 import com.hoangbinhan.snowscreen.billing.ProPreferences
 import com.hoangbinhan.snowscreen.model.WeatherMode
+import com.hoangbinhan.snowscreen.review.ReviewPrompter
 import com.hoangbinhan.snowscreen.service.SnowService
 import com.hoangbinhan.snowscreen.ui.ProUnlockDialog
 import com.hoangbinhan.snowscreen.ui.theme.SnowScreenTheme
@@ -71,6 +74,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var proPreferences: ProPreferences
     private lateinit var billingManager: BillingManager
     private lateinit var adManager: AdManager
+    private lateinit var reviewPrompter: ReviewPrompter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // App background is always dark, so keep light (white) system bar icons regardless of system theme.
@@ -87,6 +91,12 @@ class MainActivity : ComponentActivity() {
         adManager = AdManager(applicationContext) { billingManager.isProUnlocked.value }
         adManager.initialize(this)
 
+        // One-time rating prompt: only on a real app open (not rotation), after the UI has settled.
+        reviewPrompter = ReviewPrompter(this)
+        if (savedInstanceState == null) {
+            window.decorView.postDelayed({ reviewPrompter.maybeRequestReview(this) }, 2_000L)
+        }
+
         setContent {
             SnowScreenTheme {
                 Surface(
@@ -96,6 +106,7 @@ class MainActivity : ComponentActivity() {
                     SnowControlScreen(
                         billingManager = billingManager,
                         adManager = adManager,
+                        reviewPrompter = reviewPrompter,
                         onCheckOverlayPermission = { checkOverlayPermission() },
                         hasOverlayPermission = { hasOverlayPermission() },
                         onCheckUsageStatsPermission = { checkUsageStatsPermission() },
@@ -174,6 +185,7 @@ fun loadAssetImage(context: Context, path: String): ImageBitmap? {
 fun SnowControlScreen(
     billingManager: BillingManager,
     adManager: AdManager,
+    reviewPrompter: ReviewPrompter,
     onCheckOverlayPermission: () -> Unit,
     hasOverlayPermission: () -> Boolean,
     onCheckUsageStatsPermission: () -> Unit,
@@ -193,6 +205,7 @@ fun SnowControlScreen(
 
     val isPro by billingManager.isProUnlocked.collectAsState()
     val adsReady by adManager.adsReady.collectAsState()
+    val privacyOptionsRequired by adManager.privacyOptionsRequired.collectAsState()
     val rewardedReady by adManager.rewardedReady.collectAsState()
     val productDetails by billingManager.productDetails.collectAsState()
     // Localized price from Google Play (null until the product is loaded)
@@ -373,7 +386,7 @@ fun SnowControlScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Snow Screen",
                         style = MaterialTheme.typography.headlineMedium,
@@ -391,18 +404,38 @@ fun SnowControlScreen(
                     isPaused -> "PAUSED" to Color(0xFFFFB74D)
                     else -> "ON" to Color(0xFF69F0AE)
                 }
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = statusColor.copy(alpha = 0.15f),
-                    border = BorderStroke(1.dp, statusColor.copy(alpha = 0.5f))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    // Manual "Rate app" button: always available, opens the Play Store listing.
+                    val rateColor = Color(0xFFFFD54F)
+                    Surface(
+                        onClick = { ReviewPrompter.openStorePage(context) },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .semantics { contentDescription = "Rate Snow Screen" },
+                        shape = CircleShape,
+                        color = rateColor.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, rateColor.copy(alpha = 0.5f))
                     ) {
-                        Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
-                        Text(statusText, color = statusColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("★", color = rateColor, fontSize = 18.sp)
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = statusColor.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, statusColor.copy(alpha = 0.5f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
+                            Text(statusText, color = statusColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                        }
                     }
                 }
             }
@@ -478,6 +511,7 @@ fun SnowControlScreen(
                                 context.startService(intent)
                             }
                             isRunning = true
+                            reviewPrompter.recordStart()
                         }
                     },
                     modifier = Modifier.fillMaxSize(),
@@ -945,6 +979,17 @@ fun SnowControlScreen(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal
             )
+
+            // Required in the EEA/UK/CH so users can change or withdraw their ad consent at any time.
+            if (privacyOptionsRequired && activity != null) {
+                TextButton(onClick = { adManager.showPrivacyOptions(activity) }) {
+                    Text(
+                        text = "Privacy settings",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(if (showAds) 80.dp else 16.dp))
         }

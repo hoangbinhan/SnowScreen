@@ -6,6 +6,8 @@
    See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
+    <!-- One-time review prompt state must reset on reinstall, so it is never restored from a backup. -->
+    <exclude domain="sharedpref" path="snow_screen_review_prefs.xml" />
     <!--
    <include domain="sharedpref" path="."/>
    <exclude domain="sharedpref" path="device.xml"/>

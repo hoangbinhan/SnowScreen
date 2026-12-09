@@ -12,6 +12,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -59,25 +60,57 @@ class AdManager(
     /** True once consent is resolved and the SDK started; banner waits for this. */
     val adsReady: StateFlow<Boolean> = _adsReady.asStateFlow()
 
+    private val _privacyOptionsRequired = MutableStateFlow(false)
+    /** True when UMP says the user must be able to reopen the consent form (EEA/UK/CH). Drives the "Privacy settings" button. */
+    val privacyOptionsRequired: StateFlow<Boolean> = _privacyOptionsRequired.asStateFlow()
+
     /** Call from Activity.onCreate. */
     fun initialize(activity: Activity) {
         if (isPro()) return
         val consent = UserMessagingPlatform.getConsentInformation(activity)
-        val params = ConsentRequestParameters.Builder().build()
+        val params = ConsentRequestParameters.Builder().apply {
+            // Debug builds on a test device/emulator pretend to be in the EEA so the consent form and the
+            // "Privacy settings" button can be tested. Release builds use the real location.
+            if (BuildConfig.DEBUG) {
+                setConsentDebugSettings(
+                    ConsentDebugSettings.Builder(activity)
+                        .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
+                        .build()
+                )
+            }
+        }.build()
         consent.requestConsentInfoUpdate(
             activity, params,
             {
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
                     // Errors are non-fatal: canRequestAds() still reflects last known consent.
+                    refreshPrivacyOptions(consent)
                     if (consent.canRequestAds()) startAds()
                 }
             },
             { /* consent info update failed: fall back to previously stored consent */
+                refreshPrivacyOptions(consent)
                 if (consent.canRequestAds()) startAds()
             }
         )
         // Returning users with stored consent can start immediately.
+        refreshPrivacyOptions(consent)
         if (consent.canRequestAds()) startAds()
+    }
+
+    /** Reopens the consent form so the user can change or withdraw their choice. */
+    fun showPrivacyOptions(activity: Activity) {
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) {
+            // Errors are non-fatal; re-read the stored state either way.
+            val consent = UserMessagingPlatform.getConsentInformation(activity)
+            refreshPrivacyOptions(consent)
+            if (!isPro() && consent.canRequestAds()) startAds()
+        }
+    }
+
+    private fun refreshPrivacyOptions(consent: ConsentInformation) {
+        _privacyOptionsRequired.value = consent.privacyOptionsRequirementStatus ==
+            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
     }
 
     private fun startAds() {

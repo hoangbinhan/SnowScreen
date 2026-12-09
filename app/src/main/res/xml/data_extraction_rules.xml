@@ -5,6 +5,8 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
+        <!-- One-time review prompt state must reset on reinstall, so it is never restored from a backup. -->
+        <exclude domain="sharedpref" path="snow_screen_review_prefs.xml" />
         <!-- TODO: Use <include> and <exclude> to control what is backed up.
         <include .../>
         <exclude .../>

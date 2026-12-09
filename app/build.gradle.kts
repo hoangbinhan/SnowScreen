@@ -16,8 +16,8 @@ android {
         applicationId = "com.hoangbinhan.snowscreen"
         minSdk = 24
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.6"
+        versionCode = 9
+        versionName = "1.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -87,6 +87,9 @@ dependencies {
     implementation("com.google.firebase:firebase-analytics")
 
     implementation("com.android.billingclient:billing-ktx:8.0.0")
+
+    // Google Play In-App Review (one-time rating prompt).
+    implementation("com.google.android.play:review-ktx:2.0.2")
 
     // AdMob + UMP (GDPR/consent form). Check for newer versions on Maven before release.
     implementation("com.google.android.gms:play-services-ads:24.4.0")
