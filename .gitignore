@@ -16,3 +16,11 @@ local.properties
 keystore.properties
 *.jks
 *.keystore
+
+# Logs
+logcat*.txt
+*.log
+
+# Build / packaging outputs
+/app/release/
+/web/extension/*.zip
