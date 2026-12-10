@@ -248,6 +248,7 @@ fun SnowControlScreen(
     var enableStar12 by remember { mutableStateOf(saved.enableStar12) }
     var enableCross by remember { mutableStateOf(saved.enableCross) }
     var enableDust by remember { mutableStateOf(saved.enableDust) }
+    var enableNaturalSnow by remember { mutableStateOf(saved.enableNaturalSnow) }
 
     var selectedWeather by remember { mutableStateOf(saved.weatherMode) }
 
@@ -277,31 +278,54 @@ fun SnowControlScreen(
         isPaused = false
     }
 
+    fun currentSnowSettings() = SnowSettings(
+        flakeCount = flakeCount.toInt(),
+        speedMultiplier = speed,
+        sizeMultiplier = size,
+        wind = wind,
+        sensorTiltEnabled = tiltEnabled,
+        randomWindGusts = gustsEnabled,
+        enableDendrite = enableDendrite,
+        enableHexagon = enableHexagon,
+        enableStar = enableStar,
+        enableCluster = enableCluster,
+        enableDiamond = enableDiamond,
+        enableStar12 = enableStar12,
+        enableCross = enableCross,
+        enableDust = enableDust,
+        enableNaturalSnow = enableNaturalSnow,
+        weatherMode = selectedWeather
+    )
+
+    fun areAllShapesDisabled(): Boolean =
+        !enableDendrite && !enableHexagon && !enableStar && !enableCluster &&
+            !enableDiamond && !enableStar12 && !enableCross && !enableDust &&
+            !enableNaturalSnow
+
+    fun Intent.putSnowExtras(settings: SnowSettings) {
+        putExtra(SnowService.EXTRA_FLAKE_COUNT, settings.flakeCount)
+        putExtra(SnowService.EXTRA_SPEED, settings.speedMultiplier)
+        putExtra(SnowService.EXTRA_SIZE, settings.sizeMultiplier)
+        putExtra(SnowService.EXTRA_WIND, settings.wind)
+        putExtra(SnowService.EXTRA_TILT_ENABLED, settings.sensorTiltEnabled)
+        putExtra(SnowService.EXTRA_GUSTS_ENABLED, settings.randomWindGusts)
+        putExtra(SnowService.EXTRA_DENDRITE, settings.enableDendrite)
+        putExtra(SnowService.EXTRA_HEXAGON, settings.enableHexagon)
+        putExtra(SnowService.EXTRA_STAR, settings.enableStar)
+        putExtra(SnowService.EXTRA_CLUSTER, settings.enableCluster)
+        putExtra(SnowService.EXTRA_DIAMOND, settings.enableDiamond)
+        putExtra(SnowService.EXTRA_STAR12, settings.enableStar12)
+        putExtra(SnowService.EXTRA_CROSS, settings.enableCross)
+        putExtra(SnowService.EXTRA_DUST, settings.enableDust)
+        putExtra(SnowService.EXTRA_NATURAL_SNOW, settings.enableNaturalSnow)
+        putExtra(SnowService.EXTRA_WEATHER_MODE, settings.weatherMode.name)
+    }
+
     fun sendUpdate() {
-        snowPreferences.save(
-            SnowSettings(
-                flakeCount = flakeCount.toInt(),
-                speedMultiplier = speed,
-                sizeMultiplier = size,
-                wind = wind,
-                sensorTiltEnabled = tiltEnabled,
-                randomWindGusts = gustsEnabled,
-                enableDendrite = enableDendrite,
-                enableHexagon = enableHexagon,
-                enableStar = enableStar,
-                enableCluster = enableCluster,
-                enableDiamond = enableDiamond,
-                enableStar12 = enableStar12,
-                enableCross = enableCross,
-                enableDust = enableDust,
-                weatherMode = selectedWeather
-            )
-        )
+        val settings = currentSnowSettings()
+        snowPreferences.save(settings)
 
-        val allDisabled = !enableDendrite && !enableHexagon && !enableStar && !enableCluster &&
-                          !enableDiamond && !enableStar12 && !enableCross && !enableDust
-
-        if (allDisabled) {
+        if (areAllShapesDisabled()) {
             if (isRunning) {
                 stopService()
             }
@@ -311,20 +335,7 @@ fun SnowControlScreen(
         if (SnowService.isRunning) {
             val intent = Intent(context, SnowService::class.java).apply {
                 action = SnowService.ACTION_UPDATE
-                putExtra(SnowService.EXTRA_FLAKE_COUNT, flakeCount.toInt())
-                putExtra(SnowService.EXTRA_SPEED, speed)
-                putExtra(SnowService.EXTRA_SIZE, size)
-                putExtra(SnowService.EXTRA_WIND, wind)
-                putExtra(SnowService.EXTRA_TILT_ENABLED, tiltEnabled)
-                putExtra(SnowService.EXTRA_GUSTS_ENABLED, gustsEnabled)
-                putExtra(SnowService.EXTRA_DENDRITE, enableDendrite)
-                putExtra(SnowService.EXTRA_HEXAGON, enableHexagon)
-                putExtra(SnowService.EXTRA_STAR, enableStar)
-                putExtra(SnowService.EXTRA_CLUSTER, enableCluster)
-                putExtra(SnowService.EXTRA_DIAMOND, enableDiamond)
-                putExtra(SnowService.EXTRA_STAR12, enableStar12)
-                putExtra(SnowService.EXTRA_CROSS, enableCross)
-                putExtra(SnowService.EXTRA_DUST, enableDust)
+                putSnowExtras(settings)
             }
             context.startService(intent)
         }
@@ -487,29 +498,17 @@ fun SnowControlScreen(
                             // Natural break: user finished a snow session. Capped inside AdManager.
                             activity?.let { adManager.maybeShowInterstitial(it) }
                         } else {
-                            val allDisabled = !enableDendrite && !enableHexagon && !enableStar && !enableCluster &&
-                                              !enableDiamond && !enableStar12 && !enableCross && !enableDust
-                            if (allDisabled) {
+                            if (areAllShapesDisabled()) {
                                 Toast.makeText(context, "Turn on at least one snowflake shape", Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
 
+                            val settings = currentSnowSettings()
+                            snowPreferences.save(settings)
+
                             val intent = Intent(context, SnowService::class.java).apply {
                                 action = SnowService.ACTION_START
-                                putExtra(SnowService.EXTRA_FLAKE_COUNT, flakeCount.toInt())
-                                putExtra(SnowService.EXTRA_SPEED, speed)
-                                putExtra(SnowService.EXTRA_SIZE, size)
-                                putExtra(SnowService.EXTRA_WIND, wind)
-                                putExtra(SnowService.EXTRA_TILT_ENABLED, tiltEnabled)
-                                putExtra(SnowService.EXTRA_GUSTS_ENABLED, gustsEnabled)
-                                putExtra(SnowService.EXTRA_DENDRITE, enableDendrite)
-                                putExtra(SnowService.EXTRA_HEXAGON, enableHexagon)
-                                putExtra(SnowService.EXTRA_STAR, enableStar)
-                                putExtra(SnowService.EXTRA_CLUSTER, enableCluster)
-                                putExtra(SnowService.EXTRA_DIAMOND, enableDiamond)
-                                putExtra(SnowService.EXTRA_STAR12, enableStar12)
-                                putExtra(SnowService.EXTRA_CROSS, enableCross)
-                                putExtra(SnowService.EXTRA_DUST, enableDust)
+                                putSnowExtras(settings)
                             }
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
@@ -662,6 +661,20 @@ fun SnowControlScreen(
                         fontWeight = FontWeight.Bold,
                         color = iceOnSurfaceVariant
                     )
+
+                    ShapeToggleRow(
+                        flakeType = 8,
+                        title = "Natural Snowfall",
+                        subtitle = "Organic flakes, swirl & subtle bokeh",
+                        badge = "NEW",
+                        checked = enableNaturalSnow,
+                        onCheckedChange = {
+                            enableNaturalSnow = it
+                            sendUpdate()
+                        }
+                    )
+
+                    HorizontalDivider(color = Color(0xFF334155))
 
                     ShapeToggleRow(
                         flakeType = 0,
@@ -1194,6 +1207,14 @@ fun SnowflakePreviewIcon(flakeType: Int, modifier: Modifier = Modifier) {
                 7 -> {
                     drawCircle(color = surfaceColor, radius = r * 1.1f, center = center)
                 }
+                8 -> {
+                    // Natural Snowfall: multi-depth organic particles with subtle foreground bokeh halo
+                    drawCircle(color = surfaceColor.copy(alpha = 0.22f), radius = r * 1.45f, center = center)
+                    drawCircle(color = surfaceColor.copy(alpha = 0.9f), radius = r * 0.72f, center = Offset(center.x - r * 0.45f, center.y - r * 0.2f))
+                    drawCircle(color = surfaceColor.copy(alpha = 0.65f), radius = r * 0.48f, center = Offset(center.x + r * 0.7f, center.y - r * 0.65f))
+                    drawCircle(color = surfaceColor.copy(alpha = 0.75f), radius = r * 0.56f, center = Offset(center.x + r * 0.45f, center.y + r * 0.7f))
+                    drawCircle(color = surfaceColor.copy(alpha = 0.35f), radius = r * 0.32f, center = Offset(center.x - r * 0.85f, center.y + r * 0.85f))
+                }
             }
         }
     }
@@ -1205,6 +1226,7 @@ fun ShapeToggleRow(
     title: String,
     subtitle: String,
     checked: Boolean,
+    badge: String? = null,
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
@@ -1219,7 +1241,27 @@ fun ShapeToggleRow(
         ) {
             SnowflakePreviewIcon(flakeType = flakeType)
             Column {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = Color(0xFFE0F7FA))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = Color(0xFFE0F7FA))
+                    if (badge != null) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFF00BCD4).copy(alpha = 0.22f),
+                            border = BorderStroke(1.dp, Color(0xFF00BCD4).copy(alpha = 0.6f))
+                        ) {
+                            Text(
+                                text = badge,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF80D8FF)
+                            )
+                        }
+                    }
+                }
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
             }
         }

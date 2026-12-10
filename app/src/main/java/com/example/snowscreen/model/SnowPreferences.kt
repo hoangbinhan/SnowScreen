@@ -25,6 +25,7 @@ class SnowPreferences(context: Context) {
             enableStar12 = prefs.getBoolean(KEY_STAR12, defaults.enableStar12),
             enableCross = prefs.getBoolean(KEY_CROSS, defaults.enableCross),
             enableDust = prefs.getBoolean(KEY_DUST, defaults.enableDust),
+            enableNaturalSnow = prefs.getBoolean(KEY_NATURAL_SNOW, defaults.enableNaturalSnow),
             weatherMode = WeatherMode.entries.find { it.name == savedWeather } ?: defaults.weatherMode
         )
     }
@@ -45,6 +46,7 @@ class SnowPreferences(context: Context) {
             .putBoolean(KEY_STAR12, settings.enableStar12)
             .putBoolean(KEY_CROSS, settings.enableCross)
             .putBoolean(KEY_DUST, settings.enableDust)
+            .putBoolean(KEY_NATURAL_SNOW, settings.enableNaturalSnow)
             .putString(KEY_WEATHER_MODE, settings.weatherMode.name)
             .apply()
     }
@@ -65,6 +67,7 @@ class SnowPreferences(context: Context) {
         const val KEY_STAR12 = "shape_star12"
         const val KEY_CROSS = "shape_cross"
         const val KEY_DUST = "shape_dust"
+        const val KEY_NATURAL_SNOW = "shape_natural_snow"
         const val KEY_WEATHER_MODE = "weather_mode"
     }
 }

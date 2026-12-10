@@ -9,6 +9,10 @@ import android.os.PowerManager
 import android.view.Choreographer
 import android.view.View
 import com.hoangbinhan.snowscreen.model.SnowSettings
+import com.hoangbinhan.snowscreen.service.snow.SnowAtlas
+import com.hoangbinhan.snowscreen.service.snow.SnowConfigMapper
+import com.hoangbinhan.snowscreen.service.snow.SnowEngine
+import com.hoangbinhan.snowscreen.service.snow.SnowLayerRenderer
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -58,28 +62,78 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     private var currentGustWind = 0f
     private var tiltWind = 0f
 
+    private val dpDensity = resources.displayMetrics.density
+    private var mainEngine: SnowEngine? = null
+    private var mainRenderer: SnowLayerRenderer? = null
+    private var fgEngine: SnowEngine? = null
+    private var fgRenderer: SnowLayerRenderer? = null
+
     init {
         setBackgroundColor(Color.TRANSPARENT)
+        syncEngines(instant = true)
     }
 
     fun updateSettings(newSettings: SnowSettings) {
         settings = newSettings
+        if (!newSettings.sensorTiltEnabled) {
+            tiltWind = 0f
+        }
+        syncEngines(instant = false)
         adjustFlakeCount()
         invalidate()
     }
 
     fun updateTilt(tiltX: Float) {
-        if (settings.sensorTiltEnabled) {
+        val newTilt = if (settings.sensorTiltEnabled) {
             // Smooth sideways wind drift from sensor X axis tilt
-            val clampedTilt = (tiltX * 0.2f).coerceIn(-2.0f, 2.0f)
-            tiltWind = -clampedTilt
+            -(tiltX * 0.2f).coerceIn(-2.0f, 2.0f)
         } else {
-            tiltWind = 0f
+            0f
+        }
+        if (newTilt != tiltWind) {
+            tiltWind = newTilt
+            syncEngines(instant = false)
+        }
+    }
+
+    private fun syncEngines(instant: Boolean) {
+        val mapped = SnowConfigMapper.map(settings, tiltWind)
+
+        val mainCfg = mapped.mainConfig
+        if (mainCfg != null) {
+            val engine = mainEngine ?: SnowEngine(mainCfg, dpDensity, seed = 1).also {
+                mainEngine = it
+                if (width > 0 && height > 0) it.resize(width, height)
+            }
+            if (mainRenderer == null) {
+                mainRenderer = SnowLayerRenderer(SnowAtlas.createMain())
+            }
+            engine.setConfig(mainCfg, instant = instant)
+        } else {
+            mainEngine?.clear()
+        }
+
+        val bokehCfg = mapped.bokehConfig
+        if (bokehCfg != null) {
+            val engine = fgEngine ?: SnowEngine(bokehCfg, dpDensity, seed = 2).also {
+                fgEngine = it
+                if (width > 0 && height > 0) it.resize(width, height)
+            }
+            if (fgRenderer == null) {
+                fgRenderer = SnowLayerRenderer(SnowAtlas.createBokeh())
+            }
+            engine.setConfig(bokehCfg, instant = instant)
+        } else {
+            fgEngine?.clear()
         }
     }
 
     private fun adjustFlakeCount() {
-        val targetCount = settings.flakeCount
+        val targetCount = SnowConfigMapper.map(settings, tiltWind).classicCount
+        if (targetCount <= 0) {
+            snowflakes.clear()
+            return
+        }
         val width = width.toFloat().takeIf { it > 0f } ?: 1080f
         val height = height.toFloat().takeIf { it > 0f } ?: 1920f
 
@@ -144,10 +198,12 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         snowflakes.clear()
-        val count = settings.flakeCount
+        val count = SnowConfigMapper.map(settings, tiltWind).classicCount
         for (i in 0 until count) {
             snowflakes.add(createFlake(w.toFloat(), h.toFloat(), randomizeY = true))
         }
+        mainEngine?.resize(w, h)
+        fgEngine?.resize(w, h)
     }
 
     /** Freezes the animation (no frame callbacks, no drawing) while paused; resumes without a time jump. */
@@ -200,7 +256,13 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         lastFrameTimeNanos = frameTimeNanos
 
         updateWindGusts(deltaSec)
-        updateSnowflakes(deltaSec)
+        if (snowflakes.isNotEmpty()) {
+            updateSnowflakes(deltaSec)
+        }
+        if (settings.enableNaturalSnow) {
+            mainEngine?.step(deltaSec)
+            fgEngine?.step(deltaSec)
+        }
         invalidate()
 
         choreographer.postFrameCallback(this)
@@ -285,21 +347,22 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         super.onDraw(canvas)
         val sizeMul = settings.sizeMultiplier
 
-        for (layer in 0..2) {
-            for (flake in snowflakes) {
-                if (flake.depthLayer != layer || flake.alpha <= 0) continue
+        if (snowflakes.isNotEmpty() && SnowConfigMapper.hasClassicShapesEnabled(settings)) {
+            for (layer in 0..2) {
+                for (flake in snowflakes) {
+                    if (flake.depthLayer != layer || flake.alpha <= 0) continue
 
-                paint.alpha = flake.alpha
-                strokePaint.alpha = flake.alpha
+                    paint.alpha = flake.alpha
+                    strokePaint.alpha = flake.alpha
 
-                val r = flake.radius * sizeMul
-                val cx = flake.x
-                val cy = flake.y
+                    val r = flake.radius * sizeMul
+                    val cx = flake.x
+                    val cy = flake.y
 
-                canvas.save()
-                canvas.rotate(flake.angle, cx, cy)
+                    canvas.save()
+                    canvas.rotate(flake.angle, cx, cy)
 
-                when (flake.flakeType) {
+                    when (flake.flakeType) {
                     0 -> {
                         // Type 0: 6-Ray Stellar Dendrite
                         canvas.drawCircle(cx, cy, r * 0.35f, paint)
@@ -415,9 +478,30 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
                     }
                 }
 
-                canvas.restore()
+                    canvas.restore()
+                }
             }
         }
+
+        val viewHeight = height.toFloat()
+        if (settings.enableNaturalSnow) {
+            mainRenderer?.let { renderer ->
+                mainEngine?.let { engine -> renderer.draw(canvas, engine, viewHeight) }
+            }
+            fgRenderer?.let { renderer ->
+                fgEngine?.let { engine -> renderer.draw(canvas, engine, viewHeight) }
+            }
+        }
+    }
+
+    fun release() {
+        stopAnimation()
+        mainRenderer?.release()
+        mainRenderer = null
+        mainEngine = null
+        fgRenderer?.release()
+        fgRenderer = null
+        fgEngine = null
     }
 
     private fun drawBranch(canvas: Canvas, mx1: Float, my1: Float, angle: Double, length: Float) {

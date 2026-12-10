@@ -27,6 +27,7 @@ import com.hoangbinhan.snowscreen.MainActivity
 import com.hoangbinhan.snowscreen.R
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
+import com.hoangbinhan.snowscreen.model.WeatherMode
 
 class SnowService : Service(), SensorEventListener {
 
@@ -68,6 +69,8 @@ class SnowService : Service(), SensorEventListener {
         const val EXTRA_STAR12 = "EXTRA_STAR12"
         const val EXTRA_CROSS = "EXTRA_CROSS"
         const val EXTRA_DUST = "EXTRA_DUST"
+        const val EXTRA_NATURAL_SNOW = "EXTRA_NATURAL_SNOW"
+        const val EXTRA_WEATHER_MODE = "EXTRA_WEATHER_MODE"
 
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "snow_service_channel"
@@ -142,48 +145,20 @@ class SnowService : Service(), SensorEventListener {
             ACTION_PAUSE -> if (isRunning) setPaused(true)
             ACTION_RESUME -> if (isRunning) setPaused(false)
             ACTION_UPDATE -> {
-                val count = intent.getIntExtra(EXTRA_FLAKE_COUNT, currentSettings.flakeCount)
-                val speed = intent.getFloatExtra(EXTRA_SPEED, currentSettings.speedMultiplier)
-                val size = intent.getFloatExtra(EXTRA_SIZE, currentSettings.sizeMultiplier)
-                val wind = intent.getFloatExtra(EXTRA_WIND, currentSettings.wind)
-                val tiltEnabled = intent.getBooleanExtra(EXTRA_TILT_ENABLED, currentSettings.sensorTiltEnabled)
-                val gustsEnabled = intent.getBooleanExtra(EXTRA_GUSTS_ENABLED, currentSettings.randomWindGusts)
-                
-                val enableDendrite = intent.getBooleanExtra(EXTRA_DENDRITE, currentSettings.enableDendrite)
-                val enableHexagon = intent.getBooleanExtra(EXTRA_HEXAGON, currentSettings.enableHexagon)
-                val enableStar = intent.getBooleanExtra(EXTRA_STAR, currentSettings.enableStar)
-                val enableCluster = intent.getBooleanExtra(EXTRA_CLUSTER, currentSettings.enableCluster)
-                val enableDiamond = intent.getBooleanExtra(EXTRA_DIAMOND, currentSettings.enableDiamond)
-                val enableStar12 = intent.getBooleanExtra(EXTRA_STAR12, currentSettings.enableStar12)
-                val enableCross = intent.getBooleanExtra(EXTRA_CROSS, currentSettings.enableCross)
-                val enableDust = intent.getBooleanExtra(EXTRA_DUST, currentSettings.enableDust)
-
                 val wasTiltEnabled = currentSettings.sensorTiltEnabled
-                currentSettings = SnowSettings(
-                    flakeCount = count,
-                    speedMultiplier = speed,
-                    sizeMultiplier = size,
-                    wind = wind,
-                    sensorTiltEnabled = tiltEnabled,
-                    randomWindGusts = gustsEnabled,
-                    enableDendrite = enableDendrite,
-                    enableHexagon = enableHexagon,
-                    enableStar = enableStar,
-                    enableCluster = enableCluster,
-                    enableDiamond = enableDiamond,
-                    enableStar12 = enableStar12,
-                    enableCross = enableCross,
-                    enableDust = enableDust
-                )
+                currentSettings = applyIntentExtras(intent, currentSettings)
                 snowView?.updateSettings(currentSettings)
 
-                if (tiltEnabled && !wasTiltEnabled) {
+                if (currentSettings.sensorTiltEnabled && !wasTiltEnabled) {
                     registerSensor()
-                } else if (!tiltEnabled && wasTiltEnabled) {
+                } else if (!currentSettings.sensorTiltEnabled && wasTiltEnabled) {
                     unregisterSensor()
                 }
             }
             else -> {
+                if (intent != null) {
+                    currentSettings = applyIntentExtras(intent, currentSettings)
+                }
                 if (!isRunning) {
                     startForegroundServiceWithNotification()
                     showSnowOverlay()
@@ -191,6 +166,8 @@ class SnowService : Service(), SensorEventListener {
                         registerSensor()
                     }
                     isRunning = true
+                } else {
+                    snowView?.updateSettings(currentSettings)
                 }
             }
         }
@@ -284,12 +261,36 @@ class SnowService : Service(), SensorEventListener {
         }
     }
 
+    private fun applyIntentExtras(intent: Intent, base: SnowSettings): SnowSettings {
+        val weatherName = intent.getStringExtra(EXTRA_WEATHER_MODE)
+        val weatherMode = WeatherMode.entries.find { it.name == weatherName } ?: base.weatherMode
+        return SnowSettings(
+            flakeCount = intent.getIntExtra(EXTRA_FLAKE_COUNT, base.flakeCount),
+            speedMultiplier = intent.getFloatExtra(EXTRA_SPEED, base.speedMultiplier),
+            sizeMultiplier = intent.getFloatExtra(EXTRA_SIZE, base.sizeMultiplier),
+            wind = intent.getFloatExtra(EXTRA_WIND, base.wind),
+            sensorTiltEnabled = intent.getBooleanExtra(EXTRA_TILT_ENABLED, base.sensorTiltEnabled),
+            randomWindGusts = intent.getBooleanExtra(EXTRA_GUSTS_ENABLED, base.randomWindGusts),
+            enableDendrite = intent.getBooleanExtra(EXTRA_DENDRITE, base.enableDendrite),
+            enableHexagon = intent.getBooleanExtra(EXTRA_HEXAGON, base.enableHexagon),
+            enableStar = intent.getBooleanExtra(EXTRA_STAR, base.enableStar),
+            enableCluster = intent.getBooleanExtra(EXTRA_CLUSTER, base.enableCluster),
+            enableDiamond = intent.getBooleanExtra(EXTRA_DIAMOND, base.enableDiamond),
+            enableStar12 = intent.getBooleanExtra(EXTRA_STAR12, base.enableStar12),
+            enableCross = intent.getBooleanExtra(EXTRA_CROSS, base.enableCross),
+            enableDust = intent.getBooleanExtra(EXTRA_DUST, base.enableDust),
+            enableNaturalSnow = intent.getBooleanExtra(EXTRA_NATURAL_SNOW, base.enableNaturalSnow),
+            weatherMode = weatherMode
+        )
+    }
+
     private fun overlayParams(): WindowManager.LayoutParams {
         val layoutParamFlags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
 
         return WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -339,6 +340,7 @@ class SnowService : Service(), SensorEventListener {
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+            snowView?.release()
             snowView = null
         }
     }
