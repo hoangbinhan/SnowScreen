@@ -1,34 +1,31 @@
 package com.hoangbinhan.snowscreen.service
 
 import android.app.AlarmManager
-import android.app.AppOpsManager
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
-import android.os.Process
 import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.hoangbinhan.snowscreen.MainActivity
 import com.hoangbinhan.snowscreen.R
+import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 
 class SnowService : Service(), SensorEventListener {
@@ -41,8 +38,14 @@ class SnowService : Service(), SensorEventListener {
     private var accelerometer: Sensor? = null
     private var keyguardManager: KeyguardManager? = null
 
-    private val handler = Handler(Looper.getMainLooper())
-    private var visibilityRunnable: Runnable? = null
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> onScreenOff()
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> onScreenOn()
+            }
+        }
+    }
 
     companion object {
         const val ACTION_START = "ACTION_START"
@@ -57,7 +60,6 @@ class SnowService : Service(), SensorEventListener {
         const val EXTRA_WIND = "EXTRA_WIND"
         const val EXTRA_TILT_ENABLED = "EXTRA_TILT_ENABLED"
         const val EXTRA_GUSTS_ENABLED = "EXTRA_GUSTS_ENABLED"
-        const val EXTRA_ONLY_HOME_LOCK = "EXTRA_ONLY_HOME_LOCK"
         const val EXTRA_DENDRITE = "EXTRA_DENDRITE"
         const val EXTRA_HEXAGON = "EXTRA_HEXAGON"
         const val EXTRA_STAR = "EXTRA_STAR"
@@ -81,10 +83,53 @@ class SnowService : Service(), SensorEventListener {
 
     override fun onCreate() {
         super.onCreate()
+        // Covers both a normal Start and a restart by the system, where no settings arrive in the intent.
+        currentSettings = SnowPreferences(this).load()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         keyguardManager = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
+
+        val screenFilter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        ContextCompat.registerReceiver(this, screenReceiver, screenFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    private fun onScreenOff() {
+        snowView?.setScreenOn(false)
+        unregisterSensor()
+    }
+
+    private fun onScreenOn() {
+        if (snowView == null) return
+        // While locked the overlay is hidden by the system; USER_PRESENT brings us back here after unlock.
+        if (keyguardManager?.isKeyguardLocked != true) {
+            reattachOverlay()
+        }
+        snowView?.setScreenOn(true)
+        unregisterSensor()
+        if (currentSettings.sensorTiltEnabled) {
+            registerSensor()
+        }
+    }
+
+    /**
+     * Gives the snow a fresh window after the screen was off. Some devices (reported on One UI)
+     * leave the old overlay stuck on its last frame until the app is brought to the foreground.
+     */
+    private fun reattachOverlay() {
+        val view = snowView ?: return
+        try {
+            if (view.parent != null) {
+                windowManager?.removeViewImmediate(view)
+            }
+            windowManager?.addView(view, overlayParams())
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -103,7 +148,6 @@ class SnowService : Service(), SensorEventListener {
                 val wind = intent.getFloatExtra(EXTRA_WIND, currentSettings.wind)
                 val tiltEnabled = intent.getBooleanExtra(EXTRA_TILT_ENABLED, currentSettings.sensorTiltEnabled)
                 val gustsEnabled = intent.getBooleanExtra(EXTRA_GUSTS_ENABLED, currentSettings.randomWindGusts)
-                val onlyHomeLock = intent.getBooleanExtra(EXTRA_ONLY_HOME_LOCK, currentSettings.onlyHomeAndLock)
                 
                 val enableDendrite = intent.getBooleanExtra(EXTRA_DENDRITE, currentSettings.enableDendrite)
                 val enableHexagon = intent.getBooleanExtra(EXTRA_HEXAGON, currentSettings.enableHexagon)
@@ -122,7 +166,6 @@ class SnowService : Service(), SensorEventListener {
                     wind = wind,
                     sensorTiltEnabled = tiltEnabled,
                     randomWindGusts = gustsEnabled,
-                    onlyHomeAndLock = onlyHomeLock,
                     enableDendrite = enableDendrite,
                     enableHexagon = enableHexagon,
                     enableStar = enableStar,
@@ -139,8 +182,6 @@ class SnowService : Service(), SensorEventListener {
                 } else if (!tiltEnabled && wasTiltEnabled) {
                     unregisterSensor()
                 }
-
-                updateVisibilityChecker()
             }
             else -> {
                 if (!isRunning) {
@@ -149,7 +190,6 @@ class SnowService : Service(), SensorEventListener {
                     if (currentSettings.sensorTiltEnabled) {
                         registerSensor()
                     }
-                    updateVisibilityChecker()
                     isRunning = true
                 }
             }
@@ -160,74 +200,9 @@ class SnowService : Service(), SensorEventListener {
     private fun setPaused(paused: Boolean) {
         isPaused = paused
         snowView?.setPaused(paused)
-        updateVisibilityChecker()
+        snowView?.visibility = if (paused) View.GONE else View.VISIBLE
         (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
             .notify(NOTIFICATION_ID, buildNotification())
-    }
-
-    private fun updateVisibilityChecker() {
-        visibilityRunnable?.let { handler.removeCallbacks(it) }
-
-        if (isPaused) {
-            snowView?.visibility = View.GONE
-            return
-        }
-
-        if (currentSettings.onlyHomeAndLock) {
-            visibilityRunnable = object : Runnable {
-                override fun run() {
-                    checkAndToggleVisibility()
-                    handler.postDelayed(this, 1000L) // check every 1 sec
-                }
-            }
-            handler.post(visibilityRunnable!!)
-        } else {
-            snowView?.visibility = View.VISIBLE
-        }
-    }
-
-    private fun getLauncherPackageName(): String? {
-        val intent = Intent(Intent.ACTION_MAIN).apply {
-            addCategory(Intent.CATEGORY_HOME)
-        }
-        val resolveInfo = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        return resolveInfo?.activityInfo?.packageName
-    }
-
-    private fun getForegroundPackageName(): String? {
-        val usageStatsManager = getSystemService(USAGE_STATS_SERVICE) as? UsageStatsManager ?: return null
-        val time = System.currentTimeMillis()
-        val events = usageStatsManager.queryEvents(time - 4000, time)
-        val event = UsageEvents.Event()
-        var currentApp: String? = null
-        while (events.hasNextEvent()) {
-            events.getNextEvent(event)
-            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
-                currentApp = event.packageName
-            }
-        }
-        return currentApp
-    }
-
-    private fun checkAndToggleVisibility() {
-        // 1. Lock Screen Check
-        val isLocked = keyguardManager?.isKeyguardLocked == true
-        if (isLocked) {
-            snowView?.visibility = View.VISIBLE
-            return
-        }
-
-        // 2. Unlocked Home Screen vs Other App Check
-        val foregroundApp = getForegroundPackageName()
-        val launcherApp = getLauncherPackageName()
-
-        // Show snow if currently on Launcher, on our own app, or if foreground app cannot be determined
-        if (foregroundApp == null || foregroundApp == launcherApp || foregroundApp == packageName) {
-            snowView?.visibility = View.VISIBLE
-        } else {
-            // Hide snow when user opens other 3rd party apps
-            snowView?.visibility = View.GONE
-        }
     }
 
     private fun registerSensor() {
@@ -257,7 +232,7 @@ class SnowService : Service(), SensorEventListener {
                 "Snow Effect Service",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps snow falling effect active on screen, status bar, and lock screen"
+                description = "Keeps the snow effect running over your screen and status bar"
             }
             notificationManager.createNotificationChannel(channel)
         }
@@ -302,13 +277,21 @@ class SnowService : Service(), SensorEventListener {
 
         snowView = SnowView(this, currentSettings)
 
+        try {
+            windowManager?.addView(snowView, overlayParams())
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun overlayParams(): WindowManager.LayoutParams {
         val layoutParamFlags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
 
-        val params = WindowManager.LayoutParams(
+        return WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
@@ -324,12 +307,6 @@ class SnowService : Service(), SensorEventListener {
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
-        }
-
-        try {
-            windowManager?.addView(snowView, params)
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 
@@ -352,7 +329,7 @@ class SnowService : Service(), SensorEventListener {
 
     override fun onDestroy() {
         super.onDestroy()
-        visibilityRunnable?.let { handler.removeCallbacks(it) }
+        unregisterReceiver(screenReceiver)
         unregisterSensor()
         isRunning = false
         isPaused = false

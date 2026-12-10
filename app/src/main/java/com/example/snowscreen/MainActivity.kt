@@ -1,7 +1,7 @@
 package com.hoangbinhan.snowscreen
 
 import android.Manifest
-import android.app.AppOpsManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -9,8 +9,8 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Process
 import android.provider.Settings
+import android.widget.Toast
 import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -61,6 +62,8 @@ import com.hoangbinhan.snowscreen.ads.AdManager
 import com.hoangbinhan.snowscreen.ads.BannerAd
 import com.hoangbinhan.snowscreen.billing.BillingManager
 import com.hoangbinhan.snowscreen.billing.ProPreferences
+import com.hoangbinhan.snowscreen.model.SnowPreferences
+import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
 import com.hoangbinhan.snowscreen.review.ReviewPrompter
 import com.hoangbinhan.snowscreen.service.SnowService
@@ -109,8 +112,6 @@ class MainActivity : ComponentActivity() {
                         reviewPrompter = reviewPrompter,
                         onCheckOverlayPermission = { checkOverlayPermission() },
                         hasOverlayPermission = { hasOverlayPermission() },
-                        onCheckUsageStatsPermission = { checkUsageStatsPermission() },
-                        hasUsageStatsPermission = { hasUsageStatsPermission() },
                         onRequestPurchase = { billingManager.launchPurchaseFlow(this@MainActivity) }
                     )
                 }
@@ -140,29 +141,18 @@ class MainActivity : ComponentActivity() {
             startActivity(intent)
         }
     }
+}
 
-    @Suppress("DEPRECATION")
-    private fun hasUsageStatsPermission(): Boolean {
-        val appOps = getSystemService(APP_OPS_SERVICE) as? AppOpsManager ?: return false
-        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            appOps.unsafeCheckOpNoThrow(
-                AppOpsManager.OPSTR_GET_USAGE_STATS,
-                Process.myUid(),
-                packageName
-            )
-        } else {
-            appOps.checkOpNoThrow(
-                AppOpsManager.OPSTR_GET_USAGE_STATS,
-                Process.myUid(),
-                packageName
-            )
-        }
-        return mode == AppOpsManager.MODE_ALLOWED
-    }
+private const val FEEDBACK_EMAIL = "hoangbinhana3@gmail.com"
 
-    private fun checkUsageStatsPermission() {
-        val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-        startActivity(intent)
+/** Opens the user's email app with the feedback address filled in. */
+private fun sendFeedbackEmail(context: Context) {
+    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$FEEDBACK_EMAIL"))
+        .putExtra(Intent.EXTRA_SUBJECT, "Snow Screen feedback")
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "No email app found. Write to $FEEDBACK_EMAIL", Toast.LENGTH_LONG).show()
     }
 }
 
@@ -188,8 +178,6 @@ fun SnowControlScreen(
     reviewPrompter: ReviewPrompter,
     onCheckOverlayPermission: () -> Unit,
     hasOverlayPermission: () -> Boolean,
-    onCheckUsageStatsPermission: () -> Unit,
-    hasUsageStatsPermission: () -> Boolean,
     onRequestPurchase: () -> Unit
 ) {
     val context = LocalContext.current
@@ -240,25 +228,28 @@ fun SnowControlScreen(
         }
     }
 
-    var flakeCount by remember { mutableStateOf(70f) }
-    var speed by remember { mutableStateOf(0.7f) }
-    var size by remember { mutableStateOf(0.7f) }
-    var wind by remember { mutableStateOf(-1.0f) }
-    var tiltEnabled by remember { mutableStateOf(true) }
-    var gustsEnabled by remember { mutableStateOf(true) }
-    var onlyHomeLock by remember { mutableStateOf(false) }
+    // Restored from disk so choices survive leaving or closing the app. sendUpdate() saves every change.
+    val snowPreferences = remember { SnowPreferences(context) }
+    val saved = remember { snowPreferences.load() }
+
+    var flakeCount by remember { mutableStateOf(saved.flakeCount.toFloat()) }
+    var speed by remember { mutableStateOf(saved.speedMultiplier) }
+    var size by remember { mutableStateOf(saved.sizeMultiplier) }
+    var wind by remember { mutableStateOf(saved.wind) }
+    var tiltEnabled by remember { mutableStateOf(saved.sensorTiltEnabled) }
+    var gustsEnabled by remember { mutableStateOf(saved.randomWindGusts) }
 
     // 8 Snowflake shape states
-    var enableDendrite by remember { mutableStateOf(true) }
-    var enableHexagon by remember { mutableStateOf(true) }
-    var enableStar by remember { mutableStateOf(true) }
-    var enableCluster by remember { mutableStateOf(true) }
-    var enableDiamond by remember { mutableStateOf(true) }
-    var enableStar12 by remember { mutableStateOf(true) }
-    var enableCross by remember { mutableStateOf(true) }
-    var enableDust by remember { mutableStateOf(true) }
+    var enableDendrite by remember { mutableStateOf(saved.enableDendrite) }
+    var enableHexagon by remember { mutableStateOf(saved.enableHexagon) }
+    var enableStar by remember { mutableStateOf(saved.enableStar) }
+    var enableCluster by remember { mutableStateOf(saved.enableCluster) }
+    var enableDiamond by remember { mutableStateOf(saved.enableDiamond) }
+    var enableStar12 by remember { mutableStateOf(saved.enableStar12) }
+    var enableCross by remember { mutableStateOf(saved.enableCross) }
+    var enableDust by remember { mutableStateOf(saved.enableDust) }
 
-    var selectedWeather by remember { mutableStateOf(WeatherMode.GENTLE) }
+    var selectedWeather by remember { mutableStateOf(saved.weatherMode) }
 
     // Ice Blue Theme Palette
     val icePrimary = Color(0xFF00BCD4)
@@ -287,6 +278,26 @@ fun SnowControlScreen(
     }
 
     fun sendUpdate() {
+        snowPreferences.save(
+            SnowSettings(
+                flakeCount = flakeCount.toInt(),
+                speedMultiplier = speed,
+                sizeMultiplier = size,
+                wind = wind,
+                sensorTiltEnabled = tiltEnabled,
+                randomWindGusts = gustsEnabled,
+                enableDendrite = enableDendrite,
+                enableHexagon = enableHexagon,
+                enableStar = enableStar,
+                enableCluster = enableCluster,
+                enableDiamond = enableDiamond,
+                enableStar12 = enableStar12,
+                enableCross = enableCross,
+                enableDust = enableDust,
+                weatherMode = selectedWeather
+            )
+        )
+
         val allDisabled = !enableDendrite && !enableHexagon && !enableStar && !enableCluster &&
                           !enableDiamond && !enableStar12 && !enableCross && !enableDust
 
@@ -306,7 +317,6 @@ fun SnowControlScreen(
                 putExtra(SnowService.EXTRA_WIND, wind)
                 putExtra(SnowService.EXTRA_TILT_ENABLED, tiltEnabled)
                 putExtra(SnowService.EXTRA_GUSTS_ENABLED, gustsEnabled)
-                putExtra(SnowService.EXTRA_ONLY_HOME_LOCK, onlyHomeLock)
                 putExtra(SnowService.EXTRA_DENDRITE, enableDendrite)
                 putExtra(SnowService.EXTRA_HEXAGON, enableHexagon)
                 putExtra(SnowService.EXTRA_STAR, enableStar)
@@ -479,7 +489,10 @@ fun SnowControlScreen(
                         } else {
                             val allDisabled = !enableDendrite && !enableHexagon && !enableStar && !enableCluster &&
                                               !enableDiamond && !enableStar12 && !enableCross && !enableDust
-                            if (allDisabled) return@Button
+                            if (allDisabled) {
+                                Toast.makeText(context, "Turn on at least one snowflake shape", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
 
                             val intent = Intent(context, SnowService::class.java).apply {
                                 action = SnowService.ACTION_START
@@ -489,7 +502,6 @@ fun SnowControlScreen(
                                 putExtra(SnowService.EXTRA_WIND, wind)
                                 putExtra(SnowService.EXTRA_TILT_ENABLED, tiltEnabled)
                                 putExtra(SnowService.EXTRA_GUSTS_ENABLED, gustsEnabled)
-                                putExtra(SnowService.EXTRA_ONLY_HOME_LOCK, onlyHomeLock)
                                 putExtra(SnowService.EXTRA_DENDRITE, enableDendrite)
                                 putExtra(SnowService.EXTRA_HEXAGON, enableHexagon)
                                 putExtra(SnowService.EXTRA_STAR, enableStar)
@@ -570,7 +582,7 @@ fun SnowControlScreen(
                             )
                         }
                         Text(
-                            text = "To render snow over the status bar, home screen, and lock screen, please grant 'Draw over other apps' permission.",
+                            text = "To render snow over the status bar, home screen, and other apps, please grant 'Draw over other apps' permission.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFFFECACA)
                         )
@@ -774,42 +786,6 @@ fun SnowControlScreen(
                         color = iceOnSurfaceVariant
                     )
 
-                    // Only Home & Lock Screen Toggle
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(text = "🏠", fontSize = 22.sp)
-                            Column {
-                                Text("Only Home & Lock Screen", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
-                                Text("Hide snow when opening other apps", style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-                            }
-                        }
-                        Switch(
-                            checked = onlyHomeLock,
-                            onCheckedChange = { checked ->
-                                onlyHomeLock = checked
-                                if (checked && !hasUsageStatsPermission()) {
-                                    onCheckUsageStatsPermission()
-                                }
-                                selectedWeather = WeatherMode.CUSTOM
-                                sendUpdate()
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = icePrimary
-                            )
-                        )
-                    }
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
                     // Sensor Tilt Toggle
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -972,13 +948,14 @@ fun SnowControlScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = "developed by Hoang Binh An",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF94A3B8).copy(alpha = 0.6f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Normal
-            )
+            TextButton(onClick = { sendFeedbackEmail(context) }) {
+                Text(
+                    text = "Having a problem? Send feedback to\n$FEEDBACK_EMAIL",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF94A3B8),
+                    textAlign = TextAlign.Center
+                )
+            }
 
             // Required in the EEA/UK/CH so users can change or withdraw their ad consent at any time.
             if (privacyOptionsRequired && activity != null) {
@@ -1052,7 +1029,7 @@ fun PermissionGuideDialog(
                 }
 
                 Text(
-                    text = "Follow these steps to grant 'Display over other apps' permission so snow can render over status bar & lock screen:",
+                    text = "Follow these steps to grant 'Display over other apps' permission so snow can render over your status bar and apps:",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFF94A3B8)
                 )

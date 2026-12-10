@@ -7,7 +7,6 @@ data class SnowSettings(
     val wind: Float = -1.0f,
     val sensorTiltEnabled: Boolean = true,
     val randomWindGusts: Boolean = true,
-    val onlyHomeAndLock: Boolean = false,
     // 8 Snowflake shape toggles
     val enableDendrite: Boolean = true, // Type 0
     val enableHexagon: Boolean = true,  // Type 1

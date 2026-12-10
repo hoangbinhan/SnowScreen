@@ -13,11 +13,10 @@ Welcome to the **SnowScreen** Android project repository. This project is engine
 - **Core Features**:
   - System-wide overlay service (`WindowManager` with `TYPE_APPLICATION_OVERLAY`)
   - Status Bar and Navigation Bar coverage (`FLAG_LAYOUT_IN_SCREEN`, `FLAG_LAYOUT_NO_LIMITS`)
-  - Lock screen display (`FLAG_SHOW_WHEN_LOCKED`)
+  - No lock screen display: Android hides `TYPE_APPLICATION_OVERLAY` windows over the keyguard
   - Fake 3D Parallax Depth particle engine (Multi-layer Canvas rendering at 60 FPS)
   - Sensor tilt physics (`Sensor.TYPE_ACCELEROMETER`)
   - Random wind gusts and weather presets
-  - Smart Home & Lock Screen filter mode
 
 ---
 

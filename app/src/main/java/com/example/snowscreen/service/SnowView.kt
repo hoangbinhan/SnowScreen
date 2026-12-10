@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.os.PowerManager
 import android.view.Choreographer
 import android.view.View
 import com.hoangbinhan.snowscreen.model.SnowSettings
@@ -50,6 +51,8 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     private val choreographer = Choreographer.getInstance()
     private var isAnimating = false
     private var paused = false
+    // The service can be restarted by the system while the screen is off, so don't assume it's on.
+    private var screenOn = (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
 
     private var gustTimer = 0f
     private var currentGustWind = 0f
@@ -151,34 +154,49 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     fun setPaused(paused: Boolean) {
         if (this.paused == paused) return
         this.paused = paused
-        if (paused) {
-            isAnimating = false
-            choreographer.removeFrameCallback(this)
-        } else if (isAttachedToWindow) {
-            isAnimating = true
-            lastFrameTimeNanos = System.nanoTime()
-            choreographer.postFrameCallback(this)
-        }
+        if (paused) stopAnimation() else startAnimation()
+    }
+
+    /** Stops the frame loop while the screen is off, and (re)starts it when the screen comes back. */
+    fun setScreenOn(on: Boolean) {
+        screenOn = on
+        if (on) startAnimation() else stopAnimation()
+    }
+
+    private fun startAnimation() {
+        if (paused || !screenOn || !isAttachedToWindow) return
+        // Remove first: this revives a stalled loop without ever running two loops at once.
+        choreographer.removeFrameCallback(this)
+        isAnimating = true
+        lastFrameTimeNanos = 0L
+        choreographer.postFrameCallback(this)
+        invalidate()
+    }
+
+    private fun stopAnimation() {
+        isAnimating = false
+        choreographer.removeFrameCallback(this)
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (paused) return
-        isAnimating = true
-        lastFrameTimeNanos = System.nanoTime()
-        choreographer.postFrameCallback(this)
+        startAnimation()
     }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        isAnimating = false
-        choreographer.removeFrameCallback(this)
+        stopAnimation()
     }
 
     override fun doFrame(frameTimeNanos: Long) {
         if (!isAnimating) return
 
-        val deltaSec = if (lastFrameTimeNanos == 0L) 0.016f else (frameTimeNanos - lastFrameTimeNanos) / 1_000_000_000f
+        // Clamped so a long gap between frames doesn't throw every flake off screen at once.
+        val deltaSec = if (lastFrameTimeNanos == 0L) {
+            0.016f
+        } else {
+            ((frameTimeNanos - lastFrameTimeNanos) / 1_000_000_000f).coerceIn(0f, 0.1f)
+        }
         lastFrameTimeNanos = frameTimeNanos
 
         updateWindGusts(deltaSec)
