@@ -11,8 +11,8 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Snow piling up along the bottom edge of the screen. The height is capped so the navigation bar and
- * keyboard stay usable (the overlay never takes touches anyway).
+ * Snow piling up along the bottom edge of the screen. The height is capped at [MAX_HEIGHT_DP] so it never
+ * hides more than a thin strip of the app below (the overlay never takes touches anyway).
  */
 class SnowPileEffect(private val density: Float) {
 
@@ -20,7 +20,18 @@ class SnowPileEffect(private val density: Float) {
     private var viewW = 0f
     private var viewH = 0f
     private val columnWidth = 3f * density
-    private val maxHeight = 30f * density
+    private val maxHeight = MAX_HEIGHT_DP * density
+
+    /** Distance from the bottom of the view to the ground the pile sits on, in px. */
+    var bottomInset: Float = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            updateShader()
+        }
+
+    /** Y of the ground the pile sits on. */
+    private val floorY: Float get() = viewH - bottomInset
 
     private val fillPath = Path()
     private val edgePath = Path()
@@ -61,16 +72,21 @@ class SnowPileEffect(private val density: Float) {
         model = fresh
         viewW = w.toFloat()
         viewH = h.toFloat()
-        fillPaint.shader = LinearGradient(
-            0f, viewH - maxHeight, 0f, viewH,
-            Color.argb(250, 255, 255, 255),
-            Color.argb(245, 214, 230, 250),
-            Shader.TileMode.CLAMP
-        )
+        updateShader()
         for (i in 0 until sparkleCount) {
             sparkleColumn[i] = random.nextInt(columns)
             sparklePhase[i] = random.nextFloat() * 6.28f
         }
+    }
+
+    private fun updateShader() {
+        if (viewH <= 0f) return
+        fillPaint.shader = LinearGradient(
+            0f, floorY - maxHeight, 0f, floorY,
+            Color.argb(250, 255, 255, 255),
+            Color.argb(245, 214, 230, 250),
+            Shader.TileMode.CLAMP
+        )
     }
 
     fun step(dt: Float) {
@@ -86,17 +102,18 @@ class SnowPileEffect(private val density: Float) {
         val m = model ?: return
         if (m.maxCurrentHeight() < 0.5f) return
 
+        val floor = floorY
         fillPath.reset()
         edgePath.reset()
-        fillPath.moveTo(0f, viewH)
+        fillPath.moveTo(0f, floor)
         val n = m.size
         for (i in 0 until n) {
             val x = (i * columnWidth).coerceAtMost(viewW)
-            val y = viewH - m.heights[i]
+            val y = floor - m.heights[i]
             fillPath.lineTo(x, y)
             if (i == 0) edgePath.moveTo(x, y) else edgePath.lineTo(x, y)
         }
-        fillPath.lineTo(viewW, viewH)
+        fillPath.lineTo(viewW, floor)
         fillPath.close()
 
         canvas.drawPath(fillPath, fillPaint)
@@ -112,7 +129,7 @@ class SnowPileEffect(private val density: Float) {
             if (a <= 0.35f) continue
             sparklePaint.alpha = ((a - 0.35f) / 0.65f * 255).toInt()
             val x = col * columnWidth
-            val y = viewH - h + 3f * density
+            val y = floor - h + 3f * density
             canvas.drawLine(x - arm, y, x + arm, y, sparklePaint)
             canvas.drawLine(x, y - arm, x, y + arm, sparklePaint)
         }
@@ -120,5 +137,10 @@ class SnowPileEffect(private val density: Float) {
 
     fun clear() {
         model?.clear()
+    }
+
+    companion object {
+        /** Tallest the pile can get. It levels out at about 85% of this. */
+        const val MAX_HEIGHT_DP = 30f
     }
 }

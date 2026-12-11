@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.view.Choreographer
 import android.view.View
+import android.view.WindowInsets
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.service.holiday.HolidayLayer
 import com.hoangbinhan.snowscreen.service.snow.CrystalAtlas
@@ -252,6 +253,21 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
 
     fun setOnWindowRevealedFromHidden(listener: (() -> Unit)?) {
         onWindowRevealedFromHidden = listener
+    }
+
+    /**
+     * Keeps the snow pile above a button navigation bar, which is opaque in many apps, and lets it sit
+     * at the very bottom of the screen with gesture navigation, where the bar is only a thin handle.
+     */
+    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        holidayLayer.pileBottomInset = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
+                insets.getInsets(WindowInsets.Type.tappableElement()).bottom
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+                @Suppress("DEPRECATION") insets.tappableElementInsets.bottom
+            else -> @Suppress("DEPRECATION") insets.systemWindowInsetBottom
+        }
+        return super.onApplyWindowInsets(insets)
     }
 
     /** Freezes the animation (no frame callbacks, no drawing) while paused; resumes without a time jump. */

@@ -23,12 +23,24 @@ class HolidayLayer(private val context: Context) {
     private var gifts: GiftFallEffect? = null
     private var fireworks: FireworksEffect? = null
 
+    /** Space kept free under the snow pile, in px: the height of a button navigation bar, 0 with gestures. */
+    var pileBottomInset: Int = 0
+        set(value) {
+            field = value
+            pile?.bottomInset = value.toFloat()
+        }
+
     val isActive: Boolean
         get() = lights != null || pile != null || sleigh != null || gifts != null || fireworks != null
 
     fun updateSettings(settings: SnowSettings) {
         lights = toggle(settings.enableLightBorder, lights, { LightBorderEffect(density) }, { it.release() })
-        pile = toggle(settings.enableSnowPile, pile, { SnowPileEffect(density) }, { it.clear() })
+        pile = toggle(
+            settings.enableSnowPile,
+            pile,
+            { SnowPileEffect(density).also { it.bottomInset = pileBottomInset.toFloat() } },
+            { it.clear() }
+        )
         sleigh = toggle(settings.enableSantaSleigh, sleigh, { SleighEffect(density) }, { it.release() })
         gifts = toggle(settings.enableFallingGifts, gifts, { GiftFallEffect(density) }, { it.release() })
         fireworks = toggle(

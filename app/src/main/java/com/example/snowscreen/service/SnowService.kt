@@ -537,6 +537,12 @@ class SnowService : Service(), SensorEventListener {
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
+            // On API 30+ the system otherwise shrinks the window to stay clear of the navigation bar, which
+            // leaves an empty strip under the gesture handle. Fill the whole screen; the system bars still
+            // draw above this overlay and it takes no touches, so navigation keeps working.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                fitInsetsTypes = 0
+            }
         }
     }
 
