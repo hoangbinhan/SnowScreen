@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live wallpaper -->
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">ホーム画面とロック画面に雪が降ります。</string>
+    <string name="wallpaper_title">🖼️ ライブ壁紙</string>
+    <string name="wallpaper_subtitle_free">オーバーレイをオフにしても、ホーム画面とロック画面に雪が降ります。Proでは形・色・3Dも反映されます。</string>
+    <string name="wallpaper_subtitle_pro">オーバーレイをオフにしても、ホーム画面とロック画面にProの形・色・3Dで雪が降ります。</string>
+    <string name="wallpaper_set_button">雪の壁紙を設定</string>
+    <string name="wallpaper_pick_photo">背景の写真を選ぶ</string>
+    <string name="wallpaper_use_night_sky">夜空を使う</string>
+    <string name="wallpaper_photo_saved">背景の写真を保存しました</string>
+    <string name="wallpaper_photo_failed">この写真を開けませんでした</string>
+    <string name="wallpaper_manual_hint">壁紙の画面を開けませんでした。ホーム画面を長押しし、壁紙 → ライブ壁紙 から Snow Screen を選んでください。</string>
+</resources>

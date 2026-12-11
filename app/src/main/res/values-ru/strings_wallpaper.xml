@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live wallpaper -->
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Падающий снег на главном экране и экране блокировки.</string>
+    <string name="wallpaper_title">🖼️ Живые обои</string>
+    <string name="wallpaper_subtitle_free">Снег на главном экране и экране блокировки, даже без наложения. В Pro — ваши формы, цвета и 3D.</string>
+    <string name="wallpaper_subtitle_pro">Снег на главном экране и экране блокировки, даже без наложения, с вашими формами, цветами и 3D из Pro.</string>
+    <string name="wallpaper_set_button">Установить снежные обои</string>
+    <string name="wallpaper_pick_photo">Выбрать фото фона</string>
+    <string name="wallpaper_use_night_sky">Ночное небо</string>
+    <string name="wallpaper_photo_saved">Фото фона сохранено</string>
+    <string name="wallpaper_photo_failed">Не удалось открыть это фото</string>
+    <string name="wallpaper_manual_hint">Не удалось открыть экран обоев. Нажмите и удерживайте главный экран, выберите Обои, затем Живые обои и Snow Screen.</string>
+</resources>

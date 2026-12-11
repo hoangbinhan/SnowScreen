@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live wallpaper -->
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Nieve cayendo en tu pantalla de inicio y de bloqueo.</string>
+    <string name="wallpaper_title">🖼️ Fondo animado</string>
+    <string name="wallpaper_subtitle_free">Nieve en la pantalla de inicio y de bloqueo, incluso con la capa apagada. Pro añade tus formas, colores y 3D.</string>
+    <string name="wallpaper_subtitle_pro">Nieve en la pantalla de inicio y de bloqueo, incluso con la capa apagada, con tus formas, colores y 3D de Pro.</string>
+    <string name="wallpaper_set_button">Poner fondo de nieve</string>
+    <string name="wallpaper_pick_photo">Elegir foto de fondo</string>
+    <string name="wallpaper_use_night_sky">Usar cielo nocturno</string>
+    <string name="wallpaper_photo_saved">Foto de fondo guardada</string>
+    <string name="wallpaper_photo_failed">No se pudo abrir esa foto</string>
+    <string name="wallpaper_manual_hint">No se pudo abrir la pantalla de fondos. Mantén pulsada la pantalla de inicio, toca Fondo de pantalla, luego Fondos animados y elige Snow Screen.</string>
+</resources>

@@ -86,6 +86,7 @@ import com.hoangbinhan.snowscreen.ui.ShapeColorPickerDialog
 import com.hoangbinhan.snowscreen.ui.theme.SnowScreenTheme
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 private fun restoreMessage(context: Context, result: BillingManager.RestoreResult): String = context.getString(
     when (result) {
@@ -1013,6 +1014,135 @@ fun SnowControlScreen(
                     sendUpdate()
                 }
             )
+
+            // Live wallpaper: snow on the home and lock screen, over a picked photo or the night sky.
+            val wallpaperScope = rememberCoroutineScope()
+            var hasWallpaperPhoto by remember {
+                mutableStateOf(com.hoangbinhan.snowscreen.wallpaper.WallpaperBackground.file(context).exists())
+            }
+            val wallpaperPhotoSaved = stringResource(R.string.wallpaper_photo_saved)
+            val wallpaperPhotoFailed = stringResource(R.string.wallpaper_photo_failed)
+            val wallpaperManualHint = stringResource(R.string.wallpaper_manual_hint)
+            // Tries each way to the wallpaper preview in turn: some phones accept the first intent and close
+            // it straight away, which looked like "nothing happens".
+            val wallpaperIntents = remember { com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.pickerIntents(context) }
+            val wallpaperAttempt = remember { intArrayOf(0) }
+            val wallpaperOpenedAt = remember { longArrayOf(0L) }
+            var openWallpaperFrom: (Int) -> Unit = {}
+            val wallpaperPickerLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                val launcher = com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher
+                val outcome = launcher.afterPicker(
+                    resultOk = result.resultCode == android.app.Activity.RESULT_OK,
+                    snowActive = launcher.isSnowWallpaperActive(context),
+                    elapsedMs = android.os.SystemClock.elapsedRealtime() - wallpaperOpenedAt[0]
+                )
+                if (outcome == com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.PickerOutcome.TRY_NEXT) {
+                    launcher.logSkipped(wallpaperIntents[wallpaperAttempt[0]], "closed at once, result ${result.resultCode}")
+                    openWallpaperFrom(wallpaperAttempt[0] + 1)
+                }
+            }
+            openWallpaperFrom = { start ->
+                var index = start
+                var opened = false
+                while (!opened && index < wallpaperIntents.size) {
+                    try {
+                        wallpaperAttempt[0] = index
+                        wallpaperOpenedAt[0] = android.os.SystemClock.elapsedRealtime()
+                        wallpaperPickerLauncher.launch(wallpaperIntents[index])
+                        opened = true
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.logSkipped(wallpaperIntents[index], "no app")
+                        index++
+                    } catch (_: SecurityException) {
+                        com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.logSkipped(wallpaperIntents[index], "refused")
+                        index++
+                    }
+                }
+                if (!opened) Toast.makeText(context, wallpaperManualHint, Toast.LENGTH_LONG).show()
+            }
+            val wallpaperPhotoPicker = rememberLauncherForActivityResult(
+                ActivityResultContracts.PickVisualMedia()
+            ) { uri ->
+                if (uri != null) {
+                    wallpaperScope.launch {
+                        val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.savePickedPhoto(context, uri)
+                        }
+                        if (saved) hasWallpaperPhoto = true
+                        Toast.makeText(
+                            context,
+                            if (saved) wallpaperPhotoSaved else wallpaperPhotoFailed,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = iceSurfaceVariant,
+                border = BorderStroke(1.dp, Color(0xFF334155)),
+                tonalElevation = 2.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.wallpaper_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = iceOnSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(
+                            if (isPro) R.string.wallpaper_subtitle_pro else R.string.wallpaper_subtitle_free
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF94A3B8)
+                    )
+                    Button(
+                        onClick = {
+                            openWallpaperFrom(0)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = icePrimary, contentColor = Color.White)
+                    ) {
+                        Text(stringResource(R.string.wallpaper_set_button), fontWeight = FontWeight.Bold)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TextButton(
+                            onClick = {
+                                wallpaperPhotoPicker.launch(
+                                    androidx.activity.result.PickVisualMediaRequest(
+                                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                                    )
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(R.string.wallpaper_pick_photo), color = Color(0xFF80D8FF))
+                        }
+                        if (hasWallpaperPhoto) {
+                            TextButton(
+                                onClick = {
+                                    com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.clearPhoto(context)
+                                    hasWallpaperPhoto = false
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(stringResource(R.string.wallpaper_use_night_sky), color = Color(0xFF94A3B8))
+                            }
+                        }
+                    }
+                }
+            }
 
             // Snowflake Shapes Customization Card
             Surface(
