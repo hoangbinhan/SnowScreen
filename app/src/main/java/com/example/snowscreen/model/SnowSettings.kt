@@ -36,6 +36,8 @@ data class SnowSettings(
     val enableCross: Boolean = true,    // Type 6
     val enableDust: Boolean = true,     // Type 7
     val enableNaturalSnow: Boolean = true, // Type 8: Organic curl-swirl snow + foreground bokeh
+    // Pro: petals or hearts fall instead of snow (SNOW = normal snow)
+    val seasonTheme: SeasonTheme = SeasonTheme.SNOW,
     // Per-shape ARGB colors (normalized opaque 0xFFRRGGBB, default snow white)
     val colorDendrite: Int = DEFAULT_SHAPE_COLOR,
     val colorHexagon: Int = DEFAULT_SHAPE_COLOR,

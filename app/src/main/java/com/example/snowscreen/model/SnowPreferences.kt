@@ -29,6 +29,7 @@ class SnowPreferences(context: Context) {
             enableCross = prefs.getBoolean(KEY_CROSS, defaults.enableCross),
             enableDust = prefs.getBoolean(KEY_DUST, defaults.enableDust),
             enableNaturalSnow = prefs.getBoolean(KEY_NATURAL_SNOW, defaults.enableNaturalSnow),
+            seasonTheme = SeasonTheme.fromName(prefs.getString(KEY_SEASON_THEME, null)),
             colorDendrite = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_DENDRITE, defaults.colorDendrite)),
             colorHexagon = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_HEXAGON, defaults.colorHexagon)),
             colorStar = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_STAR, defaults.colorStar)),
@@ -62,6 +63,7 @@ class SnowPreferences(context: Context) {
             .putBoolean(KEY_CROSS, settings.enableCross)
             .putBoolean(KEY_DUST, settings.enableDust)
             .putBoolean(KEY_NATURAL_SNOW, settings.enableNaturalSnow)
+            .putString(KEY_SEASON_THEME, settings.seasonTheme.name)
             .putInt(KEY_COLOR_DENDRITE, settings.colorDendrite)
             .putInt(KEY_COLOR_HEXAGON, settings.colorHexagon)
             .putInt(KEY_COLOR_STAR, settings.colorStar)
@@ -95,6 +97,7 @@ class SnowPreferences(context: Context) {
         const val KEY_CROSS = "shape_cross"
         const val KEY_DUST = "shape_dust"
         const val KEY_NATURAL_SNOW = "shape_natural_snow"
+        const val KEY_SEASON_THEME = "season_theme"
         const val KEY_COLOR_DENDRITE = "color_dendrite"
         const val KEY_COLOR_HEXAGON = "color_hexagon"
         const val KEY_COLOR_STAR = "color_star"

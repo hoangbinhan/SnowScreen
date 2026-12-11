@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Seasonal themes (Pro): what falls instead of snow -->
+    <string name="theme_title">🌸 Temas da estação</string>
+    <string name="theme_subtitle">Pétalas ou corações caem no lugar da neve.</string>
+    <string name="theme_snow">❄️ Neve</string>
+    <string name="theme_tet">🌼 Flores do Tết</string>
+    <string name="theme_valentine">💕 Dia dos Namorados</string>
+    <string name="theme_sakura">🌸 Sakura</string>
+</resources>

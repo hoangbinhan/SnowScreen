@@ -9,13 +9,16 @@ import android.os.Build
 import android.os.PowerManager
 import android.view.Choreographer
 import android.view.View
+import com.hoangbinhan.snowscreen.model.SeasonTheme
 import com.hoangbinhan.snowscreen.model.SnowSettings
+import com.hoangbinhan.snowscreen.model.withoutSnowShapes
 import com.hoangbinhan.snowscreen.service.snow.CrystalAtlas
 import com.hoangbinhan.snowscreen.service.snow.CrystalLayerRenderer
 import com.hoangbinhan.snowscreen.service.snow.SnowAtlas
 import com.hoangbinhan.snowscreen.service.snow.SnowConfigMapper
 import com.hoangbinhan.snowscreen.service.snow.SnowEngine
 import com.hoangbinhan.snowscreen.service.snow.SnowLayerRenderer
+import com.hoangbinhan.snowscreen.service.theme.ThemeLayer
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -41,6 +44,9 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
 
     private val snowflakes = mutableListOf<Snowflake>()
     private val path = Path()
+
+    // Seasonal theme (Pro): petals or hearts drawn instead of the snow.
+    private val themeLayer = ThemeLayer(context.resources.displayMetrics.density)
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -102,8 +108,13 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         }
     }
 
+    /** The settings the snow engines see: no snow shapes while a seasonal theme replaces the snow. */
+    private fun snowEngineSettings(): SnowSettings =
+        if (settings.seasonTheme == SeasonTheme.SNOW) settings else settings.withoutSnowShapes()
+
     private fun syncEngines(instant: Boolean) {
-        val mapped = SnowConfigMapper.map(settings, tiltWind)
+        themeLayer.updateSettings(settings)
+        val mapped = SnowConfigMapper.map(snowEngineSettings(), tiltWind)
 
         if (mapped.classicCount > 0) {
             adjustLegacyFlakeCount(mapped.classicCount)
@@ -235,8 +246,9 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        themeLayer.resize(w, h)
         snowflakes.clear()
-        val count = SnowConfigMapper.map(settings, tiltWind).classicCount
+        val count = SnowConfigMapper.map(snowEngineSettings(), tiltWind).classicCount
         for (i in 0 until count) {
             snowflakes.add(createLegacyFlake(w.toFloat(), h.toFloat(), randomizeY = true))
         }
@@ -324,6 +336,9 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         if (snowflakes.isNotEmpty()) {
             updateLegacyWindGusts(deltaSec)
             updateLegacySnowflakes(deltaSec)
+        }
+        if (themeLayer.isActive) {
+            themeLayer.step(deltaSec, tiltWind)
         }
         if (settings.enableNaturalClassic && SnowConfigMapper.hasClassicShapesEnabled(settings)) {
             classicEngine?.step(deltaSec)
@@ -426,6 +441,8 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
                 classicEngine?.let { engine -> renderer.draw(canvas, engine, viewHeight, settings) }
             }
         }
+
+        themeLayer.draw(canvas)
 
         if (settings.enableNaturalSnow) {
             val naturalColor = settings.colorNaturalSnow
@@ -588,6 +605,7 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         onWindowRevealedFromHidden = null
         stopAnimation()
         snowflakes.clear()
+        themeLayer.release()
         classicRenderer?.release()
         classicRenderer = null
         classicEngine = null

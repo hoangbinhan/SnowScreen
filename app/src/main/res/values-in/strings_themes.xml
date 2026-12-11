@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Seasonal themes (Pro): what falls instead of snow -->
+    <string name="theme_title">🌸 Tema musiman</string>
+    <string name="theme_subtitle">Kelopak atau hati berjatuhan, bukan salju.</string>
+    <string name="theme_snow">❄️ Salju</string>
+    <string name="theme_tet">🌼 Bunga Imlek</string>
+    <string name="theme_valentine">💕 Valentine</string>
+    <string name="theme_sakura">🌸 Sakura</string>
+</resources>

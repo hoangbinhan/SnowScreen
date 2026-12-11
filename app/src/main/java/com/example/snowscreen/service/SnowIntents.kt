@@ -26,6 +26,7 @@ fun Intent.putSnowSettings(settings: SnowSettings) {
     putExtra(SnowService.EXTRA_CROSS, settings.enableCross)
     putExtra(SnowService.EXTRA_DUST, settings.enableDust)
     putExtra(SnowService.EXTRA_NATURAL_SNOW, settings.enableNaturalSnow)
+    putExtra(SnowService.EXTRA_SEASON_THEME, settings.seasonTheme.name)
     putExtra(SnowService.EXTRA_COLOR_DENDRITE, settings.colorDendrite)
     putExtra(SnowService.EXTRA_COLOR_HEXAGON, settings.colorHexagon)
     putExtra(SnowService.EXTRA_COLOR_STAR, settings.colorStar)

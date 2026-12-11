@@ -29,6 +29,7 @@ import androidx.core.content.ContextCompat
 import com.hoangbinhan.snowscreen.MainActivity
 import com.hoangbinhan.snowscreen.R
 import com.hoangbinhan.snowscreen.billing.ProPreferences
+import com.hoangbinhan.snowscreen.model.SeasonTheme
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
@@ -93,6 +94,7 @@ class SnowService : Service(), SensorEventListener {
         const val EXTRA_CROSS = "EXTRA_CROSS"
         const val EXTRA_DUST = "EXTRA_DUST"
         const val EXTRA_NATURAL_SNOW = "EXTRA_NATURAL_SNOW"
+        const val EXTRA_SEASON_THEME = "EXTRA_SEASON_THEME"
         const val EXTRA_COLOR_DENDRITE = "EXTRA_COLOR_DENDRITE"
         const val EXTRA_COLOR_HEXAGON = "EXTRA_COLOR_HEXAGON"
         const val EXTRA_COLOR_STAR = "EXTRA_COLOR_STAR"
@@ -471,6 +473,7 @@ class SnowService : Service(), SensorEventListener {
             enableCross = intent.getBooleanExtra(EXTRA_CROSS, base.enableCross),
             enableDust = intent.getBooleanExtra(EXTRA_DUST, base.enableDust),
             enableNaturalSnow = intent.getBooleanExtra(EXTRA_NATURAL_SNOW, base.enableNaturalSnow),
+            seasonTheme = intent.getStringExtra(EXTRA_SEASON_THEME)?.let { SeasonTheme.fromName(it) } ?: base.seasonTheme,
             colorDendrite = intent.getIntExtra(EXTRA_COLOR_DENDRITE, base.colorDendrite),
             colorHexagon = intent.getIntExtra(EXTRA_COLOR_HEXAGON, base.colorHexagon),
             colorStar = intent.getIntExtra(EXTRA_COLOR_STAR, base.colorStar),
@@ -494,6 +497,7 @@ class SnowService : Service(), SensorEventListener {
             this
         } else {
             copy(
+                seasonTheme = SeasonTheme.SNOW,
                 sensorTiltEnabled = false,
                 randomWindGusts = false,
                 enable3dSnow = false,
