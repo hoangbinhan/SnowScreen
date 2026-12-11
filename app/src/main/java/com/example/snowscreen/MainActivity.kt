@@ -543,20 +543,30 @@ fun SnowControlScreen(
     }
 
     editingColorShape?.let { (shapeType, shapeTitle) ->
+        fun applyShapeColor(updateColors: () -> Map<Int, Int>) {
+            editingColorShape = null
+            if (isPro) {
+                shapeColors = updateColors()
+                sendUpdate()
+            } else {
+                showShapeColorProDialog = true
+            }
+        }
+
         ShapeColorPickerDialog(
             flakeType = shapeType,
             shapeTitle = shapeTitle,
-            initialColor = shapeColors[shapeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+            initialColor = if (isPro) {
+                shapeColors[shapeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR
+            } else {
+                SnowSettings.DEFAULT_SHAPE_COLOR
+            },
             onDismiss = { editingColorShape = null },
             onApplySingle = { selectedColor ->
-                shapeColors = shapeColors + (shapeType to selectedColor)
-                editingColorShape = null
-                sendUpdate()
+                applyShapeColor { shapeColors + (shapeType to selectedColor) }
             },
             onApplyAll = { selectedColor ->
-                shapeColors = SnowShape.entries.associate { it.flakeType to selectedColor }
-                editingColorShape = null
-                sendUpdate()
+                applyShapeColor { SnowShape.entries.associate { it.flakeType to selectedColor } }
             }
         )
     }
@@ -857,11 +867,7 @@ fun SnowControlScreen(
                     fun displayedShapeColor(flakeType: Int): Int =
                         if (isPro) (shapeColors[flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR) else SnowSettings.DEFAULT_SHAPE_COLOR
                     fun openShapeColorEditor(flakeType: Int, title: String) {
-                        if (isPro) {
-                            editingColorShape = flakeType to title
-                        } else {
-                            showShapeColorProDialog = true
-                        }
+                        editingColorShape = flakeType to title
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1039,8 +1045,7 @@ fun SnowControlScreen(
                 }
             }
 
-            // Physics & Smart Toggles Card (Pro lock overlay, wrapped below)
-            Box(modifier = Modifier.fillMaxWidth()) {
+            // Physics & Smart Toggles Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -1048,6 +1053,14 @@ fun SnowControlScreen(
                 border = BorderStroke(1.dp, Color(0xFF334155)),
                 tonalElevation = 2.dp
             ) {
+                fun requirePhysicsPro(action: () -> Unit) {
+                    if (isPro) {
+                        action()
+                    } else {
+                        showPhysicsProDialog = true
+                    }
+                }
+
                 Column(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -1078,10 +1091,12 @@ fun SnowControlScreen(
                         }
                         Switch(
                             checked = tiltEnabled,
-                            onCheckedChange = {
-                                tiltEnabled = it
-                                selectedWeather = WeatherMode.CUSTOM
-                                sendUpdate()
+                            onCheckedChange = { enabled ->
+                                requirePhysicsPro {
+                                    tiltEnabled = enabled
+                                    selectedWeather = WeatherMode.CUSTOM
+                                    sendUpdate()
+                                }
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
@@ -1111,10 +1126,12 @@ fun SnowControlScreen(
                         }
                         Switch(
                             checked = gustsEnabled,
-                            onCheckedChange = {
-                                gustsEnabled = it
-                                selectedWeather = WeatherMode.CUSTOM
-                                sendUpdate()
+                            onCheckedChange = { enabled ->
+                                requirePhysicsPro {
+                                    gustsEnabled = enabled
+                                    selectedWeather = WeatherMode.CUSTOM
+                                    sendUpdate()
+                                }
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
@@ -1144,9 +1161,11 @@ fun SnowControlScreen(
                         }
                         Switch(
                             checked = isPro && enableNaturalClassic,
-                            onCheckedChange = {
-                                enableNaturalClassic = it
-                                sendUpdate()
+                            onCheckedChange = { enabled ->
+                                requirePhysicsPro {
+                                    enableNaturalClassic = enabled
+                                    sendUpdate()
+                                }
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
@@ -1157,7 +1176,8 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
-                    // 3D Crystal Effect Toggle (Pro-only, requires Natural Crystal Flakes)
+                    // 3D Crystal Effect Toggle (Pro-only; requires Natural Crystal Flakes when Pro)
+                    val canToggle3d = !isPro || enableNaturalClassic
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1174,21 +1194,23 @@ fun SnowControlScreen(
                                     stringResource(R.string.physics_3d_title),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Medium,
-                                    color = if (enableNaturalClassic) iceOnSurfaceVariant else Color(0xFF64748B)
+                                    color = if (canToggle3d) iceOnSurfaceVariant else Color(0xFF64748B)
                                 )
                                 Text(
                                     stringResource(R.string.physics_3d_subtitle),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = if (enableNaturalClassic) Color(0xFF94A3B8) else Color(0xFF475569)
+                                    color = if (canToggle3d) Color(0xFF94A3B8) else Color(0xFF475569)
                                 )
                             }
                         }
                         Switch(
                             checked = isPro && enableNaturalClassic && enable3dSnow,
-                            enabled = enableNaturalClassic,
-                            onCheckedChange = {
-                                enable3dSnow = it
-                                sendUpdate()
+                            enabled = canToggle3d,
+                            onCheckedChange = { enabled ->
+                                requirePhysicsPro {
+                                    enable3dSnow = enabled
+                                    sendUpdate()
+                                }
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
@@ -1199,121 +1221,70 @@ fun SnowControlScreen(
                 }
             }
 
-                // Pro lock overlay for Physics: purchase only, no ad option
-                if (!isPro) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Color(0xFF0F172A).copy(alpha = 0.85f))
-                            .clickable { showPhysicsProDialog = true },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Button(
-                            onClick = { showPhysicsProDialog = true },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF00E5FF),
-                                contentColor = Color(0xFF0F172A)
-                            ),
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Text(stringResource(R.string.unlock_physics), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
-                        }
+            // Advanced Sliders Card (Configuration)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = iceSurfaceVariant,
+                border = BorderStroke(1.dp, Color(0xFF334155)),
+                tonalElevation = 2.dp
+            ) {
+                fun updateConfigurationSlider(applyValue: () -> Unit) {
+                    if (isProUnlocked) {
+                        applyValue()
+                        selectedWeather = WeatherMode.CUSTOM
+                        sendUpdate()
+                    } else {
+                        showProDialog = true
                     }
                 }
-            }
 
-            // Advanced Sliders Card (Configuration) - Wrapped with Pro Lock Overlay
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    color = iceSurfaceVariant,
-                    border = BorderStroke(1.dp, Color(0xFF334155)),
-                    tonalElevation = 2.dp
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.configuration_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = iceOnSurfaceVariant
-                        )
+                    Text(
+                        text = stringResource(R.string.configuration_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = iceOnSurfaceVariant
+                    )
 
-                        SettingSlider(
-                            title = stringResource(R.string.density_label, flakeCount.toInt()),
-                            value = flakeCount,
-                            valueRange = 50f..300f,
-                            enabled = isProUnlocked,
-                            onValueChange = {
-                                flakeCount = it
-                                selectedWeather = WeatherMode.CUSTOM
-                                sendUpdate()
-                            }
-                        )
-
-                        SettingSlider(
-                            title = stringResource(R.string.fall_speed_label, String.format(Locale.US, "%.1f", speed)),
-                            value = speed,
-                            valueRange = 0.5f..3.0f,
-                            enabled = isProUnlocked,
-                            onValueChange = {
-                                speed = it
-                                selectedWeather = WeatherMode.CUSTOM
-                                sendUpdate()
-                            }
-                        )
-
-                        SettingSlider(
-                            title = stringResource(R.string.flake_size_label, String.format(Locale.US, "%.1f", size)),
-                            value = size,
-                            valueRange = 0.5f..2.0f,
-                            enabled = isProUnlocked,
-                            onValueChange = {
-                                size = it
-                                selectedWeather = WeatherMode.CUSTOM
-                                sendUpdate()
-                            }
-                        )
-
-                        SettingSlider(
-                            title = stringResource(R.string.wind_label, String.format(Locale.US, "%.1f", wind)),
-                            value = wind,
-                            valueRange = -3.0f..3.0f,
-                            enabled = isProUnlocked,
-                            onValueChange = {
-                                wind = it
-                                selectedWeather = WeatherMode.CUSTOM
-                                sendUpdate()
-                            }
-                        )
-                    }
-                }
-
-                // Translucent Pro Lock Overlay when NOT unlocked
-                if (!isProUnlocked) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Color(0xFF0F172A).copy(alpha = 0.85f))
-                            .clickable { showProDialog = true },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Button(
-                            onClick = { showProDialog = true },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF00E5FF),
-                                contentColor = Color(0xFF0F172A)
-                            ),
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Text(stringResource(R.string.unlock_configuration), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                    SettingSlider(
+                        title = stringResource(R.string.density_label, flakeCount.toInt()),
+                        value = flakeCount,
+                        valueRange = 50f..300f,
+                        onValueChange = { value ->
+                            updateConfigurationSlider { flakeCount = value }
                         }
-                    }
+                    )
+
+                    SettingSlider(
+                        title = stringResource(R.string.fall_speed_label, String.format(Locale.US, "%.1f", speed)),
+                        value = speed,
+                        valueRange = 0.5f..3.0f,
+                        onValueChange = { value ->
+                            updateConfigurationSlider { speed = value }
+                        }
+                    )
+
+                    SettingSlider(
+                        title = stringResource(R.string.flake_size_label, String.format(Locale.US, "%.1f", size)),
+                        value = size,
+                        valueRange = 0.5f..2.0f,
+                        onValueChange = { value ->
+                            updateConfigurationSlider { size = value }
+                        }
+                    )
+
+                    SettingSlider(
+                        title = stringResource(R.string.wind_label, String.format(Locale.US, "%.1f", wind)),
+                        value = wind,
+                        valueRange = -3.0f..3.0f,
+                        onValueChange = { value ->
+                            updateConfigurationSlider { wind = value }
+                        }
+                    )
                 }
             }
 
