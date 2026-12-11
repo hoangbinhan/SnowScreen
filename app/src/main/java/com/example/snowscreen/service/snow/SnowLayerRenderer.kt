@@ -2,6 +2,7 @@ package com.hoangbinhan.snowscreen.service.snow
 
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.LightingColorFilter
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader

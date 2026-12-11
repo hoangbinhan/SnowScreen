@@ -2,6 +2,7 @@ package com.hoangbinhan.snowscreen.billing
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.hoangbinhan.snowscreen.BuildConfig
 
 class ProPreferences(context: Context) {
 
@@ -13,8 +14,12 @@ class ProPreferences(context: Context) {
         private const val KEY_PRO_UNLOCKED = "key_pro_unlocked"
     }
 
+    /**
+     * Debug builds always report Pro so features can be tested without a purchase.
+     * Release builds use only the stored purchase state.
+     */
     var isProUnlocked: Boolean
-        get() = prefs.getBoolean(KEY_PRO_UNLOCKED, false)
+        get() = BuildConfig.DEBUG || prefs.getBoolean(KEY_PRO_UNLOCKED, false)
         set(value) {
             prefs.edit().putBoolean(KEY_PRO_UNLOCKED, value).apply()
         }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-app defaults for Remote Config. Used offline and before the first fetch. See contracts/remote-config.md. -->
+<defaultsMap>
+    <entry>
+        <key>paywall_headline</key>
+        <value>Go Pro</value>
+    </entry>
+    <entry>
+        <key>paywall_subheadline</key>
+        <value>Full control over your snowfall, with no ads.</value>
+    </entry>
+    <entry>
+        <key>paywall_cta_label</key>
+        <value>Unlock Pro</value>
+    </entry>
+</defaultsMap>

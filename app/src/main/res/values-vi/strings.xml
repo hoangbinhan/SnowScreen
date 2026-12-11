@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bản dịch tiếng Việt. Dịch máy kèm rà soát; cần người bản ngữ kiểm tra trước khi phát hành. -->
+<resources>
+    <string name="app_name">Snow Screen</string>
+    <string name="tile_label">Tuyết</string>
+
+    <string name="header_subtitle">Để tuyết rơi trên màn hình của bạn</string>
+    <string name="rate_app_description">Đánh giá Snow Screen</string>
+    <string name="status_off">TẮT</string>
+    <string name="status_paused">TẠM DỪNG</string>
+    <string name="status_on">BẬT</string>
+    <string name="button_stop_snow">DỪNG HIỆU ỨNG TUYẾT</string>
+    <string name="button_start_snow">BẮT ĐẦU HIỆU ỨNG TUYẾT</string>
+    <string name="toast_turn_on_shape">Hãy bật ít nhất một hình bông tuyết</string>
+
+    <string name="permission_required_title">Cần quyền hiển thị trên ứng dụng khác</string>
+    <string name="permission_required_body">Để hiển thị tuyết trên thanh trạng thái, màn hình chính và các ứng dụng khác, hãy cấp quyền \'Hiển thị trên các ứng dụng khác\'.</string>
+    <string name="permission_guide_button">Hướng dẫn cấp quyền</string>
+    <string name="permission_guide_title">Hướng dẫn cấp quyền</string>
+    <string name="permission_guide_intro">Làm theo các bước sau để cấp quyền \'Hiển thị trên các ứng dụng khác\' để tuyết có thể hiện trên thanh trạng thái và ứng dụng:</string>
+    <string name="guide_step_label">Bước %1$d</string>
+    <string name="guide_step_counter">Bước %1$d / %2$d</string>
+    <string name="guide_prev">◀ Trước</string>
+    <string name="guide_next">Tiếp ▶</string>
+    <string name="guide_grant">Cấp quyền</string>
+
+
+    <string name="weather_presets_title">Thời tiết</string>
+    <string name="preset_gentle">Nhẹ nhàng</string>
+    <string name="preset_blizzard">Bão tuyết</string>
+    <string name="preset_magical">Huyền diệu</string>
+    <string name="shapes_title">Hình bông tuyết</string>
+    <string name="badge_new">MỚI</string>
+    <string name="shape_natural_title">Tuyết tự nhiên</string>
+    <string name="shape_natural_subtitle">Bông tuyết mềm, xoáy nhẹ &amp; hiệu ứng bokeh</string>
+    <string name="shape_dendrite_title">Tinh thể dương xỉ</string>
+    <string name="shape_dendrite_subtitle">Tinh thể dương xỉ 6 nhánh</string>
+    <string name="shape_hexagon_title">Tấm lục giác</string>
+    <string name="shape_hexagon_subtitle">Tinh thể hình học</string>
+    <string name="shape_star_title">Sao băng tinh thể 8 cánh</string>
+    <string name="shape_star_subtitle">Các kim nhọn giao nhau</string>
+    <string name="shape_cluster_title">Cụm tuyết bông</string>
+    <string name="shape_cluster_subtitle">Cụm hạt tinh thể</string>
+    <string name="shape_diamond_title">Tinh thể đầu kim cương</string>
+    <string name="shape_diamond_subtitle">Các đầu kim cương 6 nhánh</string>
+    <string name="shape_star12_title">Sao rạng 12 cánh</string>
+    <string name="shape_star12_subtitle">Các cánh dài ngắn xen kẽ</string>
+    <string name="shape_cross_title">Tinh thể băng chữ thập</string>
+    <string name="shape_cross_subtitle">Kim chữ thập có chấm</string>
+    <string name="shape_dust_title">Bụi tuyết mềm</string>
+    <string name="shape_dust_subtitle">Hạt tuyết mềm phát sáng</string>
+
+    <string name="physics_title">Vật lý &amp; Tùy chọn thông minh</string>
+    <string name="tilt_title">Gió theo độ nghiêng</string>
+    <string name="tilt_subtitle">Nghiêng điện thoại để thổi tuyết sang ngang</string>
+    <string name="gusts_title">Gió giật ngẫu nhiên</string>
+    <string name="gusts_subtitle">Những cơn gió giật định kỳ thổi tuyết</string>
+    <string name="unlock_physics">🔒 Mở khóa Vật lý</string>
+
+    <string name="configuration_title">Cấu hình</string>
+    <string name="density_label">Mật độ tuyết: %1$d</string>
+    <string name="fall_speed_label">Tốc độ rơi: %1$sx</string>
+    <string name="flake_size_label">Kích thước bông: %1$sx</string>
+    <string name="wind_label">Gió nền / Trôi: %1$s</string>
+    <string name="unlock_configuration">🔒 Mở khóa Cấu hình</string>
+
+    <string name="feedback_prompt">Gặp sự cố? Gửi phản hồi tới\n%1$s</string>
+    <string name="feedback_email_subject">Phản hồi về Snow Screen</string>
+    <string name="privacy_settings">Cài đặt quyền riêng tư</string>
+    <string name="ad_unavailable">Quảng cáo chưa sẵn sàng, hãy thử lại sau</string>
+
+    <string name="paywall_headline">Nâng cấp Pro</string>
+    <string name="paywall_subheadline">Toàn quyền kiểm soát tuyết của bạn, không có quảng cáo.</string>
+    <string name="paywall_cta">Mở khóa Pro</string>
+    <string name="pro_feature_density">Tùy chỉnh mật độ tuyết</string>
+    <string name="pro_feature_speed">Tùy chỉnh tốc độ rơi &amp; kích thước bông</string>
+    <string name="pro_feature_wind">Tùy chỉnh gió &amp; độ trôi</string>
+    <string name="pro_feature_no_ads">Xóa toàn bộ quảng cáo</string>
+    <string name="pro_feature_lifetime">Mua một lần, dùng trọn đời</string>
+    <string name="watch_ad_option">Xem quảng cáo để mở khóa trong phiên này</string>
+    <string name="ad_loading">Đang tải quảng cáo…</string>
+    <string name="restore_purchase">Khôi phục giao dịch</string>
+
+    <string name="restore_restored">Đã khôi phục Pro</string>
+    <string name="restore_not_found">Không tìm thấy giao dịch Pro cho tài khoản Google này</string>
+    <string name="restore_unavailable">Google Play không khả dụng, hãy thử lại</string>
+    <string name="purchase_start_failed">Không thể bắt đầu giao dịch. Vui lòng thử lại.</string>
+    <string name="feedback_no_email_app">Không tìm thấy ứng dụng email. Hãy gửi tới %1$s</string>
+
+    <string name="oem_hint_xiaomi">Xiaomi, Redmi và POCO: cũng bật Tự khởi động cho Snow Screen, và đặt Pin thành \"Không hạn chế\" để tuyết tiếp tục chạy.</string>
+    <string name="oem_hint_oppo">OPPO và realme: cũng bật Tự khởi chạy cho Snow Screen, và cho phép hoạt động nền trong cài đặt pin.</string>
+    <string name="oem_hint_samsung">Samsung: cũng đặt Mức sử dụng pin của Snow Screen thành \"Không giới hạn\" trong cài đặt pin của ứng dụng.</string>
+    <string name="oem_hint_generic">Một số điện thoại dừng ứng dụng chạy nền. Nếu tuyết ngừng, hãy cho phép hoạt động nền và tắt tối ưu hóa pin cho Snow Screen.</string>
+
+    <string name="notification_channel_name">Dịch vụ hiệu ứng tuyết</string>
+    <string name="notification_channel_description">Giữ hiệu ứng tuyết chạy trên màn hình và thanh trạng thái</string>
+    <string name="notification_text_paused">Tuyết đang tạm dừng</string>
+    <string name="notification_text_active">Hiệu ứng tuyết đang chạy</string>
+    <string name="notification_action_resume">Tiếp tục</string>
+    <string name="notification_action_pause">Tạm dừng</string>
+    <string name="notification_action_stop">Dừng</string>
+</resources>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Русский перевод. Черновик с помощью машинного перевода; перед публикацией нужна проверка носителем языка. -->
+<resources>
+    <string name="app_name">Snow Screen</string>
+    <string name="tile_label">Снег</string>
+
+    <string name="header_subtitle">Пусть снег падает на ваш экран</string>
+    <string name="rate_app_description">Оценить Snow Screen</string>
+    <string name="status_off">ВЫКЛ</string>
+    <string name="status_paused">ПАУЗА</string>
+    <string name="status_on">ВКЛ</string>
+    <string name="button_stop_snow">ОСТАНОВИТЬ ЭФФЕКТ СНЕГА</string>
+    <string name="button_start_snow">ЗАПУСТИТЬ ЭФФЕКТ СНЕГА</string>
+    <string name="toast_turn_on_shape">Включите хотя бы одну форму снежинок</string>
+
+    <string name="permission_required_title">Нужно разрешение на наложение экрана</string>
+    <string name="permission_required_body">Чтобы показывать снег поверх строки состояния, главного экрана и других приложений, предоставьте разрешение «Поверх других приложений».</string>
+    <string name="permission_guide_button">Как выдать разрешение</string>
+    <string name="permission_guide_title">Инструкция по разрешению</string>
+    <string name="permission_guide_intro">Выполните эти шаги, чтобы выдать разрешение «Поверх других приложений», и снег будет отображаться над строкой состояния и приложениями:</string>
+    <string name="guide_step_label">Шаг %1$d</string>
+    <string name="guide_step_counter">Шаг %1$d / %2$d</string>
+    <string name="guide_prev">◀ Назад</string>
+    <string name="guide_next">Далее ▶</string>
+    <string name="guide_grant">Выдать разрешение</string>
+
+
+    <string name="weather_presets_title">Погода</string>
+    <string name="preset_gentle">Мягкий</string>
+    <string name="preset_blizzard">Метель</string>
+    <string name="preset_magical">Волшебный</string>
+    <string name="shapes_title">Формы снежинок</string>
+    <string name="badge_new">НОВОЕ</string>
+    <string name="shape_natural_title">Натуральный снегопад</string>
+    <string name="shape_natural_subtitle">Мягкие хлопья, завихрения и лёгкое боке</string>
+    <string name="shape_dendrite_title">Звёздчатый дендрит</string>
+    <string name="shape_dendrite_subtitle">6-лучевой кристалл-папоротник</string>
+    <string name="shape_hexagon_title">Гексагональная пластинка</string>
+    <string name="shape_hexagon_subtitle">Геометрическая кристаллическая звезда</string>
+    <string name="shape_star_title">8-конечная кристаллическая звезда</string>
+    <string name="shape_star_subtitle">Острые пересекающиеся иглы</string>
+    <string name="shape_cluster_title">Пушистое скопление</string>
+    <string name="shape_cluster_subtitle">Скопление кристаллических бусин</string>
+    <string name="shape_diamond_title">Кристалл с алмазными концами</string>
+    <string name="shape_diamond_subtitle">6-лучевые алмазные кончики</string>
+    <string name="shape_star12_title">12-конечная сияющая звезда</string>
+    <string name="shape_star12_subtitle">Чередующиеся длинные и короткие лучи</string>
+    <string name="shape_cross_title">Крестообразный ледяной кристалл</string>
+    <string name="shape_cross_subtitle">Крестообразная игла с точками</string>
+    <string name="shape_dust_title">Мягкая снежная пыль</string>
+    <string name="shape_dust_subtitle">Мягкая светящаяся снежная частица</string>
+
+    <string name="physics_title">Физика и умные опции</string>
+    <string name="tilt_title">Ветер от наклона</string>
+    <string name="tilt_subtitle">Наклоняйте телефон, чтобы сдувать снег в стороны</string>
+    <string name="gusts_title">Случайные порывы ветра</string>
+    <string name="gusts_subtitle">Периодические порывы, которые носят снег</string>
+    <string name="unlock_physics">🔒 Открыть физику</string>
+
+    <string name="configuration_title">Настройки</string>
+    <string name="density_label">Плотность снега: %1$d</string>
+    <string name="fall_speed_label">Скорость падения: %1$sx</string>
+    <string name="flake_size_label">Размер хлопьев: %1$sx</string>
+    <string name="wind_label">Базовый ветер / снос: %1$s</string>
+    <string name="unlock_configuration">🔒 Открыть настройки</string>
+
+    <string name="feedback_prompt">Возникла проблема? Напишите нам на\n%1$s</string>
+    <string name="feedback_email_subject">Отзыв о Snow Screen</string>
+    <string name="privacy_settings">Настройки конфиденциальности</string>
+    <string name="ad_unavailable">Реклама недоступна, попробуйте позже</string>
+
+    <string name="paywall_headline">Перейти на Pro</string>
+    <string name="paywall_subheadline">Полный контроль над снегом, без рекламы.</string>
+    <string name="paywall_cta">Открыть Pro</string>
+    <string name="pro_feature_density">Настраиваемая плотность снега</string>
+    <string name="pro_feature_speed">Настраиваемые скорость и размер хлопьев</string>
+    <string name="pro_feature_wind">Настраиваемый ветер и снос</string>
+    <string name="pro_feature_no_ads">Убрать всю рекламу</string>
+    <string name="pro_feature_lifetime">Одна покупка, доступ навсегда</string>
+    <string name="watch_ad_option">Посмотреть рекламу, чтобы открыть на этот сеанс</string>
+    <string name="ad_loading">Загрузка рекламы…</string>
+    <string name="restore_purchase">Восстановить покупку</string>
+
+    <string name="restore_restored">Pro восстановлен</string>
+    <string name="restore_not_found">Покупка Pro для этого аккаунта Google не найдена</string>
+    <string name="restore_unavailable">Google Play недоступен, попробуйте снова</string>
+    <string name="purchase_start_failed">Не удалось начать покупку. Попробуйте снова.</string>
+    <string name="feedback_no_email_app">Приложение для почты не найдено. Напишите на %1$s</string>
+
+    <string name="oem_hint_xiaomi">Xiaomi, Redmi и POCO: также включите Автозапуск для Snow Screen и установите Батарею на «Без ограничений», чтобы снег продолжал идти.</string>
+    <string name="oem_hint_oppo">OPPO и realme: также включите Автозапуск для Snow Screen и разрешите фоновую работу в настройках батареи.</string>
+    <string name="oem_hint_samsung">Samsung: также установите Использование батареи для Snow Screen на «Без ограничений» в настройках батареи приложения.</string>
+    <string name="oem_hint_generic">Некоторые телефоны останавливают фоновые приложения. Если снег перестаёт идти, разрешите фоновую работу и отключите оптимизацию батареи для Snow Screen.</string>
+
+    <string name="notification_channel_name">Служба эффекта снега</string>
+    <string name="notification_channel_description">Поддерживает эффект снега над экраном и строкой состояния</string>
+    <string name="notification_text_paused">Снег на паузе</string>
+    <string name="notification_text_active">Эффект снега активен</string>
+    <string name="notification_action_resume">Продолжить</string>
+    <string name="notification_action_pause">Пауза</string>
+    <string name="notification_action_stop">Стоп</string>
+</resources>

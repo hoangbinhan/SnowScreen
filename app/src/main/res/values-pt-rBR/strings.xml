@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tradução para português (Brasil). Rascunho assistido por máquina; precisa de revisão por um falante nativo antes de publicar. -->
+<resources>
+    <string name="app_name">Snow Screen</string>
+    <string name="tile_label">Neve</string>
+
+    <string name="header_subtitle">Deixe a neve cair na sua tela</string>
+    <string name="rate_app_description">Avaliar o Snow Screen</string>
+    <string name="status_off">DESLIGADO</string>
+    <string name="status_paused">PAUSADO</string>
+    <string name="status_on">LIGADO</string>
+    <string name="button_stop_snow">PARAR EFEITO DE NEVE</string>
+    <string name="button_start_snow">INICIAR EFEITO DE NEVE</string>
+    <string name="toast_turn_on_shape">Ative pelo menos um formato de flocos de neve</string>
+
+    <string name="permission_required_title">Permissão de sobreposição necessária</string>
+    <string name="permission_required_body">Para mostrar a neve sobre a barra de status, a tela inicial e outros apps, conceda a permissão \'Exibir sobre outros apps\'.</string>
+    <string name="permission_guide_button">Guia para conceder permissão</string>
+    <string name="permission_guide_title">Guia de permissão</string>
+    <string name="permission_guide_intro">Siga estes passos para conceder a permissão \'Exibir sobre outros apps\' para que a neve apareça sobre a barra de status e os apps:</string>
+    <string name="guide_step_label">Passo %1$d</string>
+    <string name="guide_step_counter">Passo %1$d / %2$d</string>
+    <string name="guide_prev">◀ Anterior</string>
+    <string name="guide_next">Próximo ▶</string>
+    <string name="guide_grant">Conceder permissão</string>
+
+
+    <string name="weather_presets_title">Clima</string>
+    <string name="preset_gentle">Suave</string>
+    <string name="preset_blizzard">Nevasca</string>
+    <string name="preset_magical">Mágico</string>
+    <string name="shapes_title">Formatos de flocos</string>
+    <string name="badge_new">NOVO</string>
+    <string name="shape_natural_title">Neve natural</string>
+    <string name="shape_natural_subtitle">Flocos orgânicos, redemoinho e bokeh suave</string>
+    <string name="shape_dendrite_title">Dendrito estelar</string>
+    <string name="shape_dendrite_subtitle">Cristal de samambaia de 6 raios</string>
+    <string name="shape_hexagon_title">Placa hexagonal</string>
+    <string name="shape_hexagon_subtitle">Estrela cristalina geométrica</string>
+    <string name="shape_star_title">Estrela cristalina de 8 pontas</string>
+    <string name="shape_star_subtitle">Agulhas afiadas que se cruzam</string>
+    <string name="shape_cluster_title">Aglomerado fofo</string>
+    <string name="shape_cluster_subtitle">Aglomerado de contas cristalinas</string>
+    <string name="shape_diamond_title">Cristal de ponta de diamante</string>
+    <string name="shape_diamond_subtitle">Pontas de diamante de 6 raios</string>
+    <string name="shape_star12_title">Estrela radiante de 12 pontas</string>
+    <string name="shape_star12_subtitle">Raios longos e curtos alternados</string>
+    <string name="shape_cross_title">Cristal de gelo em cruz</string>
+    <string name="shape_cross_subtitle">Agulha em cruz com pontos</string>
+    <string name="shape_dust_title">Poeira de neve suave</string>
+    <string name="shape_dust_subtitle">Partícula de neve suave e brilhante</string>
+
+    <string name="physics_title">Física e recursos inteligentes</string>
+    <string name="tilt_title">Vento pela inclinação</string>
+    <string name="tilt_subtitle">Incline o celular para soprar a neve para os lados</string>
+    <string name="gusts_title">Rajadas aleatórias</string>
+    <string name="gusts_subtitle">Rajadas periódicas que sopram a neve</string>
+    <string name="unlock_physics">🔒 Desbloquear física</string>
+
+    <string name="configuration_title">Configuração</string>
+    <string name="density_label">Densidade da neve: %1$d</string>
+    <string name="fall_speed_label">Velocidade de queda: %1$sx</string>
+    <string name="flake_size_label">Tamanho do floco: %1$sx</string>
+    <string name="wind_label">Vento base / deriva: %1$s</string>
+    <string name="unlock_configuration">🔒 Desbloquear configuração</string>
+
+    <string name="feedback_prompt">Teve algum problema? Envie seu feedback para\n%1$s</string>
+    <string name="feedback_email_subject">Feedback sobre o Snow Screen</string>
+    <string name="privacy_settings">Configurações de privacidade</string>
+    <string name="ad_unavailable">Anúncio indisponível, tente novamente mais tarde</string>
+
+    <string name="paywall_headline">Seja Pro</string>
+    <string name="paywall_subheadline">Controle total da sua neve, sem anúncios.</string>
+    <string name="paywall_cta">Desbloquear Pro</string>
+    <string name="pro_feature_density">Densidade de neve personalizada</string>
+    <string name="pro_feature_speed">Velocidade e tamanho de floco personalizados</string>
+    <string name="pro_feature_wind">Vento e deriva personalizados</string>
+    <string name="pro_feature_no_ads">Remover todos os anúncios</string>
+    <string name="pro_feature_lifetime">Pagamento único, acesso vitalício</string>
+    <string name="watch_ad_option">Assistir a um anúncio para desbloquear nesta sessão</string>
+    <string name="ad_loading">Carregando anúncio…</string>
+    <string name="restore_purchase">Restaurar compra</string>
+
+    <string name="restore_restored">Pro restaurado</string>
+    <string name="restore_not_found">Nenhuma compra Pro encontrada nesta conta do Google</string>
+    <string name="restore_unavailable">Google Play indisponível, tente novamente</string>
+    <string name="purchase_start_failed">Não foi possível iniciar a compra. Tente novamente.</string>
+    <string name="feedback_no_email_app">Nenhum app de e-mail encontrado. Escreva para %1$s</string>
+
+    <string name="oem_hint_xiaomi">Xiaomi, Redmi e POCO: também ative o Início automático para o Snow Screen e defina a Bateria como \"Sem restrições\" para a neve continuar caindo.</string>
+    <string name="oem_hint_oppo">OPPO e realme: também ative o Início automático para o Snow Screen e permita a atividade em segundo plano nas configurações de bateria.</string>
+    <string name="oem_hint_samsung">Samsung: também defina o Uso de bateria do Snow Screen como \"Sem restrições\" nas configurações de bateria do app.</string>
+    <string name="oem_hint_generic">Alguns celulares param apps em segundo plano. Se a neve parar, permita a atividade em segundo plano e desative a otimização de bateria para o Snow Screen.</string>
+
+    <string name="notification_channel_name">Serviço de efeito de neve</string>
+    <string name="notification_channel_description">Mantém o efeito de neve rodando sobre a tela e a barra de status</string>
+    <string name="notification_text_paused">Neve pausada</string>
+    <string name="notification_text_active">Efeito de neve ativo</string>
+    <string name="notification_action_resume">Continuar</string>
+    <string name="notification_action_pause">Pausar</string>
+    <string name="notification_action_stop">Parar</string>
+</resources>

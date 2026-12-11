@@ -16,7 +16,7 @@ data class SnowSettings(
     val enableStar12: Boolean = true,   // Type 5
     val enableCross: Boolean = true,    // Type 6
     val enableDust: Boolean = true,     // Type 7
-    val enableNaturalSnow: Boolean = false, // Type 8: Organic curl-swirl snow + foreground bokeh
+    val enableNaturalSnow: Boolean = true, // Type 8: Organic curl-swirl snow + foreground bokeh
     val weatherMode: WeatherMode = WeatherMode.GENTLE
 )
 

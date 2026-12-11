@@ -31,7 +31,9 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 class AdManager(
     private val appContext: Context,
-    private val isPro: () -> Boolean
+    private val isPro: () -> Boolean,
+    /** Receives whether analytics collection may run; true when consent is not required or was given. */
+    private val onAnalyticsAllowed: (Boolean) -> Unit = {}
 ) {
     companion object {
         private const val WARMUP_MS = 60_000L          // no interstitial in first minute of the session
@@ -111,6 +113,8 @@ class AdManager(
     private fun refreshPrivacyOptions(consent: ConsentInformation) {
         _privacyOptionsRequired.value = consent.privacyOptionsRequirementStatus ==
             ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+        // Every consent path ends here, so analytics follows the same decision as ads.
+        onAnalyticsAllowed(consent.canRequestAds())
     }
 
     private fun startAds() {

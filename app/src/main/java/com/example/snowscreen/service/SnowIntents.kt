@@ -1,0 +1,27 @@
+package com.hoangbinhan.snowscreen.service
+
+import android.content.Intent
+import com.hoangbinhan.snowscreen.model.SnowSettings
+
+/** Extra on a launcher/tile intent asking [com.hoangbinhan.snowscreen.MainActivity] to open the permission guide. */
+const val EXTRA_SHOW_GUIDE = "EXTRA_SHOW_GUIDE"
+
+/** Writes every snow setting onto an intent for [SnowService] ACTION_START / ACTION_UPDATE. */
+fun Intent.putSnowSettings(settings: SnowSettings) {
+    putExtra(SnowService.EXTRA_FLAKE_COUNT, settings.flakeCount)
+    putExtra(SnowService.EXTRA_SPEED, settings.speedMultiplier)
+    putExtra(SnowService.EXTRA_SIZE, settings.sizeMultiplier)
+    putExtra(SnowService.EXTRA_WIND, settings.wind)
+    putExtra(SnowService.EXTRA_TILT_ENABLED, settings.sensorTiltEnabled)
+    putExtra(SnowService.EXTRA_GUSTS_ENABLED, settings.randomWindGusts)
+    putExtra(SnowService.EXTRA_DENDRITE, settings.enableDendrite)
+    putExtra(SnowService.EXTRA_HEXAGON, settings.enableHexagon)
+    putExtra(SnowService.EXTRA_STAR, settings.enableStar)
+    putExtra(SnowService.EXTRA_CLUSTER, settings.enableCluster)
+    putExtra(SnowService.EXTRA_DIAMOND, settings.enableDiamond)
+    putExtra(SnowService.EXTRA_STAR12, settings.enableStar12)
+    putExtra(SnowService.EXTRA_CROSS, settings.enableCross)
+    putExtra(SnowService.EXTRA_DUST, settings.enableDust)
+    putExtra(SnowService.EXTRA_NATURAL_SNOW, settings.enableNaturalSnow)
+    putExtra(SnowService.EXTRA_WEATHER_MODE, settings.weatherMode.name)
+}

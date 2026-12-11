@@ -88,7 +88,7 @@ class SnowService : Service(), SensorEventListener {
     override fun onCreate() {
         super.onCreate()
         // Covers both a normal Start and a restart by the system, where no settings arrive in the intent.
-        currentSettings = SnowPreferences(this).load().withPhysicsGate()
+        currentSettings = SnowPreferences(this).load().withProGates()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -207,10 +207,10 @@ class SnowService : Service(), SensorEventListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Snow Effect Service",
+                getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps the snow effect running over your screen and status bar"
+                description = getString(R.string.notification_channel_description)
             }
             notificationManager.createNotificationChannel(channel)
         }
@@ -239,14 +239,20 @@ class SnowService : Service(), SensorEventListener {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Snow Screen")
-            .setContentText(if (isPaused) "Snow paused" else "Snow effect active")
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(
+                getString(if (isPaused) R.string.notification_text_paused else R.string.notification_text_active)
+            )
             .setSmallIcon(R.drawable.ic_stat_snow)
             .setContentIntent(openIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(0, if (isPaused) "Resume" else "Pause", toggleIntent)
-            .addAction(0, "Stop", stopIntent)
+            .addAction(
+                0,
+                getString(if (isPaused) R.string.notification_action_resume else R.string.notification_action_pause),
+                toggleIntent
+            )
+            .addAction(0, getString(R.string.notification_action_stop), stopIntent)
             .build()
     }
 
@@ -282,16 +288,17 @@ class SnowService : Service(), SensorEventListener {
             enableDust = intent.getBooleanExtra(EXTRA_DUST, base.enableDust),
             enableNaturalSnow = intent.getBooleanExtra(EXTRA_NATURAL_SNOW, base.enableNaturalSnow),
             weatherMode = weatherMode
-        ).withPhysicsGate()
+        ).withProGates()
     }
 
     /**
      * Physics & Smart Toggles (Tilt Sensor Wind, Random Wind Gusts) are Pro-only.
      * Without the purchase they are forced off, whatever was saved or sent.
      */
-    private fun SnowSettings.withPhysicsGate(): SnowSettings =
-        if (ProPreferences(this@SnowService).isProUnlocked) this
-        else copy(sensorTiltEnabled = false, randomWindGusts = false)
+    private fun SnowSettings.withProGates(): SnowSettings {
+        val isPro = ProPreferences(this@SnowService).isProUnlocked
+        return if (isPro) this else copy(sensorTiltEnabled = false, randomWindGusts = false)
+    }
 
     private fun overlayParams(): WindowManager.LayoutParams {
         val layoutParamFlags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
