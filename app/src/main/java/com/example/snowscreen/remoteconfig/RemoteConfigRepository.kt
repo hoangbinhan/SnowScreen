@@ -14,7 +14,14 @@ import kotlinx.coroutines.flow.asStateFlow
 data class RemoteValues(
     val paywallHeadline: String?,
     val paywallSubheadline: String?,
-    val paywallCtaLabel: String?
+    val paywallCtaLabel: String?,
+    /** Holiday sale badge on the paywall, e.g. "Holiday sale -50%". Hidden when not set on the server. */
+    val paywallSaleBadge: String? = null,
+    /**
+     * The regular price shown struck through next to the Play price during a sale, e.g. "$1.99".
+     * Set it only while the Play Console price really is lowered from this amount.
+     */
+    val paywallOriginalPrice: String? = null
 )
 
 /**
@@ -53,7 +60,9 @@ class RemoteConfigRepository(
     private fun read() = RemoteValues(
         paywallHeadline = remoteText("paywall_headline"),
         paywallSubheadline = remoteText("paywall_subheadline"),
-        paywallCtaLabel = remoteText("paywall_cta_label")
+        paywallCtaLabel = remoteText("paywall_cta_label"),
+        paywallSaleBadge = remoteText("paywall_sale_badge"),
+        paywallOriginalPrice = remoteText("paywall_original_price")
     )
 
     /** Returns the server value only when it was set remotely (not the in-app default). */

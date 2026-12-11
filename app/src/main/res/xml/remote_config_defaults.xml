@@ -13,4 +13,13 @@
         <key>paywall_cta_label</key>
         <value>Unlock Pro</value>
     </entry>
+    <!-- Holiday sale: empty means hidden. Set both on the server while the Play price is lowered. -->
+    <entry>
+        <key>paywall_sale_badge</key>
+        <value></value>
+    </entry>
+    <entry>
+        <key>paywall_original_price</key>
+        <value></value>
+    </entry>
 </defaultsMap>
