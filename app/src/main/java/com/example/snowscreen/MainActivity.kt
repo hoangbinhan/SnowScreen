@@ -72,6 +72,12 @@ import com.hoangbinhan.snowscreen.ui.theme.SnowScreenTheme
 import kotlin.math.cos
 import kotlin.math.sin
 
+private fun restoreMessage(result: BillingManager.RestoreResult): String = when (result) {
+    BillingManager.RestoreResult.RESTORED -> "Pro restored"
+    BillingManager.RestoreResult.NOT_FOUND -> "No Pro purchase found for this Google account"
+    BillingManager.RestoreResult.UNAVAILABLE -> "Google Play unavailable, try again"
+}
+
 class MainActivity : ComponentActivity() {
 
     private lateinit var proPreferences: ProPreferences
@@ -200,6 +206,8 @@ fun SnowControlScreen(
     val priceText = productDetails?.oneTimePurchaseOfferDetails?.formattedPrice
     val showAds = !isPro && adsReady
     var showProDialog by remember { mutableStateOf(false) }
+    // Physics & Smart Toggles is Pro-only and unlocked by purchase only (no rewarded ad).
+    var showPhysicsProDialog by remember { mutableStateOf(false) }
 
     // Rewarded ad => Configuration unlocked for this app session only (survives rotation, resets on a fresh launch).
     // Pro stays the permanent unlock and removes ads.
@@ -357,8 +365,10 @@ fun SnowControlScreen(
                 showProDialog = false
             },
             onRestoreClick = {
-                billingManager.queryPurchases()
                 showProDialog = false
+                billingManager.queryPurchases { result ->
+                    Toast.makeText(context, restoreMessage(result), Toast.LENGTH_LONG).show()
+                }
             },
             // Shown whenever ads are enabled; button is disabled with a "loading" label until the ad is ready.
             adLoading = !rewardedReady,
@@ -376,6 +386,25 @@ fun SnowControlScreen(
                     )
                 }
             } else null
+        )
+    }
+
+    if (showPhysicsProDialog) {
+        ProUnlockDialog(
+            priceText = priceText,
+            onDismiss = { showPhysicsProDialog = false },
+            onUnlockClick = {
+                onRequestPurchase()
+                showPhysicsProDialog = false
+            },
+            onRestoreClick = {
+                showPhysicsProDialog = false
+                billingManager.queryPurchases { result ->
+                    Toast.makeText(context, restoreMessage(result), Toast.LENGTH_LONG).show()
+                }
+            },
+            // Purchase only: no rewarded-ad option for this feature.
+            onWatchAdClick = null
         )
     }
 
@@ -780,7 +809,8 @@ fun SnowControlScreen(
                 }
             }
 
-            // Physics & Smart Toggles Card
+            // Physics & Smart Toggles Card (Pro lock overlay, wrapped below)
+            Box(modifier = Modifier.fillMaxWidth()) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -861,6 +891,30 @@ fun SnowControlScreen(
                                 checkedTrackColor = icePrimary
                             )
                         )
+                    }
+                }
+            }
+
+                // Pro lock overlay for Physics: purchase only, no ad option
+                if (!isPro) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Color(0xFF0F172A).copy(alpha = 0.85f))
+                            .clickable { showPhysicsProDialog = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Button(
+                            onClick = { showPhysicsProDialog = true },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF00E5FF),
+                                contentColor = Color(0xFF0F172A)
+                            ),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text("🔒 Unlock Physics", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                        }
                     }
                 }
             }
