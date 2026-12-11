@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen countdown widget -->
+    <string name="widget_label">Hitung mundur liburan</string>
+    <string name="widget_description">Sisa hari menuju Natal, Tahun Baru, dan Tahun Baru Imlek. Ketuk untuk ganti.</string>
+    <string name="widget_until_christmas">menuju Natal</string>
+    <string name="widget_until_new_year">menuju Tahun Baru</string>
+    <string name="widget_until_tet">menuju Tahun Baru Imlek</string>
+    <string name="widget_today_christmas">Selamat Natal!</string>
+    <string name="widget_today_new_year">Selamat Tahun Baru!</string>
+    <string name="widget_today_tet">Selamat Tahun Baru Imlek!</string>
+    <string name="widget_preview_days">hari</string>
+    <plurals name="widget_days_label">
+        <item quantity="other">hari</item>
+    </plurals>
+    <string name="widget_add_button">Tambah widget hitung mundur</string>
+    <string name="widget_add_hint">Tekan lama layar utama, ketuk Widget, lalu cari Snow Screen.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen countdown widget -->
+    <string name="widget_label">Holiday countdown</string>
+    <string name="widget_description">Days left until Christmas, New Year and Tết. Tap to switch.</string>
+    <string name="widget_until_christmas">until Christmas</string>
+    <string name="widget_until_new_year">until New Year</string>
+    <string name="widget_until_tet">until Lunar New Year</string>
+    <string name="widget_today_christmas">Merry Christmas!</string>
+    <string name="widget_today_new_year">Happy New Year!</string>
+    <string name="widget_today_tet">Happy Lunar New Year!</string>
+    <string name="widget_preview_days">days</string>
+    <plurals name="widget_days_label">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <string name="widget_add_button">Add holiday countdown widget</string>
+    <string name="widget_add_hint">Long-press your home screen, tap Widgets and find Snow Screen.</string>
+</resources>
