@@ -1,3 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Snow Screen</string>
+    <string name="tile_label">Snow</string>
+
+    <!-- Header -->
+    <string name="header_subtitle">Let it snow on your screen</string>
+    <string name="rate_app_description">Rate Snow Screen</string>
+    <string name="status_off">OFF</string>
+    <string name="status_paused">PAUSED</string>
+    <string name="status_on">ON</string>
+    <string name="button_stop_snow">STOP SNOW EFFECT</string>
+    <string name="button_start_snow">START SNOW EFFECT</string>
+    <string name="toast_turn_on_shape">Turn on at least one snowflake shape</string>
+
+    <!-- Permission -->
+    <string name="permission_required_title">Overlay Permission Required</string>
+    <string name="permission_required_body">To render snow over the status bar, home screen, and other apps, please grant \'Draw over other apps\' permission.</string>
+    <string name="permission_guide_button">Grant Permission Guide</string>
+    <string name="permission_guide_title">Permission Guide</string>
+    <string name="permission_guide_intro">Follow these steps to grant \'Display over other apps\' permission so snow can render over your status bar and apps:</string>
+    <string name="guide_step_label">Step %1$d</string>
+    <string name="guide_step_counter">Step %1$d / %2$d</string>
+    <string name="guide_prev">◀ Prev</string>
+    <string name="guide_next">Next ▶</string>
+    <string name="guide_grant">Grant Permission</string>
+
+    <!-- Presets and shapes -->
+    <string name="weather_presets_title">Weather Presets</string>
+    <string name="preset_gentle">Gentle</string>
+    <string name="preset_blizzard">Blizzard</string>
+    <string name="preset_magical">Magical</string>
+    <string name="shapes_title">Snowflake Shapes</string>
+    <string name="badge_new">NEW</string>
+    <string name="shape_natural_title">Natural Snowfall</string>
+    <string name="shape_natural_subtitle">Organic flakes, swirl &amp; subtle bokeh</string>
+    <string name="shape_dendrite_title">Stellar Dendrite</string>
+    <string name="shape_dendrite_subtitle">6-Ray fern crystal</string>
+    <string name="shape_hexagon_title">Hexagonal Plate</string>
+    <string name="shape_hexagon_subtitle">Geometric crystal star</string>
+    <string name="shape_star_title">8-Point Crystal Star</string>
+    <string name="shape_star_subtitle">Sharp intersecting needles</string>
+    <string name="shape_cluster_title">Fluffy Cluster</string>
+    <string name="shape_cluster_subtitle">Crystal bead cluster</string>
+    <string name="shape_diamond_title">Diamond Tip Crystal</string>
+    <string name="shape_diamond_subtitle">6-Ray diamond points</string>
+    <string name="shape_star12_title">12-Point Radiant Star</string>
+    <string name="shape_star12_subtitle">Alternating long/short rays</string>
+    <string name="shape_cross_title">Cross Ice Crystal</string>
+    <string name="shape_cross_subtitle">Cross needle with dots</string>
+    <string name="shape_dust_title">Soft Snow Dust</string>
+    <string name="shape_dust_subtitle">Soft glowing snow particle</string>
+
+    <!-- Physics (Pro) -->
+    <string name="physics_title">Physics &amp; Smart Toggles</string>
+    <string name="tilt_title">Tilt Sensor Wind</string>
+    <string name="tilt_subtitle">Tilt phone to blow snow sideways</string>
+    <string name="gusts_title">Random Wind Gusts</string>
+    <string name="gusts_subtitle">Periodic gusts blowing snow dynamically</string>
+    <string name="unlock_physics">🔒 Unlock Physics</string>
+
+    <!-- Configuration (Pro) -->
+    <string name="configuration_title">Configuration</string>
+    <string name="density_label">Snow Density: %1$d</string>
+    <string name="fall_speed_label">Fall Speed: %1$sx</string>
+    <string name="flake_size_label">Flake Size: %1$sx</string>
+    <string name="wind_label">Base Wind / Drift: %1$s</string>
+    <string name="unlock_configuration">🔒 Unlock Configuration</string>
+
+    <!-- Footer -->
+    <string name="feedback_prompt">Having a problem? Send feedback to\n%1$s</string>
+    <string name="feedback_email_subject">Snow Screen feedback</string>
+    <string name="privacy_settings">Privacy settings</string>
+    <string name="ad_unavailable">Ad not available, try again later</string>
+
+    <!-- Pro dialog -->
+    <string name="paywall_headline">Go Pro</string>
+    <string name="paywall_subheadline">Full control over your snowfall, with no ads.</string>
+    <string name="paywall_cta">Unlock Pro</string>
+    <string name="pro_feature_density">Custom snow density</string>
+    <string name="pro_feature_speed">Custom fall speed &amp; flake size</string>
+    <string name="pro_feature_wind">Custom wind &amp; drift</string>
+    <string name="pro_feature_no_ads">Remove all ads</string>
+    <string name="pro_feature_lifetime">One-time purchase, lifetime access</string>
+    <string name="watch_ad_option">Watch an ad to unlock this session</string>
+    <string name="ad_loading">Loading ad…</string>
+    <string name="restore_purchase">Restore Purchase</string>
+
+    <!-- Purchase and restore messages -->
+    <string name="restore_restored">Pro restored</string>
+    <string name="restore_not_found">No Pro purchase found for this Google account</string>
+    <string name="restore_unavailable">Google Play unavailable, try again</string>
+    <string name="purchase_start_failed">Purchase could not start. Please try again.</string>
+    <string name="feedback_no_email_app">No email app found. Write to %1$s</string>
+
+    <!-- OEM hints for the last guide step -->
+    <string name="oem_hint_xiaomi">Xiaomi, Redmi and POCO: also turn on Autostart for Snow Screen, and set Battery to \"No restrictions\" so the snow keeps running.</string>
+    <string name="oem_hint_oppo">OPPO and realme: also turn on Auto-launch for Snow Screen, and allow background activity in battery settings.</string>
+    <string name="oem_hint_samsung">Samsung: also set Battery usage for Snow Screen to \"Unrestricted\" in the app battery settings.</string>
+    <string name="oem_hint_generic">Some phones stop background apps. If the snow stops, allow background activity and turn off battery optimization for Snow Screen.</string>
+
+    <!-- Foreground service notification -->
+    <string name="notification_channel_name">Snow Effect Service</string>
+    <string name="notification_channel_description">Keeps the snow effect running over your screen and status bar</string>
+    <string name="notification_text_paused">Snow paused</string>
+    <string name="notification_text_active">Snow effect active</string>
+    <string name="notification_action_resume">Resume</string>
+    <string name="notification_action_pause">Pause</string>
+    <string name="notification_action_stop">Stop</string>
 </resources>

@@ -61,10 +61,17 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hoangbinhan.snowscreen.ads.AdManager
 import com.hoangbinhan.snowscreen.ads.BannerAd
 import com.hoangbinhan.snowscreen.billing.BillingManager
+import com.hoangbinhan.snowscreen.analytics.AnalyticsTracker
 import com.hoangbinhan.snowscreen.billing.ProPreferences
+import com.hoangbinhan.snowscreen.remoteconfig.RemoteConfigRepository
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
+import com.hoangbinhan.snowscreen.onboarding.Oem
+import com.hoangbinhan.snowscreen.service.EXTRA_SHOW_GUIDE
+import com.hoangbinhan.snowscreen.service.putSnowSettings
+import com.hoangbinhan.snowscreen.onboarding.OemHints
+import androidx.compose.ui.res.stringResource
 import com.hoangbinhan.snowscreen.review.ReviewPrompter
 import com.hoangbinhan.snowscreen.service.SnowService
 import com.hoangbinhan.snowscreen.ui.ProUnlockDialog
@@ -72,10 +79,19 @@ import com.hoangbinhan.snowscreen.ui.theme.SnowScreenTheme
 import kotlin.math.cos
 import kotlin.math.sin
 
-private fun restoreMessage(result: BillingManager.RestoreResult): String = when (result) {
-    BillingManager.RestoreResult.RESTORED -> "Pro restored"
-    BillingManager.RestoreResult.NOT_FOUND -> "No Pro purchase found for this Google account"
-    BillingManager.RestoreResult.UNAVAILABLE -> "Google Play unavailable, try again"
+private fun restoreMessage(context: Context, result: BillingManager.RestoreResult): String = context.getString(
+    when (result) {
+        BillingManager.RestoreResult.RESTORED -> R.string.restore_restored
+        BillingManager.RestoreResult.NOT_FOUND -> R.string.restore_not_found
+        BillingManager.RestoreResult.UNAVAILABLE -> R.string.restore_unavailable
+    }
+)
+
+private fun presetLabelRes(mode: WeatherMode): Int? = when (mode) {
+    WeatherMode.GENTLE -> R.string.preset_gentle
+    WeatherMode.BLIZZARD -> R.string.preset_blizzard
+    WeatherMode.MAGICAL -> R.string.preset_magical
+    else -> null
 }
 
 class MainActivity : ComponentActivity() {
@@ -84,6 +100,22 @@ class MainActivity : ComponentActivity() {
     private lateinit var billingManager: BillingManager
     private lateinit var adManager: AdManager
     private lateinit var reviewPrompter: ReviewPrompter
+    private lateinit var analyticsTracker: AnalyticsTracker
+    private lateinit var remoteConfig: RemoteConfigRepository
+
+    /** Incremented each time the tile asks for the permission guide; the screen opens it on change. */
+    private var guideRequest by mutableIntStateOf(0)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleGuideIntent(intent)
+    }
+
+    private fun handleGuideIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_SHOW_GUIDE, false) == true) {
+            guideRequest++
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // App background is always dark, so keep light (white) system bar icons regardless of system theme.
@@ -92,12 +124,21 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
+        handleGuideIntent(intent)
         proPreferences = ProPreferences(this)
-        billingManager = BillingManager(this, proPreferences)
+        analyticsTracker = AnalyticsTracker(this)
+        remoteConfig = RemoteConfigRepository()
+        remoteConfig.refresh()
+        billingManager = BillingManager(this, proPreferences, analyticsTracker)
         billingManager.startConnection()
 
         // Pro users never get ads: AdManager re-checks this on every load/show.
-        adManager = AdManager(applicationContext) { billingManager.isProUnlocked.value }
+        // Analytics collection follows the same consent decision (see AdManager.refreshPrivacyOptions).
+        adManager = AdManager(
+            applicationContext,
+            isPro = { billingManager.isProUnlocked.value },
+            onAnalyticsAllowed = analyticsTracker::setCollectionAllowed
+        )
         adManager.initialize(this)
 
         // One-time rating prompt: only on a real app open (not rotation), after the UI has settled.
@@ -116,9 +157,12 @@ class MainActivity : ComponentActivity() {
                         billingManager = billingManager,
                         adManager = adManager,
                         reviewPrompter = reviewPrompter,
+                        analytics = analyticsTracker,
+                        remoteConfig = remoteConfig,
+                        guideRequest = guideRequest,
                         onCheckOverlayPermission = { checkOverlayPermission() },
                         hasOverlayPermission = { hasOverlayPermission() },
-                        onRequestPurchase = { billingManager.launchPurchaseFlow(this@MainActivity) }
+                        onRequestPurchase = { origin -> billingManager.launchPurchaseFlow(this@MainActivity, origin) }
                     )
                 }
             }
@@ -154,11 +198,11 @@ private const val FEEDBACK_EMAIL = "hoangbinhana3@gmail.com"
 /** Opens the user's email app with the feedback address filled in. */
 private fun sendFeedbackEmail(context: Context) {
     val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$FEEDBACK_EMAIL"))
-        .putExtra(Intent.EXTRA_SUBJECT, "Snow Screen feedback")
+        .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_email_subject))
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "No email app found. Write to $FEEDBACK_EMAIL", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(R.string.feedback_no_email_app, FEEDBACK_EMAIL), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -182,9 +226,12 @@ fun SnowControlScreen(
     billingManager: BillingManager,
     adManager: AdManager,
     reviewPrompter: ReviewPrompter,
+    analytics: AnalyticsTracker,
+    remoteConfig: RemoteConfigRepository,
+    guideRequest: Int,
     onCheckOverlayPermission: () -> Unit,
     hasOverlayPermission: () -> Boolean,
-    onRequestPurchase: () -> Unit
+    onRequestPurchase: (origin: String) -> Unit
 ) {
     val context = LocalContext.current
     var isRunning by remember { mutableStateOf(SnowService.isRunning) }
@@ -196,8 +243,21 @@ fun SnowControlScreen(
         ActivityResultContracts.RequestPermission()
     ) { }
     var showGuideDialog by remember { mutableStateOf(!hasPermission) }
+    // Opens the guide when the Quick Settings tile (or any other entry point) requests it.
+    LaunchedEffect(guideRequest) {
+        if (guideRequest > 0) showGuideDialog = true
+    }
 
     val isPro by billingManager.isProUnlocked.collectAsState()
+    val remoteValues by remoteConfig.values.collectAsState()
+    // Remote copy wins only when set on the server; otherwise the localized string is shown.
+    val paywallHeadline = remoteValues.paywallHeadline ?: stringResource(R.string.paywall_headline)
+    val paywallSubheadline = remoteValues.paywallSubheadline ?: stringResource(R.string.paywall_subheadline)
+    val paywallCtaLabel = remoteValues.paywallCtaLabel ?: stringResource(R.string.paywall_cta)
+    // Resolved here, not inside click lambdas, so lint allows the lookup in composable scope.
+    val adUnavailableText = stringResource(R.string.ad_unavailable)
+    val rateDescription = stringResource(R.string.rate_app_description)
+    val shapeToastText = stringResource(R.string.toast_turn_on_shape)
     val adsReady by adManager.adsReady.collectAsState()
     val privacyOptionsRequired by adManager.privacyOptionsRequired.collectAsState()
     val rewardedReady by adManager.rewardedReady.collectAsState()
@@ -224,6 +284,10 @@ fun SnowControlScreen(
                 isRunning = SnowService.isRunning
                 isPaused = SnowService.isPaused
                 val updatedPermission = hasOverlayPermission()
+                if (updatedPermission && !hasPermission) {
+                    // Logged once per install by the tracker; "guide" when the guide was open at the time of grant.
+                    analytics.permissionGranted(if (showGuideDialog) "guide" else "settings")
+                }
                 hasPermission = updatedPermission
                 if (updatedPermission) {
                     showGuideDialog = false
@@ -310,25 +374,6 @@ fun SnowControlScreen(
             !enableDiamond && !enableStar12 && !enableCross && !enableDust &&
             !enableNaturalSnow
 
-    fun Intent.putSnowExtras(settings: SnowSettings) {
-        putExtra(SnowService.EXTRA_FLAKE_COUNT, settings.flakeCount)
-        putExtra(SnowService.EXTRA_SPEED, settings.speedMultiplier)
-        putExtra(SnowService.EXTRA_SIZE, settings.sizeMultiplier)
-        putExtra(SnowService.EXTRA_WIND, settings.wind)
-        putExtra(SnowService.EXTRA_TILT_ENABLED, settings.sensorTiltEnabled)
-        putExtra(SnowService.EXTRA_GUSTS_ENABLED, settings.randomWindGusts)
-        putExtra(SnowService.EXTRA_DENDRITE, settings.enableDendrite)
-        putExtra(SnowService.EXTRA_HEXAGON, settings.enableHexagon)
-        putExtra(SnowService.EXTRA_STAR, settings.enableStar)
-        putExtra(SnowService.EXTRA_CLUSTER, settings.enableCluster)
-        putExtra(SnowService.EXTRA_DIAMOND, settings.enableDiamond)
-        putExtra(SnowService.EXTRA_STAR12, settings.enableStar12)
-        putExtra(SnowService.EXTRA_CROSS, settings.enableCross)
-        putExtra(SnowService.EXTRA_DUST, settings.enableDust)
-        putExtra(SnowService.EXTRA_NATURAL_SNOW, settings.enableNaturalSnow)
-        putExtra(SnowService.EXTRA_WEATHER_MODE, settings.weatherMode.name)
-    }
-
     fun sendUpdate() {
         val settings = currentSnowSettings()
         snowPreferences.save(settings)
@@ -343,7 +388,7 @@ fun SnowControlScreen(
         if (SnowService.isRunning) {
             val intent = Intent(context, SnowService::class.java).apply {
                 action = SnowService.ACTION_UPDATE
-                putSnowExtras(settings)
+                putSnowSettings(settings)
             }
             context.startService(intent)
         }
@@ -356,18 +401,29 @@ fun SnowControlScreen(
         )
     }
 
+    // Funnel: paywall_viewed once per time a Pro dialog actually opens.
+    LaunchedEffect(showProDialog) {
+        if (showProDialog) analytics.paywallViewed("configuration")
+    }
+    LaunchedEffect(showPhysicsProDialog) {
+        if (showPhysicsProDialog) analytics.paywallViewed("physics")
+    }
+
     if (showProDialog) {
         ProUnlockDialog(
             priceText = priceText,
+            headline = paywallHeadline,
+            subheadline = paywallSubheadline,
+            ctaLabel = paywallCtaLabel,
             onDismiss = { showProDialog = false },
             onUnlockClick = {
-                onRequestPurchase()
+                onRequestPurchase("configuration")
                 showProDialog = false
             },
             onRestoreClick = {
                 showProDialog = false
-                billingManager.queryPurchases { result ->
-                    Toast.makeText(context, restoreMessage(result), Toast.LENGTH_LONG).show()
+                billingManager.queryPurchases(origin = "configuration") { result ->
+                    Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
                 }
             },
             // Shown whenever ads are enabled; button is disabled with a "loading" label until the ad is ready.
@@ -381,7 +437,7 @@ fun SnowControlScreen(
                             rewardActive = true
                         },
                         onUnavailable = {
-                            android.widget.Toast.makeText(context, "Ad not available, try again later", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, adUnavailableText, android.widget.Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -392,15 +448,18 @@ fun SnowControlScreen(
     if (showPhysicsProDialog) {
         ProUnlockDialog(
             priceText = priceText,
+            headline = paywallHeadline,
+            subheadline = paywallSubheadline,
+            ctaLabel = paywallCtaLabel,
             onDismiss = { showPhysicsProDialog = false },
             onUnlockClick = {
-                onRequestPurchase()
+                onRequestPurchase("physics")
                 showPhysicsProDialog = false
             },
             onRestoreClick = {
                 showPhysicsProDialog = false
-                billingManager.queryPurchases { result ->
-                    Toast.makeText(context, restoreMessage(result), Toast.LENGTH_LONG).show()
+                billingManager.queryPurchases(origin = "physics") { result ->
+                    Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
                 }
             },
             // Purchase only: no rewarded-ad option for this feature.
@@ -438,21 +497,21 @@ fun SnowControlScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Snow Screen",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
                     )
                     Text(
-                        text = "Let it snow on your screen",
+                        text = stringResource(R.string.header_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFF94A3B8)
                     )
                 }
                 val (statusText, statusColor) = when {
-                    !isRunning -> "OFF" to Color(0xFF94A3B8)
-                    isPaused -> "PAUSED" to Color(0xFFFFB74D)
-                    else -> "ON" to Color(0xFF69F0AE)
+                    !isRunning -> stringResource(R.string.status_off) to Color(0xFF94A3B8)
+                    isPaused -> stringResource(R.string.status_paused) to Color(0xFFFFB74D)
+                    else -> stringResource(R.string.status_on) to Color(0xFF69F0AE)
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -464,7 +523,7 @@ fun SnowControlScreen(
                         onClick = { ReviewPrompter.openStorePage(context) },
                         modifier = Modifier
                             .size(40.dp)
-                            .semantics { contentDescription = "Rate Snow Screen" },
+                            .semantics { contentDescription = rateDescription },
                         shape = CircleShape,
                         color = rateColor.copy(alpha = 0.15f),
                         border = BorderStroke(1.dp, rateColor.copy(alpha = 0.5f))
@@ -528,7 +587,7 @@ fun SnowControlScreen(
                             activity?.let { adManager.maybeShowInterstitial(it) }
                         } else {
                             if (areAllShapesDisabled()) {
-                                Toast.makeText(context, "Turn on at least one snowflake shape", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, shapeToastText, Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
 
@@ -537,7 +596,7 @@ fun SnowControlScreen(
 
                             val intent = Intent(context, SnowService::class.java).apply {
                                 action = SnowService.ACTION_START
-                                putSnowExtras(settings)
+                                putSnowSettings(settings)
                             }
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
@@ -552,6 +611,8 @@ fun SnowControlScreen(
                             }
                             isRunning = true
                             reviewPrompter.recordStart()
+                            // Logged once per install.
+                            analytics.firstSnowStart()
                         }
                     },
                     modifier = Modifier.fillMaxSize(),
@@ -572,7 +633,7 @@ fun SnowControlScreen(
                         Text(text = if (isRunning) "🛑" else "❄️", fontSize = 26.sp)
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = if (isRunning) "STOP SNOW EFFECT" else "START SNOW EFFECT",
+                            text = if (isRunning) stringResource(R.string.button_stop_snow) else stringResource(R.string.button_start_snow),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 0.5.sp
@@ -603,14 +664,14 @@ fun SnowControlScreen(
                         ) {
                             Text(text = "⚠️", fontSize = 20.sp)
                             Text(
-                                text = "Overlay Permission Required",
+                                text = stringResource(R.string.permission_required_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
                         }
                         Text(
-                            text = "To render snow over the status bar, home screen, and other apps, please grant 'Draw over other apps' permission.",
+                            text = stringResource(R.string.permission_required_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFFFECACA)
                         )
@@ -622,7 +683,7 @@ fun SnowControlScreen(
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Grant Permission Guide", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.permission_guide_button), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -634,7 +695,7 @@ fun SnowControlScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Weather Presets",
+                    text = stringResource(R.string.weather_presets_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = Color(0xFF80D8FF),
                     fontWeight = FontWeight.Bold
@@ -657,7 +718,7 @@ fun SnowControlScreen(
                                     }
                                     sendUpdate()
                                 },
-                                label = { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }) },
+                                label = { Text(presetLabelRes(mode)?.let { stringResource(it) } ?: mode.name) },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = FilterChipDefaults.filterChipColors(
@@ -685,7 +746,7 @@ fun SnowControlScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        text = "Snowflake Shapes",
+                        text = stringResource(R.string.shapes_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = iceOnSurfaceVariant
@@ -693,9 +754,9 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 8,
-                        title = "Natural Snowfall",
-                        subtitle = "Organic flakes, swirl & subtle bokeh",
-                        badge = "NEW",
+                        title = stringResource(R.string.shape_natural_title),
+                        subtitle = stringResource(R.string.shape_natural_subtitle),
+                        badge = stringResource(R.string.badge_new),
                         checked = enableNaturalSnow,
                         onCheckedChange = {
                             enableNaturalSnow = it
@@ -707,8 +768,8 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 0,
-                        title = "Stellar Dendrite",
-                        subtitle = "6-Ray fern crystal",
+                        title = stringResource(R.string.shape_dendrite_title),
+                        subtitle = stringResource(R.string.shape_dendrite_subtitle),
                         checked = enableDendrite,
                         onCheckedChange = {
                             enableDendrite = it
@@ -720,8 +781,8 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 1,
-                        title = "Hexagonal Plate",
-                        subtitle = "Geometric crystal star",
+                        title = stringResource(R.string.shape_hexagon_title),
+                        subtitle = stringResource(R.string.shape_hexagon_subtitle),
                         checked = enableHexagon,
                         onCheckedChange = {
                             enableHexagon = it
@@ -733,8 +794,8 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 2,
-                        title = "8-Point Crystal Star",
-                        subtitle = "Sharp intersecting needles",
+                        title = stringResource(R.string.shape_star_title),
+                        subtitle = stringResource(R.string.shape_star_subtitle),
                         checked = enableStar,
                         onCheckedChange = {
                             enableStar = it
@@ -746,8 +807,8 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 3,
-                        title = "Fluffy Cluster",
-                        subtitle = "Crystal bead cluster",
+                        title = stringResource(R.string.shape_cluster_title),
+                        subtitle = stringResource(R.string.shape_cluster_subtitle),
                         checked = enableCluster,
                         onCheckedChange = {
                             enableCluster = it
@@ -759,8 +820,8 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 4,
-                        title = "Diamond Tip Crystal",
-                        subtitle = "6-Ray diamond points",
+                        title = stringResource(R.string.shape_diamond_title),
+                        subtitle = stringResource(R.string.shape_diamond_subtitle),
                         checked = enableDiamond,
                         onCheckedChange = {
                             enableDiamond = it
@@ -772,8 +833,8 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 5,
-                        title = "12-Point Radiant Star",
-                        subtitle = "Alternating long/short rays",
+                        title = stringResource(R.string.shape_star12_title),
+                        subtitle = stringResource(R.string.shape_star12_subtitle),
                         checked = enableStar12,
                         onCheckedChange = {
                             enableStar12 = it
@@ -785,8 +846,8 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 6,
-                        title = "Cross Ice Crystal",
-                        subtitle = "Cross needle with dots",
+                        title = stringResource(R.string.shape_cross_title),
+                        subtitle = stringResource(R.string.shape_cross_subtitle),
                         checked = enableCross,
                         onCheckedChange = {
                             enableCross = it
@@ -798,8 +859,8 @@ fun SnowControlScreen(
 
                     ShapeToggleRow(
                         flakeType = 7,
-                        title = "Soft Snow Dust",
-                        subtitle = "Soft glowing snow particle",
+                        title = stringResource(R.string.shape_dust_title),
+                        subtitle = stringResource(R.string.shape_dust_subtitle),
                         checked = enableDust,
                         onCheckedChange = {
                             enableDust = it
@@ -823,7 +884,7 @@ fun SnowControlScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        text = "Physics & Smart Toggles",
+                        text = stringResource(R.string.physics_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = iceOnSurfaceVariant
@@ -842,8 +903,8 @@ fun SnowControlScreen(
                         ) {
                             Text(text = "📱", fontSize = 22.sp)
                             Column {
-                                Text("Tilt Sensor Wind", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
-                                Text("Tilt phone to blow snow sideways", style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                                Text(stringResource(R.string.tilt_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
+                                Text(stringResource(R.string.tilt_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
                             }
                         }
                         Switch(
@@ -875,8 +936,8 @@ fun SnowControlScreen(
                         ) {
                             Text(text = "🌪️", fontSize = 22.sp)
                             Column {
-                                Text("Random Wind Gusts", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
-                                Text("Periodic gusts blowing snow dynamically", style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                                Text(stringResource(R.string.gusts_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
+                                Text(stringResource(R.string.gusts_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
                             }
                         }
                         Switch(
@@ -913,7 +974,7 @@ fun SnowControlScreen(
                             ),
                             shape = RoundedCornerShape(14.dp)
                         ) {
-                            Text("🔒 Unlock Physics", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                            Text(stringResource(R.string.unlock_physics), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
                         }
                     }
                 }
@@ -933,14 +994,14 @@ fun SnowControlScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(
-                            text = "Configuration",
+                            text = stringResource(R.string.configuration_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = iceOnSurfaceVariant
                         )
 
                         SettingSlider(
-                            title = "Snow Density: ${flakeCount.toInt()}",
+                            title = stringResource(R.string.density_label, flakeCount.toInt()),
                             value = flakeCount,
                             valueRange = 50f..300f,
                             enabled = isProUnlocked,
@@ -952,7 +1013,7 @@ fun SnowControlScreen(
                         )
 
                         SettingSlider(
-                            title = "Fall Speed: ${String.format(Locale.US, "%.1f", speed)}x",
+                            title = stringResource(R.string.fall_speed_label, String.format(Locale.US, "%.1f", speed)),
                             value = speed,
                             valueRange = 0.5f..3.0f,
                             enabled = isProUnlocked,
@@ -964,7 +1025,7 @@ fun SnowControlScreen(
                         )
 
                         SettingSlider(
-                            title = "Flake Size: ${String.format(Locale.US, "%.1f", size)}x",
+                            title = stringResource(R.string.flake_size_label, String.format(Locale.US, "%.1f", size)),
                             value = size,
                             valueRange = 0.5f..2.0f,
                             enabled = isProUnlocked,
@@ -976,7 +1037,7 @@ fun SnowControlScreen(
                         )
 
                         SettingSlider(
-                            title = "Base Wind / Drift: ${String.format(Locale.US, "%.1f", wind)}",
+                            title = stringResource(R.string.wind_label, String.format(Locale.US, "%.1f", wind)),
                             value = wind,
                             valueRange = -3.0f..3.0f,
                             enabled = isProUnlocked,
@@ -1007,7 +1068,7 @@ fun SnowControlScreen(
                             ),
                             shape = RoundedCornerShape(14.dp)
                         ) {
-                            Text("🔒 Unlock Configuration", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                            Text(stringResource(R.string.unlock_configuration), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
                         }
                     }
                 }
@@ -1017,7 +1078,7 @@ fun SnowControlScreen(
 
             TextButton(onClick = { sendFeedbackEmail(context) }) {
                 Text(
-                    text = "Having a problem? Send feedback to\n$FEEDBACK_EMAIL",
+                    text = stringResource(R.string.feedback_prompt, FEEDBACK_EMAIL),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFF94A3B8),
                     textAlign = TextAlign.Center
@@ -1028,7 +1089,7 @@ fun SnowControlScreen(
             if (privacyOptionsRequired && activity != null) {
                 TextButton(onClick = { adManager.showPrivacyOptions(activity) }) {
                     Text(
-                        text = "Privacy settings",
+                        text = stringResource(R.string.privacy_settings),
                         color = Color(0xFF94A3B8),
                         fontSize = 12.sp
                     )
@@ -1060,7 +1121,18 @@ fun PermissionGuideDialog(
 ) {
     val context = LocalContext.current
     var currentStep by remember { mutableStateOf(0) }
-    val stepPaths = remember { listOf("guide/1.png", "guide/2.png", "guide/3.png", "guide/4.png") }
+    // Steps 1-4 are the standard overlay permission flow; step 5 is the manufacturer-specific hint
+    // and reuses the last screenshot (no separate asset).
+    val stepPaths = remember {
+        listOf("guide/1.png", "guide/2.png", "guide/3.png", "guide/4.png", "guide/4.png")
+    }
+    val oem = remember { OemHints.detect() }
+    val oemHintRes = when (oem) {
+        Oem.XIAOMI -> R.string.oem_hint_xiaomi
+        Oem.OPPO -> R.string.oem_hint_oppo
+        Oem.SAMSUNG -> R.string.oem_hint_samsung
+        Oem.GENERIC -> R.string.oem_hint_generic
+    }
     val currentImageBitmap = loadAssetImage(context, stepPaths[currentStep])
 
     Dialog(onDismissRequest = onDismiss) {
@@ -1085,7 +1157,7 @@ fun PermissionGuideDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Permission Guide",
+                        text = stringResource(R.string.permission_guide_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFE0F7FA)
@@ -1096,7 +1168,7 @@ fun PermissionGuideDialog(
                 }
 
                 Text(
-                    text = "Follow these steps to grant 'Display over other apps' permission so snow can render over your status bar and apps:",
+                    text = stringResource(R.string.permission_guide_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFF94A3B8)
                 )
@@ -1112,12 +1184,21 @@ fun PermissionGuideDialog(
                     if (currentImageBitmap != null) {
                         Image(
                             bitmap = currentImageBitmap,
-                            contentDescription = "Step ${currentStep + 1}",
+                            contentDescription = stringResource(R.string.guide_step_label, currentStep + 1),
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
-                        Text("Step ${currentStep + 1}", color = Color.White)
+                        Text(stringResource(R.string.guide_step_label, currentStep + 1), color = Color.White)
                     }
+                }
+
+                if (currentStep == stepPaths.size - 1) {
+                    Text(
+                        text = stringResource(oemHintRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFE0F7FA),
+                        textAlign = TextAlign.Center
+                    )
                 }
 
                 Row(
@@ -1129,11 +1210,11 @@ fun PermissionGuideDialog(
                         onClick = { if (currentStep > 0) currentStep-- },
                         enabled = currentStep > 0
                     ) {
-                        Text("◀ Prev", color = if (currentStep > 0) Color(0xFF00E5FF) else Color.Gray)
+                        Text(stringResource(R.string.guide_prev), color = if (currentStep > 0) Color(0xFF00E5FF) else Color.Gray)
                     }
 
                     Text(
-                        text = "Step ${currentStep + 1} / ${stepPaths.size}",
+                        text = stringResource(R.string.guide_step_counter, currentStep + 1, stepPaths.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = Color(0xFFE0F7FA),
                         fontWeight = FontWeight.Bold
@@ -1143,7 +1224,7 @@ fun PermissionGuideDialog(
                         onClick = { if (currentStep < stepPaths.size - 1) currentStep++ },
                         enabled = currentStep < stepPaths.size - 1
                     ) {
-                        Text("Next ▶", color = if (currentStep < stepPaths.size - 1) Color(0xFF00E5FF) else Color.Gray)
+                        Text(stringResource(R.string.guide_next), color = if (currentStep < stepPaths.size - 1) Color(0xFF00E5FF) else Color.Gray)
                     }
                 }
 
@@ -1161,7 +1242,7 @@ fun PermissionGuideDialog(
                         contentColor = Color(0xFF0F172A)
                     )
                 ) {
-                    Text("Grant Permission", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(stringResource(R.string.guide_grant), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }
         }

@@ -11,7 +11,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
+import com.hoangbinhan.snowscreen.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -30,6 +32,9 @@ private val Ink = Color(0xFF0F172A)
 @Composable
 fun ProUnlockDialog(
     priceText: String? = null,
+    headline: String,
+    subheadline: String,
+    ctaLabel: String,
     onDismiss: () -> Unit,
     onUnlockClick: () -> Unit,
     onRestoreClick: () -> Unit,
@@ -68,7 +73,7 @@ fun ProUnlockDialog(
                         Text(text = "🔓", fontSize = 22.sp)
                     }
                     Text(
-                        text = "Go Pro",
+                        text = headline,
                         fontSize = 26.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFFE0F7FA),
@@ -77,7 +82,7 @@ fun ProUnlockDialog(
                 }
 
                 Text(
-                    text = "Full control over your snowfall, with no ads.",
+                    text = subheadline,
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFF94A3B8),
                     textAlign = TextAlign.Center
@@ -93,11 +98,11 @@ fun ProUnlockDialog(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        ProFeatureRow("Custom snow density")
-                        ProFeatureRow("Custom fall speed & flake size")
-                        ProFeatureRow("Custom wind & drift")
-                        ProFeatureRow("Remove all ads")
-                        ProFeatureRow("One-time purchase, lifetime access")
+                        ProFeatureRow(stringResource(R.string.pro_feature_density))
+                        ProFeatureRow(stringResource(R.string.pro_feature_speed))
+                        ProFeatureRow(stringResource(R.string.pro_feature_wind))
+                        ProFeatureRow(stringResource(R.string.pro_feature_no_ads))
+                        ProFeatureRow(stringResource(R.string.pro_feature_lifetime))
                     }
                 }
 
@@ -113,7 +118,7 @@ fun ProUnlockDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = Cyan, contentColor = Ink)
                 ) {
                     Text(
-                        text = if (priceText != null) "Unlock Pro - $priceText" else "Unlock Pro",
+                        text = if (priceText != null) "$ctaLabel - $priceText" else ctaLabel,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 17.sp,
                         maxLines = 1,
@@ -138,7 +143,7 @@ fun ProUnlockDialog(
                         )
                     ) {
                         Text(
-                            text = if (adLoading) "Loading ad..." else "Watch an ad to unlock this session",
+                            text = if (adLoading) stringResource(R.string.ad_loading) else stringResource(R.string.watch_ad_option),
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
@@ -152,7 +157,7 @@ fun ProUnlockDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Restore Purchase",
+                        text = stringResource(R.string.restore_purchase),
                         color = Color(0xFF80D8FF),
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp

@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.widget.Toast
 import com.android.billingclient.api.*
+import com.hoangbinhan.snowscreen.R
+import com.hoangbinhan.snowscreen.analytics.AnalyticsTracker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -14,15 +16,22 @@ import kotlinx.coroutines.launch
 
 class BillingManager(
     private val context: Context,
-    private val proPreferences: ProPreferences
+    private val proPreferences: ProPreferences,
+    private val analytics: AnalyticsTracker
 ) : PurchasesUpdatedListener {
 
     companion object {
         const val PRODUCT_ID_PRO = "snow_screen_pro"
+
+        /** Origin used for the automatic restore on every launch. Not a user action, so not logged as restore_result. */
+        const val ORIGIN_AUTO = "auto"
     }
 
     /** Outcome of a Restore / Play query, reported back to the UI. */
     enum class RestoreResult { RESTORED, NOT_FOUND, UNAVAILABLE }
+
+    /** A restore waiting for Play to connect. */
+    private class PendingRestore(val origin: String, val onResult: ((RestoreResult) -> Unit)?)
 
     private val scope = CoroutineScope(Dispatchers.Main)
 
@@ -33,7 +42,10 @@ class BillingManager(
     val productDetails: StateFlow<ProductDetails?> = _productDetails.asStateFlow()
 
     private var connecting = false
-    private var pendingRestore: ((RestoreResult) -> Unit)? = null
+    private var pendingRestore: PendingRestore? = null
+
+    /** Where the current purchase sheet was opened from (configuration or physics), for analytics. */
+    private var purchaseOrigin: String = "unknown"
 
     private var billingClient: BillingClient = BillingClient.newBuilder(context)
         .setListener(this)
@@ -51,13 +63,20 @@ class BillingManager(
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 connecting = false
-                val callback = pendingRestore
+                val pending = pendingRestore
                 pendingRestore = null
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     queryProductDetails()
-                    queryPurchases(callback)
+                    queryPurchases(
+                        origin = pending?.origin ?: ORIGIN_AUTO,
+                        onResult = pending?.onResult
+                    )
                 } else {
-                    callback?.invoke(RestoreResult.UNAVAILABLE)
+                    finishRestore(
+                        origin = pending?.origin ?: ORIGIN_AUTO,
+                        result = RestoreResult.UNAVAILABLE,
+                        onResult = pending?.onResult
+                    )
                 }
             }
 
@@ -93,11 +112,12 @@ class BillingManager(
 
     /**
      * Asks Play which Pro purchases this Google account owns (survives reinstall).
+     * [origin] says who asked: a user action (e.g. "configuration", "physics") or [ORIGIN_AUTO].
      * [onResult] is called once with the outcome; if Play is not connected yet, it connects first.
      */
-    fun queryPurchases(onResult: ((RestoreResult) -> Unit)? = null) {
+    fun queryPurchases(origin: String = ORIGIN_AUTO, onResult: ((RestoreResult) -> Unit)? = null) {
         if (!billingClient.isReady) {
-            pendingRestore = onResult
+            pendingRestore = PendingRestore(origin, onResult)
             startConnection()
             return
         }
@@ -111,17 +131,33 @@ class BillingManager(
                 val owned = purchases.filter { isProPurchase(it) }
                 owned.forEach { acknowledgeIfNeeded(it) }
                 updateProState(owned.isNotEmpty())
-                onResult?.invoke(
-                    if (owned.isNotEmpty()) RestoreResult.RESTORED else RestoreResult.NOT_FOUND
+                finishRestore(
+                    origin,
+                    if (owned.isNotEmpty()) RestoreResult.RESTORED else RestoreResult.NOT_FOUND,
+                    onResult
                 )
             } else {
                 // Keep the cached state on error; do not revoke Pro because Play was unreachable.
-                onResult?.invoke(RestoreResult.UNAVAILABLE)
+                finishRestore(origin, RestoreResult.UNAVAILABLE, onResult)
             }
         }
     }
 
-    fun launchPurchaseFlow(activity: Activity) {
+    /** Logs a user-initiated restore (not the automatic launch check) and reports it to the caller. */
+    private fun finishRestore(origin: String, result: RestoreResult, onResult: ((RestoreResult) -> Unit)?) {
+        if (origin != ORIGIN_AUTO) {
+            analytics.restoreResult(result.analyticsValue(), origin)
+        }
+        onResult?.invoke(result)
+    }
+
+    private fun RestoreResult.analyticsValue(): String = when (this) {
+        RestoreResult.RESTORED -> "restored"
+        RestoreResult.NOT_FOUND -> "not_found"
+        RestoreResult.UNAVAILABLE -> "unavailable"
+    }
+
+    fun launchPurchaseFlow(activity: Activity, origin: String = "unknown") {
         val details = _productDetails.value
         if (details != null) {
             val productDetailsParamsList = listOf(
@@ -134,11 +170,12 @@ class BillingManager(
                 .setProductDetailsParamsList(productDetailsParamsList)
                 .build()
 
+            purchaseOrigin = origin
             val result = billingClient.launchBillingFlow(activity, billingFlowParams)
             if (result.responseCode != BillingClient.BillingResponseCode.OK &&
                 result.responseCode != BillingClient.BillingResponseCode.USER_CANCELED
             ) {
-                Toast.makeText(activity, "Purchase could not start. Please try again.", Toast.LENGTH_LONG).show()
+                Toast.makeText(activity, activity.getString(R.string.purchase_start_failed), Toast.LENGTH_LONG).show()
             }
         } else {
             queryProductDetails()
@@ -156,6 +193,8 @@ class BillingManager(
                 val pro = purchases.orEmpty().filter { isProPurchase(it) }
                 if (pro.isNotEmpty()) {
                     pro.forEach { acknowledgeIfNeeded(it) }
+                    // purchase_completed counts only a real purchase, not a restore of an earlier one.
+                    if (!_isProUnlocked.value) analytics.purchaseCompleted(purchaseOrigin)
                     updateProState(true)
                 }
             }
@@ -181,7 +220,8 @@ class BillingManager(
 
     fun updateProState(unlocked: Boolean) {
         proPreferences.isProUnlocked = unlocked
-        _isProUnlocked.value = unlocked
+        // Read back through ProPreferences so the debug-build override is kept.
+        _isProUnlocked.value = proPreferences.isProUnlocked
     }
 
     fun destroy() {

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Terjemahan bahasa Indonesia. Draf dengan bantuan mesin; perlu ditinjau penutur asli sebelum dirilis. -->
+<resources>
+    <string name="app_name">Snow Screen</string>
+    <string name="tile_label">Salju</string>
+
+    <string name="header_subtitle">Biarkan salju turun di layar Anda</string>
+    <string name="rate_app_description">Beri nilai Snow Screen</string>
+    <string name="status_off">MATI</string>
+    <string name="status_paused">DIJEDA</string>
+    <string name="status_on">NYALA</string>
+    <string name="button_stop_snow">HENTIKAN EFEK SALJU</string>
+    <string name="button_start_snow">MULAI EFEK SALJU</string>
+    <string name="toast_turn_on_shape">Aktifkan setidaknya satu bentuk kepingan salju</string>
+
+    <string name="permission_required_title">Izin tampilan di atas aplikasi diperlukan</string>
+    <string name="permission_required_body">Untuk menampilkan salju di atas bilah status, layar utama, dan aplikasi lain, berikan izin \'Tampilkan di atas aplikasi lain\'.</string>
+    <string name="permission_guide_button">Panduan memberi izin</string>
+    <string name="permission_guide_title">Panduan izin</string>
+    <string name="permission_guide_intro">Ikuti langkah berikut untuk memberi izin \'Tampilkan di atas aplikasi lain\' agar salju dapat tampil di atas bilah status dan aplikasi:</string>
+    <string name="guide_step_label">Langkah %1$d</string>
+    <string name="guide_step_counter">Langkah %1$d / %2$d</string>
+    <string name="guide_prev">◀ Sebelumnya</string>
+    <string name="guide_next">Berikutnya ▶</string>
+    <string name="guide_grant">Berikan izin</string>
+
+
+    <string name="weather_presets_title">Cuaca</string>
+    <string name="preset_gentle">Lembut</string>
+    <string name="preset_blizzard">Badai salju</string>
+    <string name="preset_magical">Ajaib</string>
+    <string name="shapes_title">Bentuk kepingan salju</string>
+    <string name="badge_new">BARU</string>
+    <string name="shape_natural_title">Salju alami</string>
+    <string name="shape_natural_subtitle">Kepingan organik, pusaran &amp; bokeh halus</string>
+    <string name="shape_dendrite_title">Dendrit bintang</string>
+    <string name="shape_dendrite_subtitle">Kristal pakis 6 cabang</string>
+    <string name="shape_hexagon_title">Lempeng heksagonal</string>
+    <string name="shape_hexagon_subtitle">Bintang kristal geometris</string>
+    <string name="shape_star_title">Bintang kristal 8 titik</string>
+    <string name="shape_star_subtitle">Jarum tajam yang saling silang</string>
+    <string name="shape_cluster_title">Gumpalan berbulu</string>
+    <string name="shape_cluster_subtitle">Gugusan manik kristal</string>
+    <string name="shape_diamond_title">Kristal ujung berlian</string>
+    <string name="shape_diamond_subtitle">Ujung berlian 6 cabang</string>
+    <string name="shape_star12_title">Bintang bersinar 12 titik</string>
+    <string name="shape_star12_subtitle">Sinar panjang dan pendek bergantian</string>
+    <string name="shape_cross_title">Kristal es silang</string>
+    <string name="shape_cross_subtitle">Jarum silang dengan titik</string>
+    <string name="shape_dust_title">Debu salju lembut</string>
+    <string name="shape_dust_subtitle">Partikel salju lembut yang bercahaya</string>
+
+    <string name="physics_title">Fisika &amp; Fitur Pintar</string>
+    <string name="tilt_title">Angin dari kemiringan</string>
+    <string name="tilt_subtitle">Miringkan ponsel untuk menghembuskan salju ke samping</string>
+    <string name="gusts_title">Hembusan angin acak</string>
+    <string name="gusts_subtitle">Hembusan angin berkala yang menerbangkan salju</string>
+    <string name="unlock_physics">🔒 Buka kunci Fisika</string>
+
+    <string name="configuration_title">Konfigurasi</string>
+    <string name="density_label">Kepadatan salju: %1$d</string>
+    <string name="fall_speed_label">Kecepatan jatuh: %1$sx</string>
+    <string name="flake_size_label">Ukuran kepingan: %1$sx</string>
+    <string name="wind_label">Angin dasar / hanyut: %1$s</string>
+    <string name="unlock_configuration">🔒 Buka kunci Konfigurasi</string>
+
+    <string name="feedback_prompt">Ada masalah? Kirim masukan ke\n%1$s</string>
+    <string name="feedback_email_subject">Masukan untuk Snow Screen</string>
+    <string name="privacy_settings">Pengaturan privasi</string>
+    <string name="ad_unavailable">Iklan belum tersedia, coba lagi nanti</string>
+
+    <string name="paywall_headline">Jadi Pro</string>
+    <string name="paywall_subheadline">Kendali penuh atas salju Anda, tanpa iklan.</string>
+    <string name="paywall_cta">Buka kunci Pro</string>
+    <string name="pro_feature_density">Kepadatan salju kustom</string>
+    <string name="pro_feature_speed">Kecepatan jatuh &amp; ukuran kepingan kustom</string>
+    <string name="pro_feature_wind">Angin &amp; hanyut kustom</string>
+    <string name="pro_feature_no_ads">Hapus semua iklan</string>
+    <string name="pro_feature_lifetime">Bayar sekali, akses seumur hidup</string>
+    <string name="watch_ad_option">Tonton iklan untuk membuka kunci di sesi ini</string>
+    <string name="ad_loading">Memuat iklan…</string>
+    <string name="restore_purchase">Pulihkan pembelian</string>
+
+    <string name="restore_restored">Pro dipulihkan</string>
+    <string name="restore_not_found">Tidak ada pembelian Pro untuk akun Google ini</string>
+    <string name="restore_unavailable">Google Play tidak tersedia, coba lagi</string>
+    <string name="purchase_start_failed">Pembelian tidak dapat dimulai. Silakan coba lagi.</string>
+    <string name="feedback_no_email_app">Tidak ada aplikasi email. Tulis ke %1$s</string>
+
+    <string name="oem_hint_xiaomi">Xiaomi, Redmi, dan POCO: aktifkan juga Mulai otomatis untuk Snow Screen, dan atur Baterai ke \"Tanpa batasan\" agar salju tetap berjalan.</string>
+    <string name="oem_hint_oppo">OPPO dan realme: aktifkan juga Peluncuran otomatis untuk Snow Screen, dan izinkan aktivitas latar belakang di pengaturan baterai.</string>
+    <string name="oem_hint_samsung">Samsung: atur juga Penggunaan baterai Snow Screen ke \"Tidak dibatasi\" di pengaturan baterai aplikasi.</string>
+    <string name="oem_hint_generic">Beberapa ponsel menghentikan aplikasi latar belakang. Jika salju berhenti, izinkan aktivitas latar belakang dan matikan pengoptimalan baterai untuk Snow Screen.</string>
+
+    <string name="notification_channel_name">Layanan efek salju</string>
+    <string name="notification_channel_description">Menjaga efek salju tetap berjalan di layar dan bilah status</string>
+    <string name="notification_text_paused">Salju dijeda</string>
+    <string name="notification_text_active">Efek salju aktif</string>
+    <string name="notification_action_resume">Lanjutkan</string>
+    <string name="notification_action_pause">Jeda</string>
+    <string name="notification_action_stop">Hentikan</string>
+</resources>
