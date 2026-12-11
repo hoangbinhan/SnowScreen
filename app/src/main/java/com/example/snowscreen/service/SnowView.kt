@@ -67,6 +67,11 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     private var currentGustWind = 0f
     private var tiltWind = 0f
 
+    // Shake-to-storm: [settings] is what is drawn; [userSettings] is what the user chose.
+    private var userSettings = settings
+    private val storm = SnowStorm()
+    private var stormLevel = 0
+
     private val dpDensity = resources.displayMetrics.density
     private var classicEngine: SnowEngine? = null
     private var classicRenderer: CrystalLayerRenderer? = null
@@ -81,7 +86,12 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     }
 
     fun updateSettings(newSettings: SnowSettings) {
-        settings = newSettings
+        userSettings = newSettings
+        if (!newSettings.shakeForStorm) {
+            storm.stop()
+            stormLevel = 0
+        }
+        settings = storm.apply(newSettings, stormLevel)
         if (!newSettings.sensorTiltEnabled) {
             tiltWind = 0f
         }
@@ -100,6 +110,20 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
             tiltWind = newTilt
             syncEngines(instant = false)
         }
+    }
+
+    /** Starts (or restarts) a short snowstorm, e.g. after the phone was shaken. */
+    fun triggerStorm() {
+        if (!userSettings.shakeForStorm) return
+        storm.start(windSign = if (Random.nextBoolean()) 1f else -1f)
+        applyStormLevel(storm.level())
+    }
+
+    private fun applyStormLevel(level: Int) {
+        if (level == stormLevel) return
+        stormLevel = level
+        settings = storm.apply(userSettings, level)
+        syncEngines(instant = false)
     }
 
     private fun syncEngines(instant: Boolean) {
@@ -320,6 +344,11 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
             ((frameTimeNanos - lastFrameTimeNanos) / 1_000_000_000f).coerceIn(0f, 0.1f)
         }
         lastFrameTimeNanos = frameTimeNanos
+
+        // Settings are re-synced only when the storm level changes (a few times per storm).
+        if (stormLevel != 0) {
+            applyStormLevel(storm.step(deltaSec))
+        }
 
         if (snowflakes.isNotEmpty()) {
             updateLegacyWindGusts(deltaSec)

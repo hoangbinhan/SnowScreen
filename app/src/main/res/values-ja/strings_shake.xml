@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shake_storm_title">振って吹雪</string>
+    <string name="shake_storm_subtitle">スマホを振ると短い吹雪が起きる</string>
+</resources>
