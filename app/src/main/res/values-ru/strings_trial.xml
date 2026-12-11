@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1-hour Pro trial unlocked by a rewarded ad -->
+    <string name="watch_ad_trial_option">Посмотрите рекламу: весь Pro на 1 час</string>
+    <string name="pro_trial_pill">Пробный Pro: осталось %1$d мин · Нажмите, чтобы оставить Pro</string>
+    <string name="pro_trial_started">Pro включён на 1 час. Приятного снегопада!</string>
+</resources>

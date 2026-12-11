@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1-hour Pro trial unlocked by a rewarded ad -->
+    <string name="watch_ad_trial_option">Watch an ad: try all Pro for 1 hour</string>
+    <string name="pro_trial_pill">Pro trial: %1$d min left · Tap to keep Pro</string>
+    <string name="pro_trial_started">Pro is on for 1 hour. Enjoy!</string>
+</resources>

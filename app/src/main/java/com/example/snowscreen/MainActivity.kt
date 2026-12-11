@@ -36,7 +36,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +65,8 @@ import com.hoangbinhan.snowscreen.ads.BannerAd
 import com.hoangbinhan.snowscreen.billing.BillingManager
 import com.hoangbinhan.snowscreen.analytics.AnalyticsTracker
 import com.hoangbinhan.snowscreen.billing.ProPreferences
+import com.hoangbinhan.snowscreen.billing.ProTrialPolicy
+import kotlinx.coroutines.delay
 import com.hoangbinhan.snowscreen.remoteconfig.RemoteConfigRepository
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
@@ -271,6 +272,24 @@ fun SnowControlScreen(
     }
 
     val isPro by billingManager.isProUnlocked.collectAsState()
+
+    // A rewarded ad turns on every Pro feature for 1 hour. Stored, so it survives closing the app;
+    // SnowService reads the same value and drops Pro settings itself when the hour is over.
+    val trialPreferences = remember { ProPreferences(context) }
+    var trialUntilMs by remember { mutableLongStateOf(trialPreferences.proTrialUntilMs) }
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(trialUntilMs) {
+        while (true) {
+            nowMs = System.currentTimeMillis()
+            val leftMs = ProTrialPolicy.remainingMs(trialUntilMs, nowMs)
+            if (leftMs <= 0L) break
+            // Coarse tick: the pill shows whole minutes, so 15 s keeps recomposition cheap.
+            delay(leftMs.coerceIn(250L, 15_000L))
+        }
+    }
+    val trialActive = !isPro && ProTrialPolicy.isActive(trialUntilMs, nowMs)
+    // Every Pro gate on this screen uses hasPro. Ads still follow the purchase only (showAds).
+    val hasPro = isPro || trialActive
     val remoteValues by remoteConfig.values.collectAsState()
     // Remote copy wins only when set on the server; otherwise the localized string is shown.
     val paywallHeadline = remoteValues.paywallHeadline ?: stringResource(R.string.paywall_headline)
@@ -281,6 +300,7 @@ fun SnowControlScreen(
     val paywallOriginalPrice = remoteValues.paywallOriginalPrice
     // Resolved here, not inside click lambdas, so lint allows the lookup in composable scope.
     val adUnavailableText = stringResource(R.string.ad_unavailable)
+    val trialStartedText = stringResource(R.string.pro_trial_started)
     val rateDescription = stringResource(R.string.rate_app_description)
     val shareDescription = stringResource(R.string.share_app_description)
     val shapeToastText = stringResource(R.string.toast_turn_on_shape)
@@ -298,10 +318,9 @@ fun SnowControlScreen(
     // Holiday Effects are Pro-only (purchase only, no rewarded ad).
     var showHolidayProDialog by remember { mutableStateOf(false) }
 
-    // Rewarded ad => Configuration unlocked for this app session only (survives rotation, resets on a fresh launch).
+    // Configuration is unlocked by the purchase or by a running 1-hour ad trial.
     // Pro stays the permanent unlock and removes ads.
-    var rewardActive by rememberSaveable { mutableStateOf(false) }
-    val isProUnlocked = isPro || rewardActive
+    val isProUnlocked = hasPro
     val activity = context as? android.app.Activity
 
     // Restored from disk so choices survive leaving or closing the app. sendUpdate() saves every change.
@@ -431,6 +450,25 @@ fun SnowControlScreen(
         }
     }
 
+    // Shows a rewarded ad; when it pays out, every Pro feature turns on for 1 hour.
+    fun watchAdForTrial(origin: String) {
+        val host = activity ?: return
+        adManager.showRewarded(
+            host,
+            onReward = {
+                trialUntilMs = trialPreferences.startTrial()
+                nowMs = System.currentTimeMillis()
+                analytics.proTrialStarted(origin)
+                Toast.makeText(context, trialStartedText, Toast.LENGTH_LONG).show()
+                // Pushes the saved Pro choices (tilt, gusts, 3D, colors) to the running snow right away.
+                sendUpdate()
+            },
+            onUnavailable = {
+                Toast.makeText(context, adUnavailableText, Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
     // Lifecycle observer to auto-detect permission changes when user returns from system Settings.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -502,8 +540,14 @@ fun SnowControlScreen(
                     Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
                 }
             },
-            // Purchase only: no rewarded-ad option for holiday effects.
-            onWatchAdClick = null,
+            // Same 1-hour trial as the other paywalls.
+            adLoading = !rewardedReady,
+            onWatchAdClick = if (showAds && activity != null) {
+                {
+                    showHolidayProDialog = false
+                    watchAdForTrial("holiday")
+                }
+            } else null,
             saleBadge = paywallSaleBadge,
             originalPrice = paywallOriginalPrice
         )
@@ -531,15 +575,7 @@ fun SnowControlScreen(
             onWatchAdClick = if (showAds && activity != null) {
                 {
                     showProDialog = false
-                    adManager.showRewarded(
-                        activity,
-                        onReward = {
-                            rewardActive = true
-                        },
-                        onUnavailable = {
-                            android.widget.Toast.makeText(context, adUnavailableText, android.widget.Toast.LENGTH_SHORT).show()
-                        }
-                    )
+                    watchAdForTrial("configuration")
                 }
             } else null,
             saleBadge = paywallSaleBadge,
@@ -564,8 +600,14 @@ fun SnowControlScreen(
                     Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
                 }
             },
-            // Purchase only: no rewarded-ad option for this feature.
-            onWatchAdClick = null,
+            // Same 1-hour trial as the other paywalls.
+            adLoading = !rewardedReady,
+            onWatchAdClick = if (showAds && activity != null) {
+                {
+                    showPhysicsProDialog = false
+                    watchAdForTrial("physics")
+                }
+            } else null,
             saleBadge = paywallSaleBadge,
             originalPrice = paywallOriginalPrice
         )
@@ -588,8 +630,14 @@ fun SnowControlScreen(
                     Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
                 }
             },
-            // Purchase only: no rewarded-ad option for custom shape colors.
-            onWatchAdClick = null,
+            // Same 1-hour trial as the other paywalls.
+            adLoading = !rewardedReady,
+            onWatchAdClick = if (showAds && activity != null) {
+                {
+                    showShapeColorProDialog = false
+                    watchAdForTrial("shape_colors")
+                }
+            } else null,
             saleBadge = paywallSaleBadge,
             originalPrice = paywallOriginalPrice
         )
@@ -598,7 +646,7 @@ fun SnowControlScreen(
     editingColorShape?.let { (shapeType, shapeTitle) ->
         fun applyShapeColor(updateColors: () -> Map<Int, Int>) {
             editingColorShape = null
-            if (isPro) {
+            if (hasPro) {
                 shapeColors = updateColors()
                 sendUpdate()
             } else {
@@ -609,7 +657,7 @@ fun SnowControlScreen(
         ShapeColorPickerDialog(
             flakeType = shapeType,
             shapeTitle = shapeTitle,
-            initialColor = if (isPro) {
+            initialColor = if (hasPro) {
                 shapeColors[shapeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR
             } else {
                 SnowSettings.DEFAULT_SHAPE_COLOR
@@ -721,6 +769,32 @@ fun SnowControlScreen(
                             Text(statusText, color = statusColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
                         }
                     }
+                }
+            }
+
+            // Running 1-hour Pro trial from a rewarded ad: minutes left, tap to buy Pro for good.
+            if (trialActive) {
+                val trialColor = Color(0xFFFFD54F)
+                Surface(
+                    onClick = { showProDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(50),
+                    color = trialColor.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, trialColor.copy(alpha = 0.5f))
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.pro_trial_pill,
+                            ProTrialPolicy.remainingMinutes(trialUntilMs, nowMs)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = trialColor,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
@@ -873,7 +947,7 @@ fun SnowControlScreen(
                 tonalElevation = 2.dp
             ) {
                 fun setHolidayEffect(enabled: Boolean, apply: (Boolean) -> Unit) {
-                    if (isPro) {
+                    if (hasPro) {
                         apply(enabled)
                         sendUpdate()
                     } else {
@@ -903,8 +977,8 @@ fun SnowControlScreen(
                         emoji = "💡",
                         title = stringResource(R.string.holiday_lights_title),
                         subtitle = stringResource(R.string.holiday_lights_subtitle),
-                        checked = isPro && enableLightBorder,
-                        isPro = isPro,
+                        checked = hasPro && enableLightBorder,
+                        isPro = hasPro,
                         accent = icePrimary,
                         textColor = iceOnSurfaceVariant,
                         onCheckedChange = { setHolidayEffect(it) { v -> enableLightBorder = v } }
@@ -914,8 +988,8 @@ fun SnowControlScreen(
                         emoji = "⛄",
                         title = stringResource(R.string.holiday_pile_title),
                         subtitle = stringResource(R.string.holiday_pile_subtitle),
-                        checked = isPro && enableSnowPile,
-                        isPro = isPro,
+                        checked = hasPro && enableSnowPile,
+                        isPro = hasPro,
                         accent = icePrimary,
                         textColor = iceOnSurfaceVariant,
                         onCheckedChange = { setHolidayEffect(it) { v -> enableSnowPile = v } }
@@ -925,8 +999,8 @@ fun SnowControlScreen(
                         emoji = "🛷",
                         title = stringResource(R.string.holiday_sleigh_title),
                         subtitle = stringResource(R.string.holiday_sleigh_subtitle),
-                        checked = isPro && enableSantaSleigh,
-                        isPro = isPro,
+                        checked = hasPro && enableSantaSleigh,
+                        isPro = hasPro,
                         accent = icePrimary,
                         textColor = iceOnSurfaceVariant,
                         onCheckedChange = { setHolidayEffect(it) { v -> enableSantaSleigh = v } }
@@ -936,8 +1010,8 @@ fun SnowControlScreen(
                         emoji = "🎁",
                         title = stringResource(R.string.holiday_gifts_title),
                         subtitle = stringResource(R.string.holiday_gifts_subtitle),
-                        checked = isPro && enableFallingGifts,
-                        isPro = isPro,
+                        checked = hasPro && enableFallingGifts,
+                        isPro = hasPro,
                         accent = icePrimary,
                         textColor = iceOnSurfaceVariant,
                         onCheckedChange = { setHolidayEffect(it) { v -> enableFallingGifts = v } }
@@ -947,8 +1021,8 @@ fun SnowControlScreen(
                         emoji = "🎆",
                         title = stringResource(R.string.holiday_fireworks_title),
                         subtitle = stringResource(R.string.holiday_fireworks_subtitle),
-                        checked = isPro && enableFireworks,
-                        isPro = isPro,
+                        checked = hasPro && enableFireworks,
+                        isPro = hasPro,
                         accent = icePrimary,
                         textColor = iceOnSurfaceVariant,
                         onCheckedChange = { setHolidayEffect(it) { v -> enableFireworks = v } }
@@ -1026,9 +1100,9 @@ fun SnowControlScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    val hasCustomColors = isPro && shapeColors.values.any { it != SnowSettings.DEFAULT_SHAPE_COLOR }
+                    val hasCustomColors = hasPro && shapeColors.values.any { it != SnowSettings.DEFAULT_SHAPE_COLOR }
                     fun displayedShapeColor(flakeType: Int): Int =
-                        if (isPro) (shapeColors[flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR) else SnowSettings.DEFAULT_SHAPE_COLOR
+                        if (hasPro) (shapeColors[flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR) else SnowSettings.DEFAULT_SHAPE_COLOR
                     fun openShapeColorEditor(flakeType: Int, title: String) {
                         editingColorShape = flakeType to title
                     }
@@ -1217,7 +1291,7 @@ fun SnowControlScreen(
                 tonalElevation = 2.dp
             ) {
                 fun requirePhysicsPro(action: () -> Unit) {
-                    if (isPro) {
+                    if (hasPro) {
                         action()
                     } else {
                         showPhysicsProDialog = true
@@ -1323,7 +1397,7 @@ fun SnowControlScreen(
                             }
                         }
                         Switch(
-                            checked = isPro && enableNaturalClassic,
+                            checked = hasPro && enableNaturalClassic,
                             onCheckedChange = { enabled ->
                                 requirePhysicsPro {
                                     enableNaturalClassic = enabled
@@ -1340,7 +1414,7 @@ fun SnowControlScreen(
                     HorizontalDivider(color = Color(0xFF334155))
 
                     // 3D Crystal Effect Toggle (Pro-only; requires Natural Crystal Flakes when Pro)
-                    val canToggle3d = !isPro || enableNaturalClassic
+                    val canToggle3d = !hasPro || enableNaturalClassic
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1367,7 +1441,7 @@ fun SnowControlScreen(
                             }
                         }
                         Switch(
-                            checked = isPro && enableNaturalClassic && enable3dSnow,
+                            checked = hasPro && enableNaturalClassic && enable3dSnow,
                             enabled = canToggle3d,
                             onCheckedChange = { enabled ->
                                 requirePhysicsPro {
