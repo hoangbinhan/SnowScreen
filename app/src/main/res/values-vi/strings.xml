@@ -121,4 +121,22 @@
     <string name="notification_action_resume">Tiếp tục</string>
     <string name="notification_action_pause">Tạm dừng</string>
     <string name="notification_action_stop">Dừng</string>
+
+    <!-- Holiday Effects (Pro) -->
+    <string name="holiday_title">Hiệu ứng lễ hội</string>
+    <string name="holiday_subtitle">Phép màu Giáng sinh và Năm mới trên nền tuyết</string>
+    <string name="holiday_lights_title">Đèn Giáng sinh</string>
+    <string name="holiday_lights_subtitle">Bóng đèn nhấp nháy quanh viền màn hình</string>
+    <string name="holiday_pile_title">Tuyết đọng</string>
+    <string name="holiday_pile_subtitle">Tuyết tích tụ dưới đáy màn hình</string>
+    <string name="holiday_sleigh_title">Xe tuần lộc ông già Noel</string>
+    <string name="holiday_sleigh_subtitle">Ông già Noel thỉnh thoảng bay ngang phía trên</string>
+    <string name="holiday_gifts_title">Quà rơi</string>
+    <string name="holiday_gifts_subtitle">Hộp quà, chuông và kẹo gậy rơi xuống</string>
+    <string name="holiday_fireworks_title">Pháo hoa Năm mới</string>
+    <string name="holiday_fireworks_subtitle">Pháo hoa, kèm đếm ngược lúc nửa đêm 31/12</string>
+    <string name="new_year_greeting">Chúc mừng năm mới %1$d!</string>
+    <string name="pro_feature_holiday_lights">Đèn Giáng sinh, xe tuần lộc ông già Noel &amp; quà rơi</string>
+    <string name="pro_feature_fireworks">Pháo hoa Năm mới kèm đếm ngược nửa đêm</string>
+    <string name="pro_feature_snow_pile">Tuyết đọng thành lớp dưới đáy màn hình</string>
 </resources>

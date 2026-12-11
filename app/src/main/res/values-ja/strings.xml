@@ -121,4 +121,22 @@
     <string name="notification_action_resume">再開</string>
     <string name="notification_action_pause">一時停止</string>
     <string name="notification_action_stop">停止</string>
+
+    <!-- Holiday Effects (Pro) -->
+    <string name="holiday_title">ホリデー効果</string>
+    <string name="holiday_subtitle">雪にクリスマスと新年の魔法をプラス</string>
+    <string name="holiday_lights_title">クリスマスライト</string>
+    <string name="holiday_lights_subtitle">画面のふちで電球がきらめく</string>
+    <string name="holiday_pile_title">積もる雪</string>
+    <string name="holiday_pile_subtitle">画面の下に雪が積もる</string>
+    <string name="holiday_sleigh_title">サンタのそり</string>
+    <string name="holiday_sleigh_subtitle">サンタがときどき画面の上を飛んでいく</string>
+    <string name="holiday_gifts_title">降ってくるプレゼント</string>
+    <string name="holiday_gifts_subtitle">プレゼントやベル、キャンディケインが降ってくる</string>
+    <string name="holiday_fireworks_title">新年の花火</string>
+    <string name="holiday_fireworks_subtitle">花火と、12月31日深夜のカウントダウン</string>
+    <string name="new_year_greeting">あけましておめでとう %1$d！</string>
+    <string name="pro_feature_holiday_lights">クリスマスライト、サンタのそり、降ってくるプレゼント</string>
+    <string name="pro_feature_fireworks">深夜のカウントダウン付き新年花火</string>
+    <string name="pro_feature_snow_pile">画面の下に積もる雪</string>
 </resources>

@@ -130,4 +130,23 @@
     <string name="notification_action_resume">Resume</string>
     <string name="notification_action_pause">Pause</string>
     <string name="notification_action_stop">Stop</string>
+
+    <!-- Holiday Effects (Pro) -->
+    <string name="holiday_title">Holiday Effects</string>
+    <string name="holiday_subtitle">Christmas and New Year magic on top of your snow</string>
+    <string name="holiday_lights_title">Christmas lights</string>
+    <string name="holiday_lights_subtitle">Twinkling bulbs around the screen edge</string>
+    <string name="holiday_pile_title">Snow pile-up</string>
+    <string name="holiday_pile_subtitle">Snow gathers at the bottom of the screen</string>
+    <string name="holiday_sleigh_title">Santa\'s sleigh</string>
+    <string name="holiday_sleigh_subtitle">Santa flies across the top now and then</string>
+    <string name="holiday_gifts_title">Falling gifts</string>
+    <string name="holiday_gifts_subtitle">Presents, bells and candy canes drift down</string>
+    <string name="holiday_fireworks_title">New Year fireworks</string>
+    <string name="holiday_fireworks_subtitle">Fireworks, plus a countdown at midnight on Dec 31</string>
+    <string name="new_year_greeting">Happy New Year %1$d!</string>
+    <string name="pro_feature_holiday_lights">Christmas lights, Santa\'s sleigh &amp; falling gifts</string>
+    <string name="pro_feature_fireworks">New Year fireworks with a midnight countdown</string>
+    <string name="pro_feature_snow_pile">Snow that piles up at the bottom of the screen</string>
+    <string name="pro_badge" translatable="false">PRO</string>
 </resources>
