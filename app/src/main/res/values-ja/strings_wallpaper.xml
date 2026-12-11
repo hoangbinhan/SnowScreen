@@ -11,5 +11,5 @@
     <string name="wallpaper_use_night_sky">夜空を使う</string>
     <string name="wallpaper_photo_saved">背景の写真を保存しました</string>
     <string name="wallpaper_photo_failed">この写真を開けませんでした</string>
-    <string name="wallpaper_unavailable">この端末はライブ壁紙に対応していません</string>
+    <string name="wallpaper_manual_hint">壁紙の画面を開けませんでした。ホーム画面を長押しし、壁紙 → ライブ壁紙 から Snow Screen を選んでください。</string>
 </resources>

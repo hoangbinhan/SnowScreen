@@ -11,5 +11,5 @@
     <string name="wallpaper_use_night_sky">Ночное небо</string>
     <string name="wallpaper_photo_saved">Фото фона сохранено</string>
     <string name="wallpaper_photo_failed">Не удалось открыть это фото</string>
-    <string name="wallpaper_unavailable">Ваш телефон не поддерживает живые обои</string>
+    <string name="wallpaper_manual_hint">Не удалось открыть экран обоев. Нажмите и удерживайте главный экран, выберите Обои, затем Живые обои и Snow Screen.</string>
 </resources>

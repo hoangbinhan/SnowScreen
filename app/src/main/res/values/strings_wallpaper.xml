@@ -11,5 +11,5 @@
     <string name="wallpaper_use_night_sky">Use night sky</string>
     <string name="wallpaper_photo_saved">Background photo saved</string>
     <string name="wallpaper_photo_failed">Couldn\'t open that photo</string>
-    <string name="wallpaper_unavailable">Your phone doesn\'t offer live wallpapers</string>
+    <string name="wallpaper_manual_hint">Couldn\'t open the wallpaper screen. Long-press your home screen, tap Wallpaper, then Live wallpapers, and pick Snow Screen.</string>
 </resources>

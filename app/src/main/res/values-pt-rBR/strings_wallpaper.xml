@@ -11,5 +11,5 @@
     <string name="wallpaper_use_night_sky">Usar céu noturno</string>
     <string name="wallpaper_photo_saved">Foto de fundo salva</string>
     <string name="wallpaper_photo_failed">Não foi possível abrir essa foto</string>
-    <string name="wallpaper_unavailable">Seu celular não oferece papéis de parede animados</string>
+    <string name="wallpaper_manual_hint">Não foi possível abrir a tela de papel de parede. Toque e segure a tela inicial, toque em Papel de parede, depois Papéis de parede animados e escolha Snow Screen.</string>
 </resources>

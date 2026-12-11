@@ -11,5 +11,5 @@
     <string name="wallpaper_use_night_sky">Dùng nền trời đêm</string>
     <string name="wallpaper_photo_saved">Đã lưu ảnh nền</string>
     <string name="wallpaper_photo_failed">Không mở được ảnh này</string>
-    <string name="wallpaper_unavailable">Điện thoại của bạn không hỗ trợ hình nền động</string>
+    <string name="wallpaper_manual_hint">Không mở được màn hình hình nền. Bạn nhấn giữ màn hình chính, chọn Hình nền, rồi Hình nền động và chọn Snow Screen.</string>
 </resources>

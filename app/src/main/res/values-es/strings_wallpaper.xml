@@ -11,5 +11,5 @@
     <string name="wallpaper_use_night_sky">Usar cielo nocturno</string>
     <string name="wallpaper_photo_saved">Foto de fondo guardada</string>
     <string name="wallpaper_photo_failed">No se pudo abrir esa foto</string>
-    <string name="wallpaper_unavailable">Tu teléfono no ofrece fondos animados</string>
+    <string name="wallpaper_manual_hint">No se pudo abrir la pantalla de fondos. Mantén pulsada la pantalla de inicio, toca Fondo de pantalla, luego Fondos animados y elige Snow Screen.</string>
 </resources>

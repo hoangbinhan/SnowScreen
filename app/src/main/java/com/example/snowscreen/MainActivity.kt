@@ -859,7 +859,46 @@ fun SnowControlScreen(
             }
             val wallpaperPhotoSaved = stringResource(R.string.wallpaper_photo_saved)
             val wallpaperPhotoFailed = stringResource(R.string.wallpaper_photo_failed)
-            val wallpaperUnavailable = stringResource(R.string.wallpaper_unavailable)
+            val wallpaperManualHint = stringResource(R.string.wallpaper_manual_hint)
+            // Tries each way to the wallpaper preview in turn: some phones accept the first intent and close
+            // it straight away, which looked like "nothing happens".
+            val wallpaperIntents = remember { com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.pickerIntents(context) }
+            val wallpaperAttempt = remember { intArrayOf(0) }
+            val wallpaperOpenedAt = remember { longArrayOf(0L) }
+            var openWallpaperFrom: (Int) -> Unit = {}
+            val wallpaperPickerLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                val launcher = com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher
+                val outcome = launcher.afterPicker(
+                    resultOk = result.resultCode == android.app.Activity.RESULT_OK,
+                    snowActive = launcher.isSnowWallpaperActive(context),
+                    elapsedMs = android.os.SystemClock.elapsedRealtime() - wallpaperOpenedAt[0]
+                )
+                if (outcome == com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.PickerOutcome.TRY_NEXT) {
+                    launcher.logSkipped(wallpaperIntents[wallpaperAttempt[0]], "closed at once, result ${result.resultCode}")
+                    openWallpaperFrom(wallpaperAttempt[0] + 1)
+                }
+            }
+            openWallpaperFrom = { start ->
+                var index = start
+                var opened = false
+                while (!opened && index < wallpaperIntents.size) {
+                    try {
+                        wallpaperAttempt[0] = index
+                        wallpaperOpenedAt[0] = android.os.SystemClock.elapsedRealtime()
+                        wallpaperPickerLauncher.launch(wallpaperIntents[index])
+                        opened = true
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.logSkipped(wallpaperIntents[index], "no app")
+                        index++
+                    } catch (_: SecurityException) {
+                        com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.logSkipped(wallpaperIntents[index], "refused")
+                        index++
+                    }
+                }
+                if (!opened) Toast.makeText(context, wallpaperManualHint, Toast.LENGTH_LONG).show()
+            }
             val wallpaperPhotoPicker = rememberLauncherForActivityResult(
                 ActivityResultContracts.PickVisualMedia()
             ) { uri ->
@@ -903,9 +942,7 @@ fun SnowControlScreen(
                     )
                     Button(
                         onClick = {
-                            if (!com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.openPicker(context)) {
-                                Toast.makeText(context, wallpaperUnavailable, Toast.LENGTH_LONG).show()
-                            }
+                            openWallpaperFrom(0)
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),

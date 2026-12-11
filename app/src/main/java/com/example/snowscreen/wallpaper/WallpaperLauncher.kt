@@ -1,7 +1,6 @@
 package com.hoangbinhan.snowscreen.wallpaper
 
 import android.app.WallpaperManager
-import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -10,30 +9,45 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import android.util.Log
 import java.io.File
 
 object WallpaperLauncher {
 
-    /** Opens the system preview for the snow wallpaper, where the user taps "Set wallpaper". */
-    fun openPicker(context: Context): Boolean {
-        val direct = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
-            putExtra(
-                WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                ComponentName(context, SnowWallpaperService::class.java)
-            )
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        val chooser = Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        for (intent in listOf(direct, chooser)) {
-            try {
-                context.startActivity(intent)
-                return true
-            } catch (_: ActivityNotFoundException) {
-            } catch (_: SecurityException) {
-            }
-        }
-        return false
+    /** What to do after one of the [pickerIntents] screens closes. */
+    enum class PickerOutcome { DONE, TRY_NEXT, STOP }
+
+    /**
+     * A screen that closes almost at once without setting the wallpaper didn't really open (some phones
+     * accept the intent and close right away), so the next way in is tried. If the user looked at it and
+     * backed out, stop there.
+     */
+    fun afterPicker(resultOk: Boolean, snowActive: Boolean, elapsedMs: Long): PickerOutcome = when {
+        resultOk || snowActive -> PickerOutcome.DONE
+        elapsedMs < QUICK_CLOSE_MS -> PickerOutcome.TRY_NEXT
+        else -> PickerOutcome.STOP
+    }
+
+    private const val QUICK_CLOSE_MS = 1500L
+    private const val TAG = "SnowWallpaper"
+
+    /**
+     * Ways to the snow wallpaper, best first: its own preview with a "Set wallpaper" button, the system
+     * list of live wallpapers, then the phone's wallpaper app. Launched for a result, so no NEW_TASK flag
+     * (with it the result comes back at once as cancelled).
+     */
+    fun pickerIntents(context: Context): List<Intent> = listOf(
+        Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
+            WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+            ComponentName(context, SnowWallpaperService::class.java)
+        ),
+        Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER),
+        Intent(Intent.ACTION_SET_WALLPAPER)
+    )
+
+    /** Logged so a failing phone shows in Logcat which way in it refused. */
+    fun logSkipped(intent: Intent, reason: String) {
+        Log.w(TAG, "Wallpaper picker ${intent.action} skipped: $reason")
     }
 
     fun isSnowWallpaperActive(context: Context): Boolean = try {
