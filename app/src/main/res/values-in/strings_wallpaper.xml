@@ -3,7 +3,7 @@
     <!-- Live wallpaper -->
     <string name="wallpaper_label">Snow Screen</string>
     <string name="wallpaper_description">Salju turun di layar utama dan layar kunci.</string>
-    <string name="wallpaper_title">🖼️ Wallpaper hidup</string>
+    <string name="wallpaper_title">Wallpaper hidup</string>
     <string name="wallpaper_subtitle_free">Salju di layar utama dan layar kunci, meski overlay mati. Pro menambah bentuk, warna, dan 3D pilihanmu.</string>
     <string name="wallpaper_subtitle_pro">Salju di layar utama dan layar kunci, meski overlay mati, dengan bentuk, warna, dan 3D Pro-mu.</string>
     <string name="wallpaper_set_button">Pasang wallpaper salju</string>

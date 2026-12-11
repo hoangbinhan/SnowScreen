@@ -3,7 +3,7 @@
     <!-- Live wallpaper -->
     <string name="wallpaper_label">Snow Screen</string>
     <string name="wallpaper_description">ホーム画面とロック画面に雪が降ります。</string>
-    <string name="wallpaper_title">🖼️ ライブ壁紙</string>
+    <string name="wallpaper_title">ライブ壁紙</string>
     <string name="wallpaper_subtitle_free">オーバーレイをオフにしても、ホーム画面とロック画面に雪が降ります。Proでは形・色・3Dも反映されます。</string>
     <string name="wallpaper_subtitle_pro">オーバーレイをオフにしても、ホーム画面とロック画面にProの形・色・3Dで雪が降ります。</string>
     <string name="wallpaper_set_button">雪の壁紙を設定</string>

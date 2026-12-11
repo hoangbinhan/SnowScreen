@@ -3,7 +3,7 @@
     <!-- Live wallpaper -->
     <string name="wallpaper_label">Snow Screen</string>
     <string name="wallpaper_description">Tuyết rơi trên màn hình chính và màn hình khóa.</string>
-    <string name="wallpaper_title">🖼️ Hình nền động</string>
+    <string name="wallpaper_title">Hình nền động</string>
     <string name="wallpaper_subtitle_free">Tuyết rơi trên màn hình chính và màn hình khóa, kể cả khi tắt lớp phủ. Bản Pro có thêm hình bông tuyết, màu và 3D của bạn.</string>
     <string name="wallpaper_subtitle_pro">Tuyết rơi trên màn hình chính và màn hình khóa, kể cả khi tắt lớp phủ, với hình bông tuyết, màu và 3D bản Pro.</string>
     <string name="wallpaper_set_button">Đặt hình nền tuyết</string>

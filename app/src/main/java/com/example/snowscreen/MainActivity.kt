@@ -19,16 +19,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.*
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -83,6 +78,21 @@ import com.hoangbinhan.snowscreen.service.SnowService
 import com.hoangbinhan.snowscreen.service.guard.UsageAccessHelper
 import com.hoangbinhan.snowscreen.ui.ProUnlockDialog
 import com.hoangbinhan.snowscreen.ui.ShapeColorPickerDialog
+import com.hoangbinhan.snowscreen.ui.home.CollapsibleSection
+import com.hoangbinhan.snowscreen.ui.home.ColorDot
+import com.hoangbinhan.snowscreen.ui.home.EffectTile
+import com.hoangbinhan.snowscreen.ui.home.EmojiBadge
+import com.hoangbinhan.snowscreen.ui.home.HomeSection
+import com.hoangbinhan.snowscreen.ui.home.PermissionBanner
+import com.hoangbinhan.snowscreen.ui.home.PowerHero
+import com.hoangbinhan.snowscreen.ui.home.PresetCard
+import com.hoangbinhan.snowscreen.ui.home.ProLockBadge
+import com.hoangbinhan.snowscreen.ui.home.SectionHeader
+import com.hoangbinhan.snowscreen.ui.home.SettingSwitchRow
+import com.hoangbinhan.snowscreen.ui.home.SnowCard
+import com.hoangbinhan.snowscreen.ui.home.SnowPalette
+import com.hoangbinhan.snowscreen.ui.home.SnowSpacing
+import com.hoangbinhan.snowscreen.ui.home.TileGrid
 import com.hoangbinhan.snowscreen.ui.theme.SnowScreenTheme
 import kotlin.math.cos
 import kotlin.math.sin
@@ -344,23 +354,6 @@ fun SnowControlScreen(
     var enableSantaSleigh by remember { mutableStateOf(saved.enableSantaSleigh) }
     var enableFallingGifts by remember { mutableStateOf(saved.enableFallingGifts) }
     var enableFireworks by remember { mutableStateOf(saved.enableFireworks) }
-
-    // Ice Blue Theme Palette
-    val icePrimary = Color(0xFF00BCD4)
-    val iceSurfaceVariant = Color(0xFF1E293B).copy(alpha = 0.85f)
-    val iceOnSurfaceVariant = Color(0xFFE0F7FA)
-
-    // Sweeping Light Shimmer Animation
-    val infiniteTransition = rememberInfiniteTransition(label = "ShimmerTransition")
-    val shimmerOffset by infiniteTransition.animateFloat(
-        initialValue = -1.5f,
-        targetValue = 2.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "ShimmerOffset"
-    )
 
     fun stopService() {
         val intent = Intent(context, SnowService::class.java).apply {
@@ -625,397 +618,300 @@ fun SnowControlScreen(
         )
     }
 
+    // Starts or stops the overlay. Same steps as the old Start/Stop button.
+    fun toggleSnow() {
+        hasPermission = hasOverlayPermission()
+        if (!hasPermission) {
+            showGuideDialog = true
+            return
+        }
+
+        if (isRunning) {
+            stopService()
+            // Natural break: user finished a snow session. Capped inside AdManager.
+            activity?.let { adManager.maybeShowInterstitial(it) }
+        } else {
+            if (areAllShapesDisabled()) {
+                Toast.makeText(context, shapeToastText, Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            val settings = currentSnowSettings()
+            snowPreferences.save(settings)
+
+            val intent = Intent(context, SnowService::class.java).apply {
+                action = SnowService.ACTION_START
+                putSnowSettings(settings)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+            isRunning = true
+            reviewPrompter.recordStart()
+            // Logged once per install.
+            analytics.firstSnowStart()
+        }
+    }
+
+    fun setHolidayEffect(enabled: Boolean, apply: (Boolean) -> Unit) {
+        if (isPro) {
+            apply(enabled)
+            sendUpdate()
+        } else {
+            showHolidayProDialog = true
+        }
+    }
+
+    fun requirePhysicsPro(action: () -> Unit) {
+        if (isPro) {
+            action()
+        } else {
+            showPhysicsProDialog = true
+        }
+    }
+
+    fun updateConfigurationSlider(applyValue: () -> Unit) {
+        if (isProUnlocked) {
+            applyValue()
+            selectedWeather = WeatherMode.CUSTOM
+            sendUpdate()
+        } else {
+            showProDialog = true
+        }
+    }
+
+    val proLabel = stringResource(R.string.pro_badge)
+    var advancedExpanded by rememberSaveable { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0B132B),
-                        Color(0xFF1C2541),
-                        Color(0xFF3A506B)
-                    )
-                )
-            )
+            .background(SnowPalette.backgroundBrush)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = SnowSpacing.screen, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(SnowSpacing.section)
         ) {
-            // Header: title + live status pill
+            // 1. Header: app name, share, rate.
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = SnowPalette.TextPrimary
                     )
                     Text(
                         text = stringResource(R.string.header_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF94A3B8)
+                        color = SnowPalette.TextSecondary
                     )
                 }
-                val (statusText, statusColor) = when {
-                    !isRunning -> stringResource(R.string.status_off) to Color(0xFF94A3B8)
-                    isPaused -> stringResource(R.string.status_paused) to Color(0xFFFFB74D)
-                    else -> stringResource(R.string.status_on) to Color(0xFF69F0AE)
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // "Share app" button: opens the share sheet with an invite message + Play link.
-                    val shareColor = Color(0xFF80D8FF)
-                    Surface(
-                        onClick = {
-                            analytics.appShared("header")
-                            AppSharer.share(context)
-                        },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .semantics { contentDescription = shareDescription },
-                        shape = CircleShape,
-                        color = shareColor.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, shareColor.copy(alpha = 0.5f))
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            ShareGlyph(color = shareColor, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                    // Manual "Rate app" button: always available, opens the Play Store listing.
-                    val rateColor = Color(0xFFFFD54F)
-                    Surface(
-                        onClick = { ReviewPrompter.openStorePage(context) },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .semantics { contentDescription = rateDescription },
-                        shape = CircleShape,
-                        color = rateColor.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, rateColor.copy(alpha = 0.5f))
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text("★", color = rateColor, fontSize = 18.sp)
-                        }
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = statusColor.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, statusColor.copy(alpha = 0.5f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
-                            Text(statusText, color = statusColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-                        }
-                    }
-                }
-            }
-
-            // Sweeping Light Gradient Brush
-            val startX = shimmerOffset * 1000f
-            val shimmerBrush = if (isRunning) {
-                Brush.linearGradient(
-                    colors = listOf(Color(0xFFE53935), Color(0xFFFF8A80), Color(0xFFE53935)),
-                    start = Offset(startX - 250f, 0f),
-                    end = Offset(startX + 250f, 0f)
-                )
-            } else {
-                Brush.linearGradient(
-                    colors = listOf(Color(0xFF00BCD4), Color(0xFFFFFFFF), Color(0xFF00BCD4)),
-                    start = Offset(startX - 250f, 0f),
-                    end = Offset(startX + 250f, 0f)
-                )
-            }
-
-            // Main Action Button
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(68.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(shimmerBrush)
-            ) {
-                Button(
-                    onClick = {
-                        hasPermission = hasOverlayPermission()
-                        if (!hasPermission) {
-                            showGuideDialog = true
-                            return@Button
-                        }
-
-                        if (isRunning) {
-                            stopService()
-                            // Natural break: user finished a snow session. Capped inside AdManager.
-                            activity?.let { adManager.maybeShowInterstitial(it) }
-                        } else {
-                            if (areAllShapesDisabled()) {
-                                Toast.makeText(context, shapeToastText, Toast.LENGTH_SHORT).show()
-                                return@Button
-                            }
-
-                            val settings = currentSnowSettings()
-                            snowPreferences.save(settings)
-
-                            val intent = Intent(context, SnowService::class.java).apply {
-                                action = SnowService.ACTION_START
-                                putSnowSettings(settings)
-                            }
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                                != PackageManager.PERMISSION_GRANTED
-                            ) {
-                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            }
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                context.startForegroundService(intent)
-                            } else {
-                                context.startService(intent)
-                            }
-                            isRunning = true
-                            reviewPrompter.recordStart()
-                            // Logged once per install.
-                            analytics.firstSnowStart()
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = if (isRunning) Color.White else Color(0xFF0B132B)
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 0.dp
-                    )
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Text(text = if (isRunning) "🛑" else "❄️", fontSize = 26.sp)
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = if (isRunning) stringResource(R.string.button_stop_snow) else stringResource(R.string.button_start_snow),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.5.sp
-                        )
-                    }
-                }
-            }
-
-            // Permission Warning Card
-            AnimatedVisibility(
-                visible = !hasPermission,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
+                // "Share app" button: opens the share sheet with an invite message + Play link.
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFF7F1D1D).copy(alpha = 0.9f),
-                    tonalElevation = 4.dp
+                    onClick = {
+                        analytics.appShared("header")
+                        AppSharer.share(context)
+                    },
+                    modifier = Modifier
+                        .size(40.dp)
+                        .semantics { contentDescription = shareDescription },
+                    shape = CircleShape,
+                    color = SnowPalette.Card,
+                    border = BorderStroke(1.dp, SnowPalette.CardBorder)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(text = "⚠️", fontSize = 20.sp)
-                            Text(
-                                text = stringResource(R.string.permission_required_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.permission_required_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFFECACA)
-                        )
-                        Button(
-                            onClick = { showGuideDialog = true },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.White,
-                                contentColor = Color(0xFF7F1D1D)
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(stringResource(R.string.permission_guide_button), fontWeight = FontWeight.Bold)
-                        }
+                    Box(contentAlignment = Alignment.Center) {
+                        ShareGlyph(color = SnowPalette.IceSoft, modifier = Modifier.size(18.dp))
+                    }
+                }
+                // Manual "Rate app" button: always available, opens the Play Store listing.
+                Surface(
+                    onClick = { ReviewPrompter.openStorePage(context) },
+                    modifier = Modifier
+                        .size(40.dp)
+                        .semantics { contentDescription = rateDescription },
+                    shape = CircleShape,
+                    color = SnowPalette.Card,
+                    border = BorderStroke(1.dp, SnowPalette.CardBorder)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("★", color = SnowPalette.Gold, fontSize = 18.sp)
                     }
                 }
             }
 
-            // Holiday Effects Card (Pro)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = iceSurfaceVariant,
-                border = BorderStroke(1.dp, Color(0xFF334155)),
-                tonalElevation = 2.dp
-            ) {
-                fun setHolidayEffect(enabled: Boolean, apply: (Boolean) -> Unit) {
-                    if (isPro) {
-                        apply(enabled)
-                        sendUpdate()
-                    } else {
-                        showHolidayProDialog = true
-                    }
-                }
-
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = stringResource(R.string.holiday_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = iceOnSurfaceVariant
-                        )
-                        Text(
-                            text = stringResource(R.string.holiday_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF94A3B8)
-                        )
-                    }
-
-                    HolidayToggleRow(
-                        emoji = "💡",
-                        title = stringResource(R.string.holiday_lights_title),
-                        subtitle = stringResource(R.string.holiday_lights_subtitle),
-                        checked = isPro && enableLightBorder,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableLightBorder = v } }
-                    )
-                    HorizontalDivider(color = Color(0xFF334155))
-                    HolidayToggleRow(
-                        emoji = "⛄",
-                        title = stringResource(R.string.holiday_pile_title),
-                        subtitle = stringResource(R.string.holiday_pile_subtitle),
-                        checked = isPro && enableSnowPile,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableSnowPile = v } }
-                    )
-                    HorizontalDivider(color = Color(0xFF334155))
-                    HolidayToggleRow(
-                        emoji = "🛷",
-                        title = stringResource(R.string.holiday_sleigh_title),
-                        subtitle = stringResource(R.string.holiday_sleigh_subtitle),
-                        checked = isPro && enableSantaSleigh,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableSantaSleigh = v } }
-                    )
-                    HorizontalDivider(color = Color(0xFF334155))
-                    HolidayToggleRow(
-                        emoji = "🎁",
-                        title = stringResource(R.string.holiday_gifts_title),
-                        subtitle = stringResource(R.string.holiday_gifts_subtitle),
-                        checked = isPro && enableFallingGifts,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableFallingGifts = v } }
-                    )
-                    HorizontalDivider(color = Color(0xFF334155))
-                    HolidayToggleRow(
-                        emoji = "🎆",
-                        title = stringResource(R.string.holiday_fireworks_title),
-                        subtitle = stringResource(R.string.holiday_fireworks_subtitle),
-                        checked = isPro && enableFireworks,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableFireworks = v } }
-                    )
-                }
-            }
-
-            // Weather Presets Section
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.weather_presets_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = Color(0xFF80D8FF),
-                    fontWeight = FontWeight.Bold
+            // 2. The one big on/off, with the permission warning right under it.
+            Column(verticalArrangement = Arrangement.spacedBy(SnowSpacing.item)) {
+                PowerHero(
+                    isRunning = isRunning,
+                    isPaused = isPaused,
+                    statusPill = stringResource(
+                        when {
+                            !isRunning -> R.string.status_off
+                            isPaused -> R.string.status_paused
+                            else -> R.string.status_on
+                        }
+                    ),
+                    statusTitle = stringResource(
+                        when {
+                            !isRunning -> R.string.home_status_off
+                            isPaused -> R.string.home_status_paused
+                            else -> R.string.home_status_on
+                        }
+                    ),
+                    actionHint = stringResource(if (isRunning) R.string.home_tap_to_stop else R.string.home_tap_to_start),
+                    accessibilityLabel = stringResource(if (isRunning) R.string.button_stop_snow else R.string.button_start_snow),
+                    onToggle = { toggleSnow() }
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    WeatherMode.entries.forEach { mode ->
-                        if (mode != WeatherMode.CUSTOM) {
-                            FilterChip(
-                                selected = selectedWeather == mode,
-                                onClick = {
-                                    selectedWeather = mode
-                                    when (mode) {
-                                        WeatherMode.GENTLE -> { flakeCount = 70f; speed = 0.7f; size = 0.7f; wind = -1.0f }
-                                        WeatherMode.BLIZZARD -> { flakeCount = 250f; speed = 2.2f; size = 1.3f; wind = 1.5f }
-                                        WeatherMode.MAGICAL -> { flakeCount = 180f; speed = 1.2f; size = 1.5f; wind = 0.0f }
-                                        else -> {}
-                                    }
-                                    sendUpdate()
-                                },
-                                label = { Text(presetLabelRes(mode)?.let { stringResource(it) } ?: mode.name) },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = icePrimary,
-                                    selectedLabelColor = Color.White,
-                                    containerColor = iceSurfaceVariant,
-                                    labelColor = iceOnSurfaceVariant
-                                )
+                PermissionBanner(
+                    visible = !hasPermission,
+                    title = stringResource(R.string.permission_required_title),
+                    body = stringResource(R.string.permission_required_body),
+                    buttonLabel = stringResource(R.string.permission_guide_button),
+                    onClick = { showGuideDialog = true }
+                )
+            }
+
+            // 3. Weather presets as picture cards.
+            HomeSection(title = stringResource(R.string.weather_presets_title)) {
+                val presets = listOf(
+                    Triple(WeatherMode.GENTLE, "🌨️", R.string.preset_gentle),
+                    Triple(WeatherMode.BLIZZARD, "🌬️", R.string.preset_blizzard),
+                    Triple(WeatherMode.MAGICAL, "✨", R.string.preset_magical)
+                )
+                TileGrid(items = presets, columns = 3) { (mode, emoji, labelRes) ->
+                    PresetCard(
+                        emoji = emoji,
+                        label = stringResource(labelRes),
+                        selected = selectedWeather == mode,
+                        onClick = {
+                            selectedWeather = mode
+                            when (mode) {
+                                WeatherMode.GENTLE -> { flakeCount = 70f; speed = 0.7f; size = 0.7f; wind = -1.0f }
+                                WeatherMode.BLIZZARD -> { flakeCount = 250f; speed = 2.2f; size = 1.3f; wind = 1.5f }
+                                WeatherMode.MAGICAL -> { flakeCount = 180f; speed = 1.2f; size = 1.5f; wind = 0.0f }
+                                else -> {}
+                            }
+                            sendUpdate()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            // 4. Snowflake shapes: tap a tile to turn it on or off, tap its dot to change its color.
+            val hasCustomColors = isPro && shapeColors.values.any { it != SnowSettings.DEFAULT_SHAPE_COLOR }
+            fun displayedShapeColor(flakeType: Int): Int =
+                if (isPro) (shapeColors[flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR) else SnowSettings.DEFAULT_SHAPE_COLOR
+            HomeSection(
+                title = stringResource(R.string.shapes_title),
+                subtitle = stringResource(R.string.home_shapes_hint),
+                trailing = if (hasCustomColors) {
+                    {
+                        TextButton(
+                            onClick = {
+                                shapeColors = SnowShape.entries.associate {
+                                    it.flakeType to SnowSettings.DEFAULT_SHAPE_COLOR
+                                }
+                                sendUpdate()
+                            },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.heightIn(min = 32.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.shape_color_reset_all),
+                                color = SnowPalette.IceSoft,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
+                    }
+                } else {
+                    null
+                }
+            ) {
+                val shapes = listOf(
+                    ShapeOption(8, stringResource(R.string.shape_natural_title), stringResource(R.string.shape_natural_subtitle), enableNaturalSnow) { enableNaturalSnow = it },
+                    ShapeOption(0, stringResource(R.string.shape_dendrite_title), stringResource(R.string.shape_dendrite_subtitle), enableDendrite) { enableDendrite = it },
+                    ShapeOption(1, stringResource(R.string.shape_hexagon_title), stringResource(R.string.shape_hexagon_subtitle), enableHexagon) { enableHexagon = it },
+                    ShapeOption(2, stringResource(R.string.shape_star_title), stringResource(R.string.shape_star_subtitle), enableStar) { enableStar = it },
+                    ShapeOption(3, stringResource(R.string.shape_cluster_title), stringResource(R.string.shape_cluster_subtitle), enableCluster) { enableCluster = it },
+                    ShapeOption(4, stringResource(R.string.shape_diamond_title), stringResource(R.string.shape_diamond_subtitle), enableDiamond) { enableDiamond = it },
+                    ShapeOption(5, stringResource(R.string.shape_star12_title), stringResource(R.string.shape_star12_subtitle), enableStar12) { enableStar12 = it },
+                    ShapeOption(6, stringResource(R.string.shape_cross_title), stringResource(R.string.shape_cross_subtitle), enableCross) { enableCross = it },
+                    ShapeOption(7, stringResource(R.string.shape_dust_title), stringResource(R.string.shape_dust_subtitle), enableDust) { enableDust = it }
+                )
+                TileGrid(items = shapes, columns = 2) { shape ->
+                    val color = Color(displayedShapeColor(shape.flakeType))
+                    EffectTile(
+                        title = shape.title,
+                        description = shape.subtitle,
+                        selected = shape.checked,
+                        onClick = {
+                            shape.setChecked(!shape.checked)
+                            sendUpdate()
+                        },
+                        modifier = Modifier.weight(1f),
+                        corner = {
+                            ColorDot(
+                                color = color,
+                                description = stringResource(R.string.shape_color_button_desc, shape.title),
+                                locked = !isPro,
+                                onClick = { editingColorShape = shape.flakeType to shape.title }
+                            )
+                        }
+                    ) {
+                        SnowflakePreviewIcon(flakeType = shape.flakeType, color = color, enabled = shape.checked)
                     }
                 }
             }
 
-            // Fixed Google Screens Guard Card (between Weather Presets and Snowflake Shapes)
-            GoogleScreensGuardCard(
-                hasUsageAccess = hasUsageAccess,
-                guardEnabled = googleGuardEnabled,
-                surfaceColor = iceSurfaceVariant,
-                accentColor = icePrimary,
-                titleColor = iceOnSurfaceVariant,
-                onOpenSettings = { UsageAccessHelper.openUsageAccessSettings(context) },
-                onToggleChanged = { enabled ->
-                    googleGuardEnabled = enabled
-                    sendUpdate()
+            // 5. Holiday effects (Pro): same tiles, gold lock until Pro.
+            HomeSection(
+                title = stringResource(R.string.holiday_title),
+                subtitle = stringResource(R.string.holiday_subtitle),
+                trailing = if (!isPro) { { ProLockBadge(proLabel) } } else null
+            ) {
+                val holidays = listOf(
+                    HolidayOption("💡", stringResource(R.string.holiday_lights_title), stringResource(R.string.holiday_lights_subtitle), enableLightBorder) { enableLightBorder = it },
+                    HolidayOption("⛄", stringResource(R.string.holiday_pile_title), stringResource(R.string.holiday_pile_subtitle), enableSnowPile) { enableSnowPile = it },
+                    HolidayOption("🛷", stringResource(R.string.holiday_sleigh_title), stringResource(R.string.holiday_sleigh_subtitle), enableSantaSleigh) { enableSantaSleigh = it },
+                    HolidayOption("🎁", stringResource(R.string.holiday_gifts_title), stringResource(R.string.holiday_gifts_subtitle), enableFallingGifts) { enableFallingGifts = it },
+                    HolidayOption("🎆", stringResource(R.string.holiday_fireworks_title), stringResource(R.string.holiday_fireworks_subtitle), enableFireworks) { enableFireworks = it }
+                )
+                TileGrid(items = holidays, columns = 2) { holiday ->
+                    val on = isPro && holiday.checked
+                    EffectTile(
+                        title = holiday.title,
+                        description = holiday.subtitle,
+                        selected = on,
+                        locked = !isPro,
+                        proLabel = proLabel,
+                        onClick = { setHolidayEffect(!on, holiday.setChecked) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        EmojiBadge(emoji = holiday.emoji, active = on)
+                    }
                 }
-            )
+            }
 
-            // Live wallpaper: snow on the home and lock screen, over a picked photo or the night sky.
+            // 6. Live wallpaper: snow on the home and lock screen, over a picked photo or the night sky.
             val wallpaperScope = rememberCoroutineScope()
             var hasWallpaperPhoto by remember {
                 mutableStateOf(com.hoangbinhan.snowscreen.wallpaper.WallpaperBackground.file(context).exists())
@@ -1079,37 +975,21 @@ fun SnowControlScreen(
                     }
                 }
             }
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = iceSurfaceVariant,
-                border = BorderStroke(1.dp, Color(0xFF334155)),
-                tonalElevation = 2.dp
+            HomeSection(
+                title = stringResource(R.string.wallpaper_title),
+                subtitle = stringResource(
+                    if (isPro) R.string.wallpaper_subtitle_pro else R.string.wallpaper_subtitle_free
+                )
             ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.wallpaper_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = iceOnSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(
-                            if (isPro) R.string.wallpaper_subtitle_pro else R.string.wallpaper_subtitle_free
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF94A3B8)
-                    )
+                SnowCard {
                     Button(
-                        onClick = {
-                            openWallpaperFrom(0)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = icePrimary, contentColor = Color.White)
+                        onClick = { openWallpaperFrom(0) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SnowPalette.Ice,
+                            contentColor = SnowPalette.BackgroundTop
+                        )
                     ) {
                         Text(stringResource(R.string.wallpaper_set_button), fontWeight = FontWeight.Bold)
                     }
@@ -1117,7 +997,7 @@ fun SnowControlScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        TextButton(
+                        OutlinedButton(
                             onClick = {
                                 wallpaperPhotoPicker.launch(
                                     androidx.activity.result.PickVisualMediaRequest(
@@ -1125,424 +1005,121 @@ fun SnowControlScreen(
                                     )
                                 )
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, SnowPalette.CardBorder)
                         ) {
-                            Text(stringResource(R.string.wallpaper_pick_photo), color = Color(0xFF80D8FF))
+                            Text(
+                                stringResource(R.string.wallpaper_pick_photo),
+                                color = SnowPalette.IceSoft,
+                                textAlign = TextAlign.Center
+                            )
                         }
                         if (hasWallpaperPhoto) {
-                            TextButton(
+                            OutlinedButton(
                                 onClick = {
                                     com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.clearPhoto(context)
                                     hasWallpaperPhoto = false
                                 },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.wallpaper_use_night_sky), color = Color(0xFF94A3B8))
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Snowflake Shapes Customization Card
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = iceSurfaceVariant,
-                border = BorderStroke(1.dp, Color(0xFF334155)),
-                tonalElevation = 2.dp
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    val hasCustomColors = isPro && shapeColors.values.any { it != SnowSettings.DEFAULT_SHAPE_COLOR }
-                    fun displayedShapeColor(flakeType: Int): Int =
-                        if (isPro) (shapeColors[flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR) else SnowSettings.DEFAULT_SHAPE_COLOR
-                    fun openShapeColorEditor(flakeType: Int, title: String) {
-                        editingColorShape = flakeType to title
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.shapes_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = iceOnSurfaceVariant
-                        )
-                        if (hasCustomColors) {
-                            TextButton(
-                                onClick = {
-                                    shapeColors = SnowShape.entries.associate {
-                                        it.flakeType to SnowSettings.DEFAULT_SHAPE_COLOR
-                                    }
-                                    sendUpdate()
-                                },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                modifier = Modifier.heightIn(min = 32.dp)
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, SnowPalette.CardBorder)
                             ) {
                                 Text(
-                                    text = stringResource(R.string.shape_color_reset_all),
-                                    color = Color(0xFF80D8FF),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    stringResource(R.string.wallpaper_use_night_sky),
+                                    color = SnowPalette.TextSecondary,
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
-                    }
-
-                    val naturalTitle = stringResource(R.string.shape_natural_title)
-                    ShapeToggleRow(
-                        flakeType = 8,
-                        title = naturalTitle,
-                        subtitle = stringResource(R.string.shape_natural_subtitle),
-                        checked = enableNaturalSnow,
-                        colorArgb = displayedShapeColor(8),
-                        onColorClick = { openShapeColorEditor(8, naturalTitle) },
-                        onCheckedChange = {
-                            enableNaturalSnow = it
-                            sendUpdate()
-                        }
-                    )
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    val dendriteTitle = stringResource(R.string.shape_dendrite_title)
-                    ShapeToggleRow(
-                        flakeType = 0,
-                        title = dendriteTitle,
-                        subtitle = stringResource(R.string.shape_dendrite_subtitle),
-                        checked = enableDendrite,
-                        colorArgb = displayedShapeColor(0),
-                        onColorClick = { openShapeColorEditor(0, dendriteTitle) },
-                        onCheckedChange = {
-                            enableDendrite = it
-                            sendUpdate()
-                        }
-                    )
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    val hexagonTitle = stringResource(R.string.shape_hexagon_title)
-                    ShapeToggleRow(
-                        flakeType = 1,
-                        title = hexagonTitle,
-                        subtitle = stringResource(R.string.shape_hexagon_subtitle),
-                        checked = enableHexagon,
-                        colorArgb = displayedShapeColor(1),
-                        onColorClick = { openShapeColorEditor(1, hexagonTitle) },
-                        onCheckedChange = {
-                            enableHexagon = it
-                            sendUpdate()
-                        }
-                    )
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    val starTitle = stringResource(R.string.shape_star_title)
-                    ShapeToggleRow(
-                        flakeType = 2,
-                        title = starTitle,
-                        subtitle = stringResource(R.string.shape_star_subtitle),
-                        checked = enableStar,
-                        colorArgb = displayedShapeColor(2),
-                        onColorClick = { openShapeColorEditor(2, starTitle) },
-                        onCheckedChange = {
-                            enableStar = it
-                            sendUpdate()
-                        }
-                    )
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    val clusterTitle = stringResource(R.string.shape_cluster_title)
-                    ShapeToggleRow(
-                        flakeType = 3,
-                        title = clusterTitle,
-                        subtitle = stringResource(R.string.shape_cluster_subtitle),
-                        checked = enableCluster,
-                        colorArgb = displayedShapeColor(3),
-                        onColorClick = { openShapeColorEditor(3, clusterTitle) },
-                        onCheckedChange = {
-                            enableCluster = it
-                            sendUpdate()
-                        }
-                    )
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    val diamondTitle = stringResource(R.string.shape_diamond_title)
-                    ShapeToggleRow(
-                        flakeType = 4,
-                        title = diamondTitle,
-                        subtitle = stringResource(R.string.shape_diamond_subtitle),
-                        checked = enableDiamond,
-                        colorArgb = displayedShapeColor(4),
-                        onColorClick = { openShapeColorEditor(4, diamondTitle) },
-                        onCheckedChange = {
-                            enableDiamond = it
-                            sendUpdate()
-                        }
-                    )
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    val star12Title = stringResource(R.string.shape_star12_title)
-                    ShapeToggleRow(
-                        flakeType = 5,
-                        title = star12Title,
-                        subtitle = stringResource(R.string.shape_star12_subtitle),
-                        checked = enableStar12,
-                        colorArgb = displayedShapeColor(5),
-                        onColorClick = { openShapeColorEditor(5, star12Title) },
-                        onCheckedChange = {
-                            enableStar12 = it
-                            sendUpdate()
-                        }
-                    )
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    val crossTitle = stringResource(R.string.shape_cross_title)
-                    ShapeToggleRow(
-                        flakeType = 6,
-                        title = crossTitle,
-                        subtitle = stringResource(R.string.shape_cross_subtitle),
-                        checked = enableCross,
-                        colorArgb = displayedShapeColor(6),
-                        onColorClick = { openShapeColorEditor(6, crossTitle) },
-                        onCheckedChange = {
-                            enableCross = it
-                            sendUpdate()
-                        }
-                    )
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    val dustTitle = stringResource(R.string.shape_dust_title)
-                    ShapeToggleRow(
-                        flakeType = 7,
-                        title = dustTitle,
-                        subtitle = stringResource(R.string.shape_dust_subtitle),
-                        checked = enableDust,
-                        colorArgb = displayedShapeColor(7),
-                        onColorClick = { openShapeColorEditor(7, dustTitle) },
-                        onCheckedChange = {
-                            enableDust = it
-                            sendUpdate()
-                        }
-                    )
-                }
-            }
-
-            // Physics & Smart Toggles Card
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = iceSurfaceVariant,
-                border = BorderStroke(1.dp, Color(0xFF334155)),
-                tonalElevation = 2.dp
-            ) {
-                fun requirePhysicsPro(action: () -> Unit) {
-                    if (isPro) {
-                        action()
-                    } else {
-                        showPhysicsProDialog = true
-                    }
-                }
-
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.physics_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = iceOnSurfaceVariant
-                    )
-
-                    // Sensor Tilt Toggle
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(text = "📱", fontSize = 22.sp)
-                            Column {
-                                Text(stringResource(R.string.tilt_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
-                                Text(stringResource(R.string.tilt_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-                            }
-                        }
-                        Switch(
-                            checked = tiltEnabled,
-                            onCheckedChange = { enabled ->
-                                requirePhysicsPro {
-                                    tiltEnabled = enabled
-                                    selectedWeather = WeatherMode.CUSTOM
-                                    sendUpdate()
-                                }
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = icePrimary
-                            )
-                        )
-                    }
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    // Random Wind Gusts Toggle
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(text = "🌪️", fontSize = 22.sp)
-                            Column {
-                                Text(stringResource(R.string.gusts_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
-                                Text(stringResource(R.string.gusts_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-                            }
-                        }
-                        Switch(
-                            checked = gustsEnabled,
-                            onCheckedChange = { enabled ->
-                                requirePhysicsPro {
-                                    gustsEnabled = enabled
-                                    selectedWeather = WeatherMode.CUSTOM
-                                    sendUpdate()
-                                }
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = icePrimary
-                            )
-                        )
-                    }
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    // Natural Crystal Flakes Toggle (Pro-only, defaults to original classic OFF)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(text = "❄️", fontSize = 22.sp)
-                            Column {
-                                Text(stringResource(R.string.physics_natural_classic_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
-                                Text(stringResource(R.string.physics_natural_classic_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-                            }
-                        }
-                        Switch(
-                            checked = isPro && enableNaturalClassic,
-                            onCheckedChange = { enabled ->
-                                requirePhysicsPro {
-                                    enableNaturalClassic = enabled
-                                    sendUpdate()
-                                }
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = icePrimary
-                            )
-                        )
-                    }
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    // 3D Crystal Effect Toggle (Pro-only; requires Natural Crystal Flakes when Pro)
-                    val canToggle3d = !isPro || enableNaturalClassic
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(text = "✨", fontSize = 22.sp)
-                            Column {
-                                Text(
-                                    stringResource(R.string.physics_3d_title),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium,
-                                    color = if (canToggle3d) iceOnSurfaceVariant else Color(0xFF64748B)
-                                )
-                                Text(
-                                    stringResource(R.string.physics_3d_subtitle),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (canToggle3d) Color(0xFF94A3B8) else Color(0xFF475569)
-                                )
-                            }
-                        }
-                        Switch(
-                            checked = isPro && enableNaturalClassic && enable3dSnow,
-                            enabled = canToggle3d,
-                            onCheckedChange = { enabled ->
-                                requirePhysicsPro {
-                                    enable3dSnow = enabled
-                                    sendUpdate()
-                                }
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = icePrimary
-                            )
-                        )
                     }
                 }
             }
 
-            // Advanced Sliders Card (Configuration)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = iceSurfaceVariant,
-                border = BorderStroke(1.dp, Color(0xFF334155)),
-                tonalElevation = 2.dp
+            // 7. Advanced: physics, sliders and the Google screens guard, folded away by default.
+            CollapsibleSection(
+                title = stringResource(R.string.home_advanced_title),
+                subtitle = stringResource(R.string.home_advanced_subtitle),
+                expanded = advancedExpanded,
+                onToggle = { advancedExpanded = !advancedExpanded }
             ) {
-                fun updateConfigurationSlider(applyValue: () -> Unit) {
-                    if (isProUnlocked) {
-                        applyValue()
-                        selectedWeather = WeatherMode.CUSTOM
-                        sendUpdate()
-                    } else {
-                        showProDialog = true
-                    }
+                SnowCard {
+                    SectionHeader(
+                        title = stringResource(R.string.physics_title),
+                        trailing = if (!isPro) { { ProLockBadge(proLabel) } } else null
+                    )
+                    SettingSwitchRow(
+                        emoji = "📱",
+                        title = stringResource(R.string.tilt_title),
+                        subtitle = stringResource(R.string.tilt_subtitle),
+                        checked = tiltEnabled,
+                        locked = !isPro,
+                        proLabel = proLabel,
+                        onCheckedChange = { enabled ->
+                            requirePhysicsPro {
+                                tiltEnabled = enabled
+                                selectedWeather = WeatherMode.CUSTOM
+                                sendUpdate()
+                            }
+                        }
+                    )
+                    HorizontalDivider(color = SnowPalette.CardBorder)
+                    SettingSwitchRow(
+                        emoji = "🌪️",
+                        title = stringResource(R.string.gusts_title),
+                        subtitle = stringResource(R.string.gusts_subtitle),
+                        checked = gustsEnabled,
+                        locked = !isPro,
+                        proLabel = proLabel,
+                        onCheckedChange = { enabled ->
+                            requirePhysicsPro {
+                                gustsEnabled = enabled
+                                selectedWeather = WeatherMode.CUSTOM
+                                sendUpdate()
+                            }
+                        }
+                    )
+                    HorizontalDivider(color = SnowPalette.CardBorder)
+                    // Natural crystal flakes (Pro-only, defaults to original classic OFF).
+                    SettingSwitchRow(
+                        emoji = "❄️",
+                        title = stringResource(R.string.physics_natural_classic_title),
+                        subtitle = stringResource(R.string.physics_natural_classic_subtitle),
+                        checked = isPro && enableNaturalClassic,
+                        locked = !isPro,
+                        proLabel = proLabel,
+                        onCheckedChange = { enabled ->
+                            requirePhysicsPro {
+                                enableNaturalClassic = enabled
+                                sendUpdate()
+                            }
+                        }
+                    )
+                    HorizontalDivider(color = SnowPalette.CardBorder)
+                    // 3D crystal effect (Pro-only; requires natural crystal flakes when Pro).
+                    SettingSwitchRow(
+                        emoji = "✨",
+                        title = stringResource(R.string.physics_3d_title),
+                        subtitle = stringResource(R.string.physics_3d_subtitle),
+                        checked = isPro && enableNaturalClassic && enable3dSnow,
+                        enabled = !isPro || enableNaturalClassic,
+                        locked = !isPro,
+                        proLabel = proLabel,
+                        onCheckedChange = { enabled ->
+                            requirePhysicsPro {
+                                enable3dSnow = enabled
+                                sendUpdate()
+                            }
+                        }
+                    )
                 }
 
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.configuration_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = iceOnSurfaceVariant
+                SnowCard {
+                    SectionHeader(
+                        title = stringResource(R.string.configuration_title),
+                        subtitle = if (!isProUnlocked) stringResource(R.string.home_sliders_locked) else null,
+                        trailing = if (!isProUnlocked) { { ProLockBadge(proLabel) } } else null
                     )
-
                     SettingSlider(
                         title = stringResource(R.string.density_label, flakeCount.toInt()),
                         value = flakeCount,
@@ -1551,7 +1128,6 @@ fun SnowControlScreen(
                             updateConfigurationSlider { flakeCount = value }
                         }
                     )
-
                     SettingSlider(
                         title = stringResource(R.string.fall_speed_label, String.format(Locale.US, "%.1f", speed)),
                         value = speed,
@@ -1560,7 +1136,6 @@ fun SnowControlScreen(
                             updateConfigurationSlider { speed = value }
                         }
                     )
-
                     SettingSlider(
                         title = stringResource(R.string.flake_size_label, String.format(Locale.US, "%.1f", size)),
                         value = size,
@@ -1569,7 +1144,6 @@ fun SnowControlScreen(
                             updateConfigurationSlider { size = value }
                         }
                     )
-
                     SettingSlider(
                         title = stringResource(R.string.wind_label, String.format(Locale.US, "%.1f", wind)),
                         value = wind,
@@ -1579,31 +1153,48 @@ fun SnowControlScreen(
                         }
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            TextButton(onClick = { sendFeedbackEmail(context) }) {
-                Text(
-                    text = stringResource(R.string.feedback_prompt, FEEDBACK_EMAIL),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF94A3B8),
-                    textAlign = TextAlign.Center
+                GoogleScreensGuardCard(
+                    hasUsageAccess = hasUsageAccess,
+                    guardEnabled = googleGuardEnabled,
+                    surfaceColor = SnowPalette.Card,
+                    accentColor = SnowPalette.Ice,
+                    titleColor = SnowPalette.TextPrimary,
+                    onOpenSettings = { UsageAccessHelper.openUsageAccessSettings(context) },
+                    onToggleChanged = { enabled ->
+                        googleGuardEnabled = enabled
+                        sendUpdate()
+                    }
                 )
             }
 
-            // Required in the EEA/UK/CH so users can change or withdraw their ad consent at any time.
-            if (privacyOptionsRequired && activity != null) {
-                TextButton(onClick = { adManager.showPrivacyOptions(activity) }) {
+            // 8. Footer: feedback and ad privacy.
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                TextButton(onClick = { sendFeedbackEmail(context) }) {
                     Text(
-                        text = stringResource(R.string.privacy_settings),
-                        color = Color(0xFF94A3B8),
-                        fontSize = 12.sp
+                        text = stringResource(R.string.feedback_prompt, FEEDBACK_EMAIL),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SnowPalette.TextSecondary,
+                        textAlign = TextAlign.Center
                     )
+                }
+
+                // Required in the EEA/UK/CH so users can change or withdraw their ad consent at any time.
+                if (privacyOptionsRequired && activity != null) {
+                    TextButton(onClick = { adManager.showPrivacyOptions(activity) }) {
+                        Text(
+                            text = stringResource(R.string.privacy_settings),
+                            color = SnowPalette.TextSecondary,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(if (showAds) 80.dp else 16.dp))
+            Spacer(modifier = Modifier.height(if (showAds) 64.dp else 0.dp))
         }
 
         // Anchored banner at the bottom; removed entirely for Pro users.
@@ -1612,7 +1203,7 @@ fun SnowControlScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .background(Color(0xFF0B132B))
+                    .background(SnowPalette.BackgroundTop)
                     .navigationBarsPadding()
             ) {
                 BannerAd()
@@ -1620,6 +1211,24 @@ fun SnowControlScreen(
         }
     }
 }
+
+/** One snowflake shape tile on the home screen. */
+private class ShapeOption(
+    val flakeType: Int,
+    val title: String,
+    val subtitle: String,
+    val checked: Boolean,
+    val setChecked: (Boolean) -> Unit
+)
+
+/** One holiday effect tile on the home screen. */
+private class HolidayOption(
+    val emoji: String,
+    val title: String,
+    val subtitle: String,
+    val checked: Boolean,
+    val setChecked: (Boolean) -> Unit
+)
 
 @Composable
 fun PermissionGuideDialog(
@@ -2003,60 +1612,6 @@ fun SnowflakePreviewIcon(
 }
 
 @Composable
-fun ShapeToggleRow(
-    flakeType: Int,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    colorArgb: Int,
-    onColorClick: () -> Unit,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val colorButtonDescription = stringResource(R.string.shape_color_button_desc, title)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
-        ) {
-            SnowflakePreviewIcon(
-                flakeType = flakeType,
-                color = Color(colorArgb),
-                enabled = checked,
-                modifier = Modifier.clickable(onClick = onColorClick)
-            )
-            Column {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = Color(0xFFE0F7FA))
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-            }
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(if (checked) Color(colorArgb) else Color(colorArgb).copy(alpha = 0.45f))
-                .border(1.5.dp, Color(0xFF94A3B8), CircleShape)
-                .semantics { contentDescription = colorButtonDescription }
-                .clickable(onClick = onColorClick)
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = Color(0xFF00BCD4)
-            )
-        )
-    }
-}
-
-@Composable
 fun SettingSlider(
     title: String,
     value: Float,
@@ -2194,69 +1749,5 @@ fun GoogleScreensGuardCard(
                 )
             }
         }
-    }
-}
-
-/**
- * One switch row in the Holiday Effects card. Free users see a PRO badge and the
- * switch stays off; tapping it opens the paywall (handled by [onCheckedChange]).
- */
-@Composable
-private fun HolidayToggleRow(
-    emoji: String,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    isPro: Boolean,
-    accent: Color,
-    textColor: Color,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(text = emoji, fontSize = 22.sp)
-            Column {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = textColor
-                    )
-                    if (!isPro) {
-                        Text(
-                            text = stringResource(R.string.pro_badge),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1E293B),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFFFC107))
-                                .padding(horizontal = 6.dp, vertical = 1.dp)
-                        )
-                    }
-                }
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-            }
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = accent
-            )
-        )
     }
 }

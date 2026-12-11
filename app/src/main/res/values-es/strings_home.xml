@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen layout -->
+    <string name="home_status_on">Está nevando</string>
+    <string name="home_status_off">La nieve está apagada</string>
+    <string name="home_status_paused">La nieve está en pausa</string>
+    <string name="home_tap_to_start">Toca para activar la nieve</string>
+    <string name="home_tap_to_stop">Toca para detener la nieve</string>
+    <string name="home_shapes_hint">Toca una forma para activarla o desactivarla. Toca su punto para cambiar el color (Pro).</string>
+    <string name="home_advanced_title">Ajustes avanzados</string>
+    <string name="home_advanced_subtitle">Física, cantidad, velocidad, tamaño y viento</string>
+    <string name="home_sliders_locked">Desbloquéalos con Pro o mira un anuncio corto para probarlos.</string>
+</resources>
