@@ -25,6 +25,13 @@
     <string name="guide_next">Next ▶</string>
     <string name="guide_grant">Grant Permission</string>
 
+    <!-- Google Screens Guard -->
+    <string name="guard_title">Google Screens Guard</string>
+    <string name="guard_description_missing">On some Google screens, buttons stop responding while snowing. Allow Usage Access so Snow Screen hides automatically there.</string>
+    <string name="guard_action_allow">Allow Usage Access</string>
+    <string name="guard_status_allowed">Allowed</string>
+    <string name="guard_description_allowed">Auto-hides snow on protected Google &amp; system screens</string>
+
     <!-- Presets and shapes -->
     <string name="weather_presets_title">Weather Presets</string>
     <string name="preset_gentle">Gentle</string>

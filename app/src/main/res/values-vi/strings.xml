@@ -24,6 +24,12 @@
     <string name="guide_next">Tiếp ▶</string>
     <string name="guide_grant">Cấp quyền</string>
 
+    <string name="guard_title">Bảo vệ màn hình Google</string>
+    <string name="guard_description_missing">Trên một số màn hình Google, nút bấm có thể không phản hồi khi tuyết rơi. Hãy cấp quyền Truy cập sử dụng để tuyết tự động ẩn tại đó.</string>
+    <string name="guard_action_allow">Cấp quyền truy cập</string>
+    <string name="guard_status_allowed">Đã cấp quyền</string>
+    <string name="guard_description_allowed">Tự động ẩn tuyết trên các màn hình Google &amp; hệ thống được bảo vệ</string>
+
 
     <string name="weather_presets_title">Thời tiết</string>
     <string name="preset_gentle">Nhẹ nhàng</string>

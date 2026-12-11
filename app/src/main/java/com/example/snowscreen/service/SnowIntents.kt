@@ -15,6 +15,7 @@ fun Intent.putSnowSettings(settings: SnowSettings) {
     putExtra(SnowService.EXTRA_TILT_ENABLED, settings.sensorTiltEnabled)
     putExtra(SnowService.EXTRA_GUSTS_ENABLED, settings.randomWindGusts)
     putExtra(SnowService.EXTRA_3D_SNOW, settings.enable3dSnow)
+    putExtra(SnowService.EXTRA_GOOGLE_GUARD, settings.googleGuardEnabled)
     putExtra(SnowService.EXTRA_DENDRITE, settings.enableDendrite)
     putExtra(SnowService.EXTRA_HEXAGON, settings.enableHexagon)
     putExtra(SnowService.EXTRA_STAR, settings.enableStar)

@@ -24,6 +24,12 @@
     <string name="guide_next">Далее ▶</string>
     <string name="guide_grant">Выдать разрешение</string>
 
+    <string name="guard_title">Защита экранов Google</string>
+    <string name="guard_description_missing">На некоторых экранах Google кнопки не реагируют во время снегопада. Разрешите доступ к статистике использования, чтобы снег скрывался там автоматически.</string>
+    <string name="guard_action_allow">Разрешить доступ к использованию</string>
+    <string name="guard_status_allowed">Разрешено</string>
+    <string name="guard_description_allowed">Автоматически скрывает снег на защищённых экранах Google и системы</string>
+
 
     <string name="weather_presets_title">Погода</string>
     <string name="preset_gentle">Мягкий</string>

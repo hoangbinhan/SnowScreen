@@ -24,6 +24,12 @@
     <string name="guide_next">Berikutnya ▶</string>
     <string name="guide_grant">Berikan izin</string>
 
+    <string name="guard_title">Pelindung Layar Google</string>
+    <string name="guard_description_missing">Di beberapa layar Google, tombol tidak merespons saat bersalju. Izinkan Akses Penggunaan agar Snow Screen otomatis bersembunyi di sana.</string>
+    <string name="guard_action_allow">Izinkan Akses Penggunaan</string>
+    <string name="guard_status_allowed">Diizinkan</string>
+    <string name="guard_description_allowed">Sembunyikan salju otomatis di layar Google &amp; sistem yang dilindungi</string>
+
 
     <string name="weather_presets_title">Cuaca</string>
     <string name="preset_gentle">Lembut</string>

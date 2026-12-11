@@ -18,6 +18,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
@@ -29,6 +30,7 @@ import com.hoangbinhan.snowscreen.billing.ProPreferences
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
+import com.hoangbinhan.snowscreen.service.guard.ForegroundScreenMonitor
 
 class SnowService : Service(), SensorEventListener {
 
@@ -39,6 +41,9 @@ class SnowService : Service(), SensorEventListener {
     private var sensorManager: SensorManager? = null
     private var accelerometer: Sensor? = null
     private var keyguardManager: KeyguardManager? = null
+    private var powerManager: PowerManager? = null
+    private var foregroundMonitor: ForegroundScreenMonitor? = null
+    private var isGuarded = false
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -63,6 +68,7 @@ class SnowService : Service(), SensorEventListener {
         const val EXTRA_TILT_ENABLED = "EXTRA_TILT_ENABLED"
         const val EXTRA_GUSTS_ENABLED = "EXTRA_GUSTS_ENABLED"
         const val EXTRA_3D_SNOW = "EXTRA_3D_SNOW"
+        const val EXTRA_GOOGLE_GUARD = "EXTRA_GOOGLE_GUARD"
         const val EXTRA_DENDRITE = "EXTRA_DENDRITE"
         const val EXTRA_HEXAGON = "EXTRA_HEXAGON"
         const val EXTRA_STAR = "EXTRA_STAR"
@@ -85,6 +91,7 @@ class SnowService : Service(), SensorEventListener {
 
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "snow_service_channel"
+        private const val GUARD_FADE_IN_MS = 400L
 
         var isRunning = false
             private set
@@ -103,6 +110,14 @@ class SnowService : Service(), SensorEventListener {
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         keyguardManager = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
+        powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        foregroundMonitor = ForegroundScreenMonitor(this) { guarded ->
+            if (isGuarded != guarded) {
+                val wasGuarded = isGuarded
+                isGuarded = guarded
+                syncOverlayPresentation(fadeInOnReveal = wasGuarded && !guarded)
+            }
+        }
 
         val screenFilter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -112,15 +127,37 @@ class SnowService : Service(), SensorEventListener {
         ContextCompat.registerReceiver(this, screenReceiver, screenFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
+    private fun isScreenActiveAndUnlocked(): Boolean {
+        val interactive = powerManager?.isInteractive != false
+        val locked = keyguardManager?.isKeyguardLocked == true
+        return interactive && !locked
+    }
+
+    private fun updateGuardMonitoring(syncImmediate: Boolean) {
+        val monitor = foregroundMonitor ?: return
+        val active = (isRunning || snowView != null) && currentSettings.googleGuardEnabled
+        monitor.updateMonitoring(
+            enabled = active,
+            screenActiveAndUnlocked = isScreenActiveAndUnlocked(),
+            syncImmediate = syncImmediate,
+        )
+    }
+
     private fun onScreenOff() {
         snowView?.setScreenOn(false)
         unregisterSensor()
+        foregroundMonitor?.updateMonitoring(
+            enabled = false,
+            screenActiveAndUnlocked = false,
+            syncImmediate = false,
+        )
     }
 
     private fun onScreenOn() {
         if (snowView == null) return
         // While locked the overlay is hidden by the system; USER_PRESENT brings us back here after unlock.
         if (keyguardManager?.isKeyguardLocked != true) {
+            updateGuardMonitoring(syncImmediate = true)
             reattachOverlay()
         }
         snowView?.setScreenOn(true)
@@ -140,6 +177,7 @@ class SnowService : Service(), SensorEventListener {
             if (view.parent != null) {
                 windowManager?.removeViewImmediate(view)
             }
+            syncOverlayPresentation(fadeInOnReveal = false)
             windowManager?.addView(view, overlayParams())
         } catch (e: Exception) {
             e.printStackTrace()
@@ -159,6 +197,9 @@ class SnowService : Service(), SensorEventListener {
                 val wasTiltEnabled = currentSettings.sensorTiltEnabled
                 currentSettings = applyIntentExtras(intent, currentSettings)
                 snowView?.updateSettings(currentSettings)
+                if (isRunning) {
+                    updateGuardMonitoring(syncImmediate = true)
+                }
 
                 if (currentSettings.sensorTiltEnabled && !wasTiltEnabled) {
                     registerSensor()
@@ -171,14 +212,15 @@ class SnowService : Service(), SensorEventListener {
                     currentSettings = applyIntentExtras(intent, currentSettings)
                 }
                 if (!isRunning) {
+                    isRunning = true
                     startForegroundServiceWithNotification()
                     showSnowOverlay()
                     if (currentSettings.sensorTiltEnabled) {
                         registerSensor()
                     }
-                    isRunning = true
                 } else {
                     snowView?.updateSettings(currentSettings)
+                    updateGuardMonitoring(syncImmediate = true)
                 }
             }
         }
@@ -187,10 +229,36 @@ class SnowService : Service(), SensorEventListener {
 
     private fun setPaused(paused: Boolean) {
         isPaused = paused
-        snowView?.setPaused(paused)
-        snowView?.visibility = if (paused) View.GONE else View.VISIBLE
+        syncOverlayPresentation(fadeInOnReveal = false)
         (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
             .notify(NOTIFICATION_ID, buildNotification())
+    }
+
+    /** Applies manual pause (View.GONE) and automatic Google Screens Guard (alpha=0/INVISIBLE) independently. */
+    private fun syncOverlayPresentation(fadeInOnReveal: Boolean) {
+        val view = snowView ?: return
+        view.animate().cancel()
+        when {
+            isPaused -> {
+                view.visibility = View.GONE
+                view.setPaused(true)
+            }
+            isGuarded -> {
+                view.alpha = 0f
+                view.visibility = View.INVISIBLE
+                view.setPaused(true)
+            }
+            else -> {
+                val wasHidden = view.visibility != View.VISIBLE
+                view.setPaused(false)
+                view.visibility = View.VISIBLE
+                if (fadeInOnReveal && wasHidden) {
+                    view.animate().alpha(1f).setDuration(GUARD_FADE_IN_MS).start()
+                } else {
+                    view.alpha = 1f
+                }
+            }
+        }
     }
 
     private fun registerSensor() {
@@ -269,10 +337,13 @@ class SnowService : Service(), SensorEventListener {
     private fun showSnowOverlay() {
         if (snowView != null) return
 
-        snowView = SnowView(this, currentSettings)
+        val view = SnowView(this, currentSettings)
+        snowView = view
+        updateGuardMonitoring(syncImmediate = true)
+        syncOverlayPresentation(fadeInOnReveal = false)
 
         try {
-            windowManager?.addView(snowView, overlayParams())
+            windowManager?.addView(view, overlayParams())
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -289,6 +360,7 @@ class SnowService : Service(), SensorEventListener {
             sensorTiltEnabled = intent.getBooleanExtra(EXTRA_TILT_ENABLED, base.sensorTiltEnabled),
             randomWindGusts = intent.getBooleanExtra(EXTRA_GUSTS_ENABLED, base.randomWindGusts),
             enable3dSnow = intent.getBooleanExtra(EXTRA_3D_SNOW, base.enable3dSnow),
+            googleGuardEnabled = intent.getBooleanExtra(EXTRA_GOOGLE_GUARD, base.googleGuardEnabled),
             enableDendrite = intent.getBooleanExtra(EXTRA_DENDRITE, base.enableDendrite),
             enableHexagon = intent.getBooleanExtra(EXTRA_HEXAGON, base.enableHexagon),
             enableStar = intent.getBooleanExtra(EXTRA_STAR, base.enableStar),
@@ -371,6 +443,9 @@ class SnowService : Service(), SensorEventListener {
 
     override fun onDestroy() {
         super.onDestroy()
+        foregroundMonitor?.stop()
+        foregroundMonitor = null
+        isGuarded = false
         unregisterReceiver(screenReceiver)
         unregisterSensor()
         isRunning = false

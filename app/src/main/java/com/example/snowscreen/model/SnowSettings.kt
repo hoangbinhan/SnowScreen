@@ -24,6 +24,7 @@ data class SnowSettings(
     val sensorTiltEnabled: Boolean = true,
     val randomWindGusts: Boolean = true,
     val enable3dSnow: Boolean = false,
+    val googleGuardEnabled: Boolean = true,
     // 8 Snowflake shape toggles
     val enableDendrite: Boolean = true, // Type 0
     val enableHexagon: Boolean = true,  // Type 1

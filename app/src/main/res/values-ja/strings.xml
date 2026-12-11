@@ -24,6 +24,12 @@
     <string name="guide_next">次へ ▶</string>
     <string name="guide_grant">権限を許可</string>
 
+    <string name="guard_title">Google画面ガード</string>
+    <string name="guard_description_missing">一部のGoogle画面では、雪の表示中にボタンが反応しなくなることがあります。使用状況へのアクセスを許可すると自動で非表示になります。</string>
+    <string name="guard_action_allow">使用状況へのアクセスを許可</string>
+    <string name="guard_status_allowed">許可済み</string>
+    <string name="guard_description_allowed">保護対象のGoogleおよびシステム画面で雪を自動的に非表示にします</string>
+
 
     <string name="weather_presets_title">天気</string>
     <string name="preset_gentle">やわらか</string>

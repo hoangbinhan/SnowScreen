@@ -24,6 +24,12 @@
     <string name="guide_next">Próximo ▶</string>
     <string name="guide_grant">Conceder permissão</string>
 
+    <string name="guard_title">Proteção de telas do Google</string>
+    <string name="guard_description_missing">Em algumas telas do Google, os botões param de responder enquanto neva. Permita o Acesso de uso para o Snow Screen se ocultar automaticamente lá.</string>
+    <string name="guard_action_allow">Permitir acesso de uso</string>
+    <string name="guard_status_allowed">Permitido</string>
+    <string name="guard_description_allowed">Oculta a neve automaticamente em telas protegidas do Google e do sistema</string>
+
 
     <string name="weather_presets_title">Clima</string>
     <string name="preset_gentle">Suave</string>

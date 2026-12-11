@@ -78,6 +78,7 @@ import com.hoangbinhan.snowscreen.onboarding.OemHints
 import androidx.compose.ui.res.stringResource
 import com.hoangbinhan.snowscreen.review.ReviewPrompter
 import com.hoangbinhan.snowscreen.service.SnowService
+import com.hoangbinhan.snowscreen.service.guard.UsageAccessHelper
 import com.hoangbinhan.snowscreen.ui.ProUnlockDialog
 import com.hoangbinhan.snowscreen.ui.ShapeColorPickerDialog
 import com.hoangbinhan.snowscreen.ui.theme.SnowScreenTheme
@@ -242,6 +243,7 @@ fun SnowControlScreen(
     var isRunning by remember { mutableStateOf(SnowService.isRunning) }
     var isPaused by remember { mutableStateOf(SnowService.isPaused) }
     var hasPermission by remember { mutableStateOf(hasOverlayPermission()) }
+    var hasUsageAccess by remember { mutableStateOf(UsageAccessHelper.hasUsageAccess(context)) }
 
     // Android 13+ hides the foreground notification (and its Pause/Stop buttons) until this is granted.
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -281,31 +283,6 @@ fun SnowControlScreen(
     val isProUnlocked = isPro || rewardActive
     val activity = context as? android.app.Activity
 
-    // Lifecycle observer to auto-detect when user returns from Settings page after granting permission
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                // The notification's Pause button can change state while the app is in the background.
-                isRunning = SnowService.isRunning
-                isPaused = SnowService.isPaused
-                val updatedPermission = hasOverlayPermission()
-                if (updatedPermission && !hasPermission) {
-                    // Logged once per install by the tracker; "guide" when the guide was open at the time of grant.
-                    analytics.permissionGranted(if (showGuideDialog) "guide" else "settings")
-                }
-                hasPermission = updatedPermission
-                if (updatedPermission) {
-                    showGuideDialog = false
-                }
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
-
     // Restored from disk so choices survive leaving or closing the app. sendUpdate() saves every change.
     val snowPreferences = remember { SnowPreferences(context) }
     val saved = remember { snowPreferences.load() }
@@ -317,6 +294,7 @@ fun SnowControlScreen(
     var tiltEnabled by remember { mutableStateOf(saved.sensorTiltEnabled) }
     var gustsEnabled by remember { mutableStateOf(saved.randomWindGusts) }
     var enable3dSnow by remember { mutableStateOf(saved.enable3dSnow) }
+    var googleGuardEnabled by remember { mutableStateOf(saved.googleGuardEnabled) }
 
     // 8 Snowflake shape states
     var enableDendrite by remember { mutableStateOf(saved.enableDendrite) }
@@ -371,6 +349,7 @@ fun SnowControlScreen(
         sensorTiltEnabled = tiltEnabled,
         randomWindGusts = gustsEnabled,
         enable3dSnow = enable3dSnow,
+        googleGuardEnabled = googleGuardEnabled,
         enableDendrite = enableDendrite,
         enableHexagon = enableHexagon,
         enableStar = enableStar,
@@ -414,6 +393,38 @@ fun SnowControlScreen(
                 putSnowSettings(settings)
             }
             context.startService(intent)
+        }
+    }
+
+    // Lifecycle observer to auto-detect permission changes when user returns from system Settings.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                // The notification's Pause button can change state while the app is in the background.
+                isRunning = SnowService.isRunning
+                isPaused = SnowService.isPaused
+                val updatedPermission = hasOverlayPermission()
+                if (updatedPermission && !hasPermission) {
+                    // Logged once per install by the tracker; "guide" when the guide was open at the time of grant.
+                    analytics.permissionGranted(if (showGuideDialog) "guide" else "settings")
+                }
+                hasPermission = updatedPermission
+                if (updatedPermission) {
+                    showGuideDialog = false
+                }
+
+                val prevUsageAccess = hasUsageAccess
+                val updatedUsageAccess = UsageAccessHelper.hasUsageAccess(context)
+                hasUsageAccess = updatedUsageAccess
+                if (updatedUsageAccess && !prevUsageAccess && SnowService.isRunning) {
+                    sendUpdate()
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -799,6 +810,20 @@ fun SnowControlScreen(
                     }
                 }
             }
+
+            // Fixed Google Screens Guard Card (between Weather Presets and Snowflake Shapes)
+            GoogleScreensGuardCard(
+                hasUsageAccess = hasUsageAccess,
+                guardEnabled = googleGuardEnabled,
+                surfaceColor = iceSurfaceVariant,
+                accentColor = icePrimary,
+                titleColor = iceOnSurfaceVariant,
+                onOpenSettings = { UsageAccessHelper.openUsageAccessSettings(context) },
+                onToggleChanged = { enabled ->
+                    googleGuardEnabled = enabled
+                    sendUpdate()
+                }
+            )
 
             // Snowflake Shapes Customization Card
             Surface(
@@ -1735,5 +1760,117 @@ fun SettingSlider(
                 inactiveTrackColor = Color(0xFF1E293B)
             )
         )
+    }
+}
+
+@Composable
+fun GoogleScreensGuardCard(
+    hasUsageAccess: Boolean,
+    guardEnabled: Boolean,
+    surfaceColor: Color,
+    accentColor: Color,
+    titleColor: Color,
+    onOpenSettings: () -> Unit,
+    onToggleChanged: (Boolean) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = surfaceColor,
+        border = BorderStroke(1.dp, Color(0xFF334155)),
+        tonalElevation = 2.dp
+    ) {
+        if (!hasUsageAccess) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = "🛡️", fontSize = 20.sp)
+                    Text(
+                        text = stringResource(R.string.guard_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = titleColor
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.guard_description_missing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF94A3B8)
+                )
+                OutlinedButton(
+                    onClick = onOpenSettings,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.7f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color(0xFF80D8FF)
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.guard_action_allow),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(text = "🛡️", fontSize = 22.sp)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.guard_title),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = titleColor
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color(0xFF10B981).copy(alpha = 0.2f)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.guard_status_allowed),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF6EE7B7),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.guard_description_allowed),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF94A3B8)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Switch(
+                    checked = guardEnabled,
+                    onCheckedChange = onToggleChanged,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = accentColor
+                    )
+                )
+            }
+        }
     }
 }
