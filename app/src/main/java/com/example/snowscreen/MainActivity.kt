@@ -1299,6 +1299,25 @@ fun SnowControlScreen(
                 )
             }
 
+            // Home screen countdown widget: asks the launcher to add it, or explains how when it can't.
+            val widgetHint = stringResource(R.string.widget_add_hint)
+            OutlinedButton(
+                onClick = {
+                    if (!com.hoangbinhan.snowscreen.widget.WidgetPinner.requestPin(context)) {
+                        Toast.makeText(context, widgetHint, Toast.LENGTH_LONG).show()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, Color(0xFF80D8FF).copy(alpha = 0.5f))
+            ) {
+                Text(
+                    text = "🎄 " + stringResource(R.string.widget_add_button),
+                    color = Color(0xFF80D8FF),
+                    fontWeight = FontWeight.Medium
+                )
+            }
+
             // Required in the EEA/UK/CH so users can change or withdraw their ad consent at any time.
             if (privacyOptionsRequired && activity != null) {
                 TextButton(onClick = { adManager.showPrivacyOptions(activity) }) {

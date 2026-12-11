@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen countdown widget -->
+    <string name="widget_label">Đếm ngược ngày lễ</string>
+    <string name="widget_description">Số ngày còn lại tới Giáng sinh, Năm mới và Tết. Chạm để đổi.</string>
+    <string name="widget_until_christmas">nữa là Giáng sinh</string>
+    <string name="widget_until_new_year">nữa là Năm mới</string>
+    <string name="widget_until_tet">nữa là Tết</string>
+    <string name="widget_today_christmas">Giáng sinh vui vẻ!</string>
+    <string name="widget_today_new_year">Chúc mừng năm mới!</string>
+    <string name="widget_today_tet">Chúc mừng năm mới! Tết đến rồi!</string>
+    <string name="widget_preview_days">ngày</string>
+    <plurals name="widget_days_label">
+        <item quantity="other">ngày</item>
+    </plurals>
+    <string name="widget_add_button">Thêm widget đếm ngược ngày lễ</string>
+    <string name="widget_add_hint">Nhấn giữ màn hình chính, chọn Tiện ích (Widget) rồi tìm Snow Screen.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen countdown widget -->
+    <string name="widget_label">Cuenta atrás festiva</string>
+    <string name="widget_description">Días que faltan para Navidad, Año Nuevo y el Año Nuevo lunar. Toca para cambiar.</string>
+    <string name="widget_until_christmas">para Navidad</string>
+    <string name="widget_until_new_year">para Año Nuevo</string>
+    <string name="widget_until_tet">para el Año Nuevo lunar</string>
+    <string name="widget_today_christmas">¡Feliz Navidad!</string>
+    <string name="widget_today_new_year">¡Feliz Año Nuevo!</string>
+    <string name="widget_today_tet">¡Feliz Año Nuevo lunar!</string>
+    <string name="widget_preview_days">días</string>
+    <plurals name="widget_days_label">
+        <item quantity="one">día</item>
+        <item quantity="other">días</item>
+    </plurals>
+    <string name="widget_add_button">Añadir widget de cuenta atrás</string>
+    <string name="widget_add_hint">Mantén pulsada la pantalla de inicio, toca Widgets y busca Snow Screen.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen countdown widget -->
+    <string name="widget_label">Contagem para as festas</string>
+    <string name="widget_description">Dias até o Natal, o Ano-Novo e o Ano-Novo Lunar. Toque para trocar.</string>
+    <string name="widget_until_christmas">para o Natal</string>
+    <string name="widget_until_new_year">para o Ano-Novo</string>
+    <string name="widget_until_tet">para o Ano-Novo Lunar</string>
+    <string name="widget_today_christmas">Feliz Natal!</string>
+    <string name="widget_today_new_year">Feliz Ano-Novo!</string>
+    <string name="widget_today_tet">Feliz Ano-Novo Lunar!</string>
+    <string name="widget_preview_days">dias</string>
+    <plurals name="widget_days_label">
+        <item quantity="one">dia</item>
+        <item quantity="other">dias</item>
+    </plurals>
+    <string name="widget_add_button">Adicionar widget de contagem</string>
+    <string name="widget_add_hint">Toque e segure a tela inicial, toque em Widgets e procure Snow Screen.</string>
+</resources>

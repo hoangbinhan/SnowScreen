@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen countdown widget -->
+    <string name="widget_label">イベントカウントダウン</string>
+    <string name="widget_description">クリスマス、お正月、旧正月までの残り日数。タップで切り替え。</string>
+    <string name="widget_until_christmas">クリスマスまで</string>
+    <string name="widget_until_new_year">お正月まで</string>
+    <string name="widget_until_tet">旧正月まで</string>
+    <string name="widget_today_christmas">メリークリスマス！</string>
+    <string name="widget_today_new_year">あけましておめでとう！</string>
+    <string name="widget_today_tet">旧正月おめでとう！</string>
+    <string name="widget_preview_days">日</string>
+    <plurals name="widget_days_label">
+        <item quantity="other">日</item>
+    </plurals>
+    <string name="widget_add_button">カウントダウンウィジェットを追加</string>
+    <string name="widget_add_hint">ホーム画面を長押しして「ウィジェット」からSnow Screenを選んでください。</string>
+</resources>

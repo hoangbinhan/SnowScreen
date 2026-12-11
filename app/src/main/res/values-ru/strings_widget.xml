@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen countdown widget -->
+    <string name="widget_label">Отсчёт до праздника</string>
+    <string name="widget_description">Сколько дней до Рождества, Нового года и Лунного Нового года. Нажмите, чтобы сменить.</string>
+    <string name="widget_until_christmas">до Рождества</string>
+    <string name="widget_until_new_year">до Нового года</string>
+    <string name="widget_until_tet">до Лунного Нового года</string>
+    <string name="widget_today_christmas">Счастливого Рождества!</string>
+    <string name="widget_today_new_year">С Новым годом!</string>
+    <string name="widget_today_tet">С Лунным Новым годом!</string>
+    <string name="widget_preview_days">дней</string>
+    <plurals name="widget_days_label">
+        <item quantity="one">день</item>
+        <item quantity="few">дня</item>
+        <item quantity="many">дней</item>
+        <item quantity="other">дня</item>
+    </plurals>
+    <string name="widget_add_button">Добавить виджет отсчёта</string>
+    <string name="widget_add_hint">Нажмите и удерживайте главный экран, выберите «Виджеты» и найдите Snow Screen.</string>
+</resources>
