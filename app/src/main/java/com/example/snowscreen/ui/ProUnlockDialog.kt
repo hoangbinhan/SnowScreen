@@ -145,7 +145,7 @@ fun ProUnlockDialog(
                         )
                     ) {
                         Text(
-                            text = if (adLoading) stringResource(R.string.ad_loading) else stringResource(R.string.watch_ad_option),
+                            text = if (adLoading) stringResource(R.string.ad_loading) else stringResource(R.string.watch_ad_trial_option),
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,

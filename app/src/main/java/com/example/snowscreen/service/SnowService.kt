@@ -29,6 +29,7 @@ import androidx.core.content.ContextCompat
 import com.hoangbinhan.snowscreen.MainActivity
 import com.hoangbinhan.snowscreen.R
 import com.hoangbinhan.snowscreen.billing.ProPreferences
+import com.hoangbinhan.snowscreen.billing.ProTrialPolicy
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
@@ -51,6 +52,9 @@ class SnowService : Service(), SensorEventListener {
     private val isAnyGuardActive: Boolean
         get() = isGuarded || isBillingGuarded
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** Drops Pro-only settings when a 1-hour ad trial runs out while the snow is on screen. */
+    private val trialEndRunnable = Runnable { reapplyProGates() }
     private val overlayRecoveryRunnable = Runnable {
         if (isRunning && !isPaused && !isAnyGuardActive && isScreenActiveAndUnlocked() && snowView != null) {
             reattachOverlay(fadeInOnReveal = false)
@@ -70,6 +74,7 @@ class SnowService : Service(), SensorEventListener {
         const val ACTION_START = "ACTION_START"
         const val ACTION_STOP = "ACTION_STOP"
         const val ACTION_UPDATE = "ACTION_UPDATE"
+        private const val TRIAL_END_GRACE_MS = 500L
         const val ACTION_PAUSE = "ACTION_PAUSE"
         const val ACTION_RESUME = "ACTION_RESUME"
         const val ACTION_BILLING_GUARD_START = "ACTION_BILLING_GUARD_START"
@@ -225,6 +230,8 @@ class SnowService : Service(), SensorEventListener {
     }
 
     private fun onScreenOn() {
+        // The trial timer does not tick in deep sleep, so check again when the screen comes back.
+        reapplyProGates()
         if (snowView == null) return
         // While locked the overlay is hidden by the system; USER_PRESENT brings us back here after unlock.
         if (keyguardManager?.isKeyguardLocked != true) {
@@ -489,8 +496,10 @@ class SnowService : Service(), SensorEventListener {
      * Without the purchase they are forced to safe defaults, whatever was saved or sent.
      */
     private fun SnowSettings.withProGates(): SnowSettings {
-        val isPro = ProPreferences(this@SnowService).isProUnlocked
-        return if (isPro) {
+        val proPreferences = ProPreferences(this@SnowService)
+        val nowMs = System.currentTimeMillis()
+        scheduleTrialEnd(proPreferences, nowMs)
+        return if (proPreferences.hasProAccess(nowMs)) {
             this
         } else {
             copy(
@@ -500,6 +509,24 @@ class SnowService : Service(), SensorEventListener {
                 enableNaturalClassic = false
             ).withAllShapeColors(SnowSettings.DEFAULT_SHAPE_COLOR)
         }
+    }
+
+    /** Re-arms the timer that removes Pro settings at the end of a running ad trial. */
+    private fun scheduleTrialEnd(proPreferences: ProPreferences, nowMs: Long) {
+        mainHandler.removeCallbacks(trialEndRunnable)
+        if (proPreferences.isProUnlocked) return
+        val leftMs = ProTrialPolicy.remainingMs(proPreferences.proTrialUntilMs, nowMs)
+        if (leftMs > 0L) {
+            mainHandler.postDelayed(trialEndRunnable, leftMs + TRIAL_END_GRACE_MS)
+        }
+    }
+
+    private fun reapplyProGates() {
+        val gated = currentSettings.withProGates()
+        if (gated == currentSettings) return
+        currentSettings = gated
+        // Tilt input is ignored by SnowView once tilt is off; the sensor is released at the next screen off.
+        snowView?.updateSettings(currentSettings)
     }
 
     private fun overlayParams(): WindowManager.LayoutParams {
@@ -552,6 +579,7 @@ class SnowService : Service(), SensorEventListener {
             activeInstance = null
         }
         mainHandler.removeCallbacks(overlayRecoveryRunnable)
+        mainHandler.removeCallbacks(trialEndRunnable)
         foregroundMonitor?.stop()
         foregroundMonitor = null
         isGuarded = false

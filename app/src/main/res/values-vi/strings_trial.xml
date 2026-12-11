@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1-hour Pro trial unlocked by a rewarded ad -->
+    <string name="watch_ad_trial_option">Xem quảng cáo: dùng thử toàn bộ Pro trong 1 giờ</string>
+    <string name="pro_trial_pill">Đang dùng thử Pro: còn %1$d phút · Chạm để giữ Pro</string>
+    <string name="pro_trial_started">Đã bật Pro trong 1 giờ. Chúc vui!</string>
+</resources>

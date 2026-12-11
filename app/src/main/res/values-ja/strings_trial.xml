@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1-hour Pro trial unlocked by a rewarded ad -->
+    <string name="watch_ad_trial_option">広告を見て、Pro機能を1時間お試し</string>
+    <string name="pro_trial_pill">Proお試し中：残り%1$d分・タップしてProを購入</string>
+    <string name="pro_trial_started">Proを1時間お試しできます。お楽しみください！</string>
+</resources>

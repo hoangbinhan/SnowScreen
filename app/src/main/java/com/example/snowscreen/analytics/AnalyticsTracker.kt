@@ -24,6 +24,7 @@ class AnalyticsTracker(context: Context) {
         const val EVENT_FIRST_SNOW_START = "first_snow_start"
         const val EVENT_PAYWALL_VIEWED = "paywall_viewed"
         const val EVENT_PURCHASE_COMPLETED = "purchase_completed"
+        const val EVENT_PRO_TRIAL_STARTED = "pro_trial_started"
         const val EVENT_RESTORE_RESULT = "restore_result"
         const val EVENT_TILE_TOGGLED = "tile_toggled"
     }
@@ -44,6 +45,10 @@ class AnalyticsTracker(context: Context) {
 
     fun purchaseCompleted(origin: String) =
         log(EVENT_PURCHASE_COMPLETED, bundle("origin" to origin))
+
+    /** A rewarded ad paid out and the 1-hour Pro trial started, from the paywall at [origin]. */
+    fun proTrialStarted(origin: String) =
+        log(EVENT_PRO_TRIAL_STARTED, bundle("origin" to origin))
 
     fun restoreResult(result: String, origin: String) =
         log(EVENT_RESTORE_RESULT, bundle("result" to result, "origin" to origin))

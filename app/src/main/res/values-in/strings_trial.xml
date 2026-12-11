@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1-hour Pro trial unlocked by a rewarded ad -->
+    <string name="watch_ad_trial_option">Tonton iklan: coba semua fitur Pro selama 1 jam</string>
+    <string name="pro_trial_pill">Uji coba Pro: sisa %1$d menit · Ketuk untuk tetap Pro</string>
+    <string name="pro_trial_started">Pro aktif selama 1 jam. Selamat menikmati!</string>
+</resources>
