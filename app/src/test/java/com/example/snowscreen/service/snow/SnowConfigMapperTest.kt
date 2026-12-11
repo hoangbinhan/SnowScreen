@@ -108,4 +108,43 @@ class SnowConfigMapperTest {
         assertEquals((-1.0f + 0.5f) * 28f, gentle.mainConfig!!.wind, 0.001f)
         assertEquals(gentle.mainConfig!!.fallSpeed * 2.2f, gentle.bokehConfig!!.fallSpeed, 0.001f)
     }
+
+    @Test
+    fun classicConfig_nullWhenAllDisabledAndBalancedWithNaturalSnowfall() {
+        val noClassic = SnowConfigMapper.map(allClassicOffSettings().copy(enableNaturalSnow = true))
+        assertNull(noClassic.classicConfig)
+
+        val pureClassic = SnowConfigMapper.map(
+            allClassicOffSettings().copy(
+                flakeCount = 180,
+                enableDendrite = true,
+                enableDust = true,
+                enableNaturalSnow = false,
+                weatherMode = WeatherMode.MAGICAL
+            )
+        )
+        val mixed = SnowConfigMapper.map(
+            allClassicOffSettings().copy(
+                flakeCount = 180,
+                enableDendrite = true,
+                enableDust = true,
+                enableNaturalSnow = true,
+                weatherMode = WeatherMode.MAGICAL
+            )
+        )
+
+        assertNotNull(pureClassic.classicConfig)
+        assertNotNull(mixed.classicConfig)
+        assertEquals(pureClassic.classicConfig!!.density * 0.50f, mixed.classicConfig!!.density, 0.001f)
+        assertEquals(4, pureClassic.classicConfig!!.layers)
+        assertTrue(mixed.classicConfig!!.maxRadius > mixed.mainConfig!!.maxRadius)
+    }
+
+    @Test
+    fun enabledClassicTypes_returnsOnlySelectedIndices() {
+        val settings = allClassicOffSettings().copy(enableHexagon = true, enableCross = true, enableDust = true)
+        val enabled = SnowConfigMapper.enabledClassicTypes(settings)
+        assertEquals(3, enabled.size)
+        assertTrue(enabled.contentEquals(intArrayOf(1, 6, 7)))
+    }
 }

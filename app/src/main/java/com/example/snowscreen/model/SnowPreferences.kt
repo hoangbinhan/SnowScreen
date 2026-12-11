@@ -17,6 +17,7 @@ class SnowPreferences(context: Context) {
             wind = prefs.getFloat(KEY_WIND, defaults.wind),
             sensorTiltEnabled = prefs.getBoolean(KEY_TILT, defaults.sensorTiltEnabled),
             randomWindGusts = prefs.getBoolean(KEY_GUSTS, defaults.randomWindGusts),
+            enable3dSnow = prefs.getBoolean(KEY_3D_SNOW, defaults.enable3dSnow),
             enableDendrite = prefs.getBoolean(KEY_DENDRITE, defaults.enableDendrite),
             enableHexagon = prefs.getBoolean(KEY_HEXAGON, defaults.enableHexagon),
             enableStar = prefs.getBoolean(KEY_STAR, defaults.enableStar),
@@ -47,6 +48,7 @@ class SnowPreferences(context: Context) {
             .putFloat(KEY_WIND, settings.wind)
             .putBoolean(KEY_TILT, settings.sensorTiltEnabled)
             .putBoolean(KEY_GUSTS, settings.randomWindGusts)
+            .putBoolean(KEY_3D_SNOW, settings.enable3dSnow)
             .putBoolean(KEY_DENDRITE, settings.enableDendrite)
             .putBoolean(KEY_HEXAGON, settings.enableHexagon)
             .putBoolean(KEY_STAR, settings.enableStar)
@@ -77,6 +79,7 @@ class SnowPreferences(context: Context) {
         const val KEY_WIND = "wind"
         const val KEY_TILT = "tilt_enabled"
         const val KEY_GUSTS = "gusts_enabled"
+        const val KEY_3D_SNOW = "enable_3d_snow"
         const val KEY_DENDRITE = "shape_dendrite"
         const val KEY_HEXAGON = "shape_hexagon"
         const val KEY_STAR = "shape_star"

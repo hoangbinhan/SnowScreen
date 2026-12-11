@@ -1,5 +1,6 @@
 package com.hoangbinhan.snowscreen.service.snow
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
@@ -30,7 +31,8 @@ data class SnowConfig(
 class SnowEngine(
     private var config: SnowConfig,
     dpDensityRaw: Float,
-    seed: Int = 1
+    seed: Int = 1,
+    private val enableClassicFeatures: Boolean = false
 ) {
     private val dpDensity = dpDensityRaw.coerceAtLeast(0.5f)
     private val rng = Random(seed)
@@ -92,6 +94,48 @@ class SnowEngine(
         private set
     var drawY = FloatArray(0)
         private set
+
+    // Classic crystal properties (allocated only when enableClassicFeatures = true)
+    private var enabledTypes = intArrayOf(0)
+    var particleType = IntArray(0)
+        private set
+    var rotAngle = FloatArray(0)
+        private set
+    var rotSpeed = FloatArray(0)
+        private set
+    var tiltPhase = FloatArray(0)
+        private set
+    var tiltSpeed = FloatArray(0)
+        private set
+    var drawAlpha = FloatArray(0)
+        private set
+
+    fun setEnabledTypes(types: IntArray) {
+        if (!enableClassicFeatures || types.isEmpty()) return
+        val sanitized = IntArray(types.size) { types[it].coerceIn(0, CrystalShapeProfiles.SHAPE_COUNT - 1) }
+        enabledTypes = sanitized
+        for (i in 0 until count) {
+            if (!containsType(sanitized, particleType[i])) {
+                assignTypeAndMotion(i, sanitized[rng.nextInt(sanitized.size)])
+                recomputeParams(i)
+            }
+        }
+    }
+
+    private fun containsType(arr: IntArray, value: Int): Boolean {
+        for (v in arr) {
+            if (v == value) return true
+        }
+        return false
+    }
+
+    private fun assignTypeAndMotion(i: Int, type: Int) {
+        particleType[i] = type
+        val profile = CrystalShapeProfiles.forType(type)
+        val spinSign = if (rng.nextBoolean()) 1f else -1f
+        rotSpeed[i] = spinSign * lerp(14f, 36f, rng.nextFloat()) * profile.spinFactor
+        tiltSpeed[i] = lerp(1.1f, 2.2f, rng.nextFloat()) * profile.tiltFactor
+    }
 
     private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
 
@@ -165,7 +209,12 @@ class SnowEngine(
         flutterSpeed[i] = lerp(0.25f, 0.6f, randSize[i])
         tau[i] = lerp(0.15f, 0.35f, randSize[i])
         zPhase[i] = 37.3f * layerT
-        radius[i] = lerp(curMinRadius, curMaxRadius, layerT) * lerp(0.8f, 1.2f, randSize[i]) * dpDensity
+        val typeRadiusFactor = if (enableClassicFeatures) {
+            CrystalShapeProfiles.forType(particleType[i]).radiusFactor
+        } else {
+            1f
+        }
+        radius[i] = lerp(curMinRadius, curMaxRadius, layerT) * lerp(0.8f, 1.2f, randSize[i]) * typeRadiusFactor * dpDensity
         alpha[i] = (curOpacity * lerp(0.25f, 1f, layerT)).coerceIn(0f, 1f)
     }
 
@@ -178,6 +227,12 @@ class SnowEngine(
         randSpeed[i] = rng.nextFloat()
         randTurb[i] = rng.nextFloat()
         posX[i] = rng.nextFloat() * width
+        if (enableClassicFeatures) {
+            val type = enabledTypes[rng.nextInt(enabledTypes.size)]
+            rotAngle[i] = rng.nextFloat() * 360f
+            tiltPhase[i] = rng.nextFloat() * TWO_PI
+            assignTypeAndMotion(i, type)
+        }
         recomputeParams(i)
         sampleCurl(i)
         velX[i] = targetVx[i]
@@ -194,12 +249,32 @@ class SnowEngine(
         gustLift[i] = gust * 0.5f
     }
 
+    private fun computeEdgeFade(y: Float, viewH: Float, rad: Float): Float {
+        if (viewH <= 0f) return 1f
+        val topSpan = (22f * dpDensity).coerceAtLeast(1f)
+        val topT = ((y + rad) / topSpan).coerceIn(0f, 1f)
+        val topFade = topT * topT * (3f - 2f * topT)
+
+        val bottomSpan = (44f * dpDensity).coerceAtLeast(1f)
+        val bottomFade = if (viewH > bottomSpan * 2f) {
+            val bt = ((viewH + rad * 0.5f - y) / bottomSpan).coerceIn(0f, 1f)
+            bt * bt * (3f - 2f * bt)
+        } else {
+            1f
+        }
+        return topFade * bottomFade
+    }
+
     private fun updateFlutterDraw(i: Int) {
         val ph = flutterPhase[i]
         val b = randFlutterY[i]
         val amp = flutterAmp[i]
         drawX[i] = posX[i] + PerlinNoise.perlin2(ph, b) * amp
-        drawY[i] = posY[i] + PerlinNoise.perlin2(ph, b + 101.3f) * amp * 0.5f
+        val dy = posY[i] + PerlinNoise.perlin2(ph, b + 101.3f) * amp * 0.5f
+        drawY[i] = dy
+        if (enableClassicFeatures) {
+            drawAlpha[i] = alpha[i] * computeEdgeFade(dy, height, radius[i])
+        }
     }
 
     private fun swapRemove(i: Int) {
@@ -232,6 +307,14 @@ class SnowEngine(
             flutterPhase[i] = flutterPhase[last]
             drawX[i] = drawX[last]
             drawY[i] = drawY[last]
+            if (enableClassicFeatures) {
+                particleType[i] = particleType[last]
+                rotAngle[i] = rotAngle[last]
+                rotSpeed[i] = rotSpeed[last]
+                tiltPhase[i] = tiltPhase[last]
+                tiltSpeed[i] = tiltSpeed[last]
+                drawAlpha[i] = drawAlpha[last]
+            }
         }
         count = last
     }
@@ -274,6 +357,14 @@ class SnowEngine(
             flutterPhase = flutterPhase.copyOf(target)
             drawX = drawX.copyOf(target)
             drawY = drawY.copyOf(target)
+            if (enableClassicFeatures) {
+                particleType = particleType.copyOf(target)
+                rotAngle = rotAngle.copyOf(target)
+                rotSpeed = rotSpeed.copyOf(target)
+                tiltPhase = tiltPhase.copyOf(target)
+                tiltSpeed = tiltSpeed.copyOf(target)
+                drawAlpha = drawAlpha.copyOf(target)
+            }
         }
         val span = height * (config.respawnSpread + 1.3f)
         for (i in count until target) {
@@ -327,6 +418,12 @@ class SnowEngine(
             val vy = max(baseFall[i] + curlVy[i], baseFall[i] * 0.25f) - gustLift[i]
             posY[i] += vy * dt
             flutterPhase[i] = (flutterPhase[i] + flutterSpeed[i] * dt) % 256f
+            if (enableClassicFeatures) {
+                val profile = CrystalShapeProfiles.forType(particleType[i])
+                val windSpin = (velX[i] / dpDensity) * 0.12f * profile.spinFactor
+                rotAngle[i] = (rotAngle[i] + (rotSpeed[i] + windSpin) * dt) % 360f
+                tiltPhase[i] = (tiltPhase[i] + tiltSpeed[i] * dt) % TWO_PI
+            }
 
             val margin = radius[i] + flutterAmp[i]
             if (posX[i] > width + margin) posX[i] -= width + margin * 2f
@@ -349,5 +446,6 @@ class SnowEngine(
 
     private companion object {
         const val MAX_PARTICLES = 1500
+        const val TWO_PI = (2.0 * PI).toFloat()
     }
 }

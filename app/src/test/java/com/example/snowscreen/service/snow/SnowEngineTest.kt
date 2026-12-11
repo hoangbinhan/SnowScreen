@@ -75,4 +75,57 @@ class SnowEngineTest {
             assertTrue(engine.drawY[i].isFinite())
         }
     }
+
+    @Test
+    fun classicEngine_respectsEnabledTypesReassignmentAndProfileSizing() {
+        val dustOnly = SnowEngine(testConfig(density = 3.0f), dpDensityRaw = 2f, seed = 11, enableClassicFeatures = true)
+        dustOnly.setEnabledTypes(intArrayOf(7)) // Soft Snow Dust
+        dustOnly.resize(1080, 1920)
+        assertTrue(dustOnly.count > 0)
+
+        var dustRadiusSum = 0f
+        for (i in 0 until dustOnly.count) {
+            assertEquals(7, dustOnly.particleType[i])
+            assertEquals(0f, dustOnly.rotSpeed[i], 0.0001f)
+            dustRadiusSum += dustOnly.radius[i]
+        }
+
+        val clusterOnly = SnowEngine(testConfig(density = 3.0f), dpDensityRaw = 2f, seed = 11, enableClassicFeatures = true)
+        clusterOnly.setEnabledTypes(intArrayOf(3)) // Fluffy Cluster
+        clusterOnly.resize(1080, 1920)
+        var clusterRadiusSum = 0f
+        for (i in 0 until clusterOnly.count) {
+            clusterRadiusSum += clusterOnly.radius[i]
+        }
+        assertTrue("Fluffy cluster average radius should exceed Soft Dust", (clusterRadiusSum / clusterOnly.count) > (dustRadiusSum / dustOnly.count))
+
+        // Live reassignment when toggling types
+        dustOnly.setEnabledTypes(intArrayOf(0, 4))
+        for (i in 0 until dustOnly.count) {
+            assertTrue(dustOnly.particleType[i] == 0 || dustOnly.particleType[i] == 4)
+            assertTrue(dustOnly.rotSpeed[i] != 0f)
+        }
+    }
+
+    @Test
+    fun classicEngine_advancesRotationTiltAndEdgeAlphaCleanly() {
+        val engine = SnowEngine(testConfig(density = 3.0f), dpDensityRaw = 2f, seed = 21, enableClassicFeatures = true)
+        engine.setEnabledTypes(intArrayOf(0, 1, 2, 4, 5, 6))
+        engine.resize(1080, 1920)
+        assertTrue(engine.count > 0)
+
+        val initialRot0 = engine.rotAngle[0]
+        val initialTilt0 = engine.tiltPhase[0]
+        repeat(20) {
+            engine.step(0.016f)
+        }
+
+        assertTrue(engine.rotAngle[0] != initialRot0)
+        assertTrue(engine.tiltPhase[0] != initialTilt0)
+        for (i in 0 until engine.count) {
+            assertTrue(engine.drawAlpha[i] in 0f..1f)
+            assertTrue(engine.rotAngle[i].isFinite())
+            assertTrue(engine.tiltPhase[i].isFinite())
+        }
+    }
 }

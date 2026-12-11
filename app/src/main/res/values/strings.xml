@@ -67,6 +67,8 @@
     <string name="tilt_subtitle">Tilt phone to blow snow sideways</string>
     <string name="gusts_title">Random Wind Gusts</string>
     <string name="gusts_subtitle">Periodic gusts blowing snow dynamically</string>
+    <string name="physics_3d_title">3D Crystal Effect</string>
+    <string name="physics_3d_subtitle">Spatial tumbling &amp; subtle icy shimmer</string>
     <string name="unlock_physics">🔒 Unlock Physics</string>
 
     <!-- Configuration (Pro) -->
@@ -91,6 +93,7 @@
     <string name="pro_feature_speed">Custom fall speed &amp; flake size</string>
     <string name="pro_feature_wind">Custom wind &amp; drift</string>
     <string name="pro_feature_shape_colors">Custom colors for each snowflake shape</string>
+    <string name="pro_feature_3d_snow">3D crystal tumbling &amp; shimmer effect</string>
     <string name="pro_feature_no_ads">Remove all ads</string>
     <string name="pro_feature_lifetime">One-time purchase, lifetime access</string>
     <string name="watch_ad_option">Watch an ad to unlock this session</string>

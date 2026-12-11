@@ -11,10 +11,24 @@ import kotlin.math.roundToInt
 data class MappedSnowConfigs(
     val classicCount: Int,
     val mainConfig: SnowConfig?,
-    val bokehConfig: SnowConfig?
+    val bokehConfig: SnowConfig?,
+    val classicConfig: SnowConfig? = null
 )
 
 object SnowConfigMapper {
+
+    fun enabledClassicTypes(settings: SnowSettings): IntArray {
+        val list = ArrayList<Int>(8)
+        if (settings.enableDendrite) list.add(0)
+        if (settings.enableHexagon) list.add(1)
+        if (settings.enableStar) list.add(2)
+        if (settings.enableCluster) list.add(3)
+        if (settings.enableDiamond) list.add(4)
+        if (settings.enableStar12) list.add(5)
+        if (settings.enableCross) list.add(6)
+        if (settings.enableDust) list.add(7)
+        return list.toIntArray()
+    }
 
     fun hasClassicShapesEnabled(settings: SnowSettings): Boolean =
         settings.enableDendrite ||
@@ -109,10 +123,30 @@ object SnowConfigMapper {
             )
         }
 
+        val classicConfig = if (!hasClassic) {
+            null
+        } else {
+            val baseClassicDensity = lerp(1.0f, 7.0f, intensityNorm)
+            val classicSharedScale = if (hasNatural) 0.50f else 1.0f
+            SnowConfig(
+                density = baseClassicDensity * classicSharedScale,
+                fallSpeed = fallSpeed * 0.92f,
+                minRadius = 2.4f * sizeScale,
+                maxRadius = 7.4f * sizeScale,
+                layers = layers,
+                wind = windDpPerSec,
+                opacity = 0.96f,
+                gusts = gusts,
+                turbulence = turbulence,
+                flutter = flutter
+            )
+        }
+
         return MappedSnowConfigs(
             classicCount = classicCount,
             mainConfig = mainConfig,
-            bokehConfig = bokehConfig
+            bokehConfig = bokehConfig,
+            classicConfig = classicConfig
         )
     }
 

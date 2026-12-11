@@ -65,6 +65,8 @@
     <string name="tilt_subtitle">Nghiêng điện thoại để thổi tuyết sang ngang</string>
     <string name="gusts_title">Gió giật ngẫu nhiên</string>
     <string name="gusts_subtitle">Những cơn gió giật định kỳ thổi tuyết</string>
+    <string name="physics_3d_title">Hiệu ứng tuyết 3D</string>
+    <string name="physics_3d_subtitle">Xoay nghiêng không gian &amp; lấp lánh dịu</string>
     <string name="unlock_physics">🔒 Mở khóa Vật lý</string>
 
     <string name="configuration_title">Cấu hình</string>
@@ -86,6 +88,7 @@
     <string name="pro_feature_speed">Tùy chỉnh tốc độ rơi &amp; kích thước bông</string>
     <string name="pro_feature_wind">Tùy chỉnh gió &amp; độ trôi</string>
     <string name="pro_feature_shape_colors">Tùy chỉnh màu cho từng hình bông tuyết</string>
+    <string name="pro_feature_3d_snow">Hiệu ứng nghiêng lật 3D &amp; lấp lánh pha lê</string>
     <string name="pro_feature_no_ads">Xóa toàn bộ quảng cáo</string>
     <string name="pro_feature_lifetime">Mua một lần, dùng trọn đời</string>
     <string name="watch_ad_option">Xem quảng cáo để mở khóa trong phiên này</string>

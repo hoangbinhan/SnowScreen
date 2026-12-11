@@ -65,6 +65,8 @@
     <string name="tilt_subtitle">Miringkan ponsel untuk menghembuskan salju ke samping</string>
     <string name="gusts_title">Hembusan angin acak</string>
     <string name="gusts_subtitle">Hembusan angin berkala yang menerbangkan salju</string>
+    <string name="physics_3d_title">Efek Kristal 3D</string>
+    <string name="physics_3d_subtitle">Putaran ruang &amp; kilau es halus</string>
     <string name="unlock_physics">🔒 Buka kunci Fisika</string>
 
     <string name="configuration_title">Konfigurasi</string>
@@ -86,6 +88,7 @@
     <string name="pro_feature_speed">Kecepatan jatuh &amp; ukuran kepingan kustom</string>
     <string name="pro_feature_wind">Angin &amp; hanyut kustom</string>
     <string name="pro_feature_shape_colors">Warna kustom untuk setiap bentuk salju</string>
+    <string name="pro_feature_3d_snow">Efek putaran 3D &amp; kilau kristal</string>
     <string name="pro_feature_no_ads">Hapus semua iklan</string>
     <string name="pro_feature_lifetime">Bayar sekali, akses seumur hidup</string>
     <string name="watch_ad_option">Tonton iklan untuk membuka kunci di sesi ini</string>

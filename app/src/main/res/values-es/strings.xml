@@ -65,6 +65,8 @@
     <string name="tilt_subtitle">Inclina el teléfono para empujar la nieve hacia los lados</string>
     <string name="gusts_title">Ráfagas aleatorias</string>
     <string name="gusts_subtitle">Ráfagas periódicas que mueven la nieve</string>
+    <string name="physics_3d_title">Efecto de cristal 3D</string>
+    <string name="physics_3d_subtitle">Giro espacial y brillo helado sutil</string>
     <string name="unlock_physics">🔒 Desbloquear física</string>
 
     <string name="configuration_title">Configuración</string>
@@ -86,6 +88,7 @@
     <string name="pro_feature_speed">Velocidad y tamaño de copo personalizados</string>
     <string name="pro_feature_wind">Viento y deriva personalizados</string>
     <string name="pro_feature_shape_colors">Colores personalizados para cada forma de copo</string>
+    <string name="pro_feature_3d_snow">Efecto 3D con giro espacial y destellos</string>
     <string name="pro_feature_no_ads">Eliminar todos los anuncios</string>
     <string name="pro_feature_lifetime">Pago único, acceso de por vida</string>
     <string name="watch_ad_option">Ver un anuncio para desbloquear en esta sesión</string>

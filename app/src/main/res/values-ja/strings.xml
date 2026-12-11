@@ -65,6 +65,8 @@
     <string name="tilt_subtitle">スマホを傾けて雪を横に吹き飛ばします</string>
     <string name="gusts_title">ランダムな突風</string>
     <string name="gusts_subtitle">周期的な突風で雪を舞い上げます</string>
+    <string name="physics_3d_title">3D結晶エフェクト</string>
+    <string name="physics_3d_subtitle">立体的な傾きと繊細なきらめき</string>
     <string name="unlock_physics">🔒 物理設定をアンロック</string>
 
     <string name="configuration_title">設定</string>
@@ -86,6 +88,7 @@
     <string name="pro_feature_speed">落下速度と雪片サイズをカスタマイズ</string>
     <string name="pro_feature_wind">風と流れをカスタマイズ</string>
     <string name="pro_feature_shape_colors">雪の結晶ごとのカスタムカラー</string>
+    <string name="pro_feature_3d_snow">立体3D傾き＆結晶のきらめき効果</string>
     <string name="pro_feature_no_ads">すべての広告を削除</string>
     <string name="pro_feature_lifetime">買い切り、永久に利用可能</string>
     <string name="watch_ad_option">広告を見て今回のセッションだけアンロック</string>

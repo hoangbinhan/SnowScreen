@@ -65,6 +65,8 @@
     <string name="tilt_subtitle">Incline o celular para soprar a neve para os lados</string>
     <string name="gusts_title">Rajadas aleatórias</string>
     <string name="gusts_subtitle">Rajadas periódicas que sopram a neve</string>
+    <string name="physics_3d_title">Efeito Cristal 3D</string>
+    <string name="physics_3d_subtitle">Inclinação espacial e brilho suave</string>
     <string name="unlock_physics">🔒 Desbloquear física</string>
 
     <string name="configuration_title">Configuração</string>
@@ -86,6 +88,7 @@
     <string name="pro_feature_speed">Velocidade e tamanho de floco personalizados</string>
     <string name="pro_feature_wind">Vento e deriva personalizados</string>
     <string name="pro_feature_shape_colors">Cores personalizadas para cada formato de floco</string>
+    <string name="pro_feature_3d_snow">Efeito 3D com rotação e brilho suave</string>
     <string name="pro_feature_no_ads">Remover todos os anúncios</string>
     <string name="pro_feature_lifetime">Pagamento único, acesso vitalício</string>
     <string name="watch_ad_option">Assistir a um anúncio para desbloquear nesta sessão</string>

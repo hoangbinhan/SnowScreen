@@ -65,6 +65,8 @@
     <string name="tilt_subtitle">Наклоняйте телефон, чтобы сдувать снег в стороны</string>
     <string name="gusts_title">Случайные порывы ветра</string>
     <string name="gusts_subtitle">Периодические порывы, которые носят снег</string>
+    <string name="physics_3d_title">3D-эффект кристаллов</string>
+    <string name="physics_3d_subtitle">Плавный 3D-наклон и мягкое сияние</string>
     <string name="unlock_physics">🔒 Открыть физику</string>
 
     <string name="configuration_title">Настройки</string>
@@ -86,6 +88,7 @@
     <string name="pro_feature_speed">Настраиваемые скорость и размер хлопьев</string>
     <string name="pro_feature_wind">Настраиваемый ветер и снос</string>
     <string name="pro_feature_shape_colors">Свой цвет для каждой формы снежинки</string>
+    <string name="pro_feature_3d_snow">3D-эффект вращения и сияния кристаллов</string>
     <string name="pro_feature_no_ads">Убрать всю рекламу</string>
     <string name="pro_feature_lifetime">Одна покупка, доступ навсегда</string>
     <string name="watch_ad_option">Посмотреть рекламу, чтобы открыть на этот сеанс</string>

@@ -47,7 +47,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -314,6 +316,7 @@ fun SnowControlScreen(
     var wind by remember { mutableStateOf(saved.wind) }
     var tiltEnabled by remember { mutableStateOf(saved.sensorTiltEnabled) }
     var gustsEnabled by remember { mutableStateOf(saved.randomWindGusts) }
+    var enable3dSnow by remember { mutableStateOf(saved.enable3dSnow) }
 
     // 8 Snowflake shape states
     var enableDendrite by remember { mutableStateOf(saved.enableDendrite) }
@@ -367,6 +370,7 @@ fun SnowControlScreen(
         wind = wind,
         sensorTiltEnabled = tiltEnabled,
         randomWindGusts = gustsEnabled,
+        enable3dSnow = enable3dSnow,
         enableDendrite = enableDendrite,
         enableHexagon = enableHexagon,
         enableStar = enableStar,
@@ -1077,6 +1081,38 @@ fun SnowControlScreen(
                             )
                         )
                     }
+
+                    HorizontalDivider(color = Color(0xFF334155))
+
+                    // 3D Crystal Effect Toggle (Pro-only, defaults to free 2D)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(text = "✨", fontSize = 22.sp)
+                            Column {
+                                Text(stringResource(R.string.physics_3d_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
+                                Text(stringResource(R.string.physics_3d_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                            }
+                        }
+                        Switch(
+                            checked = isPro && enable3dSnow,
+                            onCheckedChange = {
+                                enable3dSnow = it
+                                sendUpdate()
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = icePrimary
+                            )
+                        )
+                    }
                 }
             }
 
@@ -1381,12 +1417,13 @@ fun SnowflakePreviewIcon(
     modifier: Modifier = Modifier
 ) {
     val surfaceColor = if (enabled) color else color.copy(alpha = 0.38f)
-    val backdropColor = if (color == Color.White) {
-        Color(0xFF00BCD4).copy(alpha = 0.2f)
-    } else {
-        Color(0xFF334155).copy(alpha = 0.55f)
+    val backdropColor = when {
+        color == Color.White -> Color(0xFF00BCD4).copy(alpha = 0.2f)
+        color.luminance() < 0.18f -> Color(0xFFE2E8F0).copy(alpha = 0.24f)
+        else -> Color(0xFF334155).copy(alpha = 0.55f)
     }
 
+    val hexPath = remember { Path() }
     Box(
         modifier = modifier
             .size(36.dp)
@@ -1398,84 +1435,212 @@ fun SnowflakePreviewIcon(
         Canvas(modifier = Modifier.size(24.dp)) {
             val center = Offset(size.width / 2f, size.height / 2f)
             val r = size.minDimension / 2.5f
+            val path = hexPath
+
+            // Soft icy ambient glow behind crystal/snow forms
+            if (flakeType != 8) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(surfaceColor.copy(alpha = surfaceColor.alpha * 0.32f), Color.Transparent),
+                        center = center,
+                        radius = r * 1.9f
+                    ),
+                    radius = r * 1.9f,
+                    center = center
+                )
+            }
 
             when (flakeType) {
                 0 -> {
-                    drawCircle(color = surfaceColor, radius = r * 0.35f, center = center)
+                    // Stellar Dendrite: soft core + 6 arms with feathery sub-branches
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(surfaceColor, surfaceColor.copy(alpha = 0f)),
+                            center = center,
+                            radius = r * 0.7f
+                        ),
+                        radius = r * 0.7f,
+                        center = center
+                    )
                     for (i in 0..5) {
                         val angle = i * Math.PI / 3.0
                         val cosA = cos(angle).toFloat()
                         val sinA = sin(angle).toFloat()
-                        val tip = Offset(center.x + cosA * r * 1.8f, center.y + sinA * r * 1.8f)
-                        drawLine(color = surfaceColor, start = center, end = tip, strokeWidth = 2f, cap = StrokeCap.Round)
+                        val tip = Offset(center.x + cosA * r * 1.85f, center.y + sinA * r * 1.85f)
+                        drawLine(color = surfaceColor, start = center, end = tip, strokeWidth = 1.6f, cap = StrokeCap.Round)
+
+                        val mid = Offset(center.x + cosA * r * 0.98f, center.y + sinA * r * 0.98f)
+                        val bLen = r * 0.62f
+                        for (dir in listOf(-1.0, 1.0)) {
+                            val ba = angle + dir * (Math.PI / 3.2)
+                            drawLine(
+                                color = surfaceColor.copy(alpha = surfaceColor.alpha * 0.85f),
+                                start = mid,
+                                end = Offset(mid.x + cos(ba).toFloat() * bLen, mid.y + sin(ba).toFloat() * bLen),
+                                strokeWidth = 1.25f,
+                                cap = StrokeCap.Round
+                            )
+                        }
                     }
                 }
                 1 -> {
-                    drawCircle(color = surfaceColor, radius = r * 0.4f, center = center)
+                    // Hexagonal Plate: translucent inner plates + soft rim + crystal veins
+                    path.reset()
                     for (i in 0..5) {
-                        val angle = i * Math.PI / 3.0
-                        val nextAngle = (i + 1) * Math.PI / 3.0
-                        val p1 = Offset(center.x + cos(angle).toFloat() * r * 1.5f, center.y + sin(angle).toFloat() * r * 1.5f)
-                        val p2 = Offset(center.x + cos(nextAngle).toFloat() * r * 1.5f, center.y + sin(nextAngle).toFloat() * r * 1.5f)
-                        drawLine(color = surfaceColor, start = p1, end = p2, strokeWidth = 2f, cap = StrokeCap.Round)
+                        val a = i * Math.PI / 3.0
+                        val px = center.x + cos(a).toFloat() * r * 1.55f
+                        val py = center.y + sin(a).toFloat() * r * 1.55f
+                        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
                     }
+                    path.close()
+                    drawPath(path = path, color = surfaceColor.copy(alpha = surfaceColor.alpha * 0.28f))
+                    drawPath(path = path, color = surfaceColor.copy(alpha = surfaceColor.alpha * 0.9f), style = Stroke(width = 1.5f))
+                    for (i in 0..5) {
+                        val a = i * Math.PI / 3.0
+                        drawLine(
+                            color = surfaceColor.copy(alpha = surfaceColor.alpha * 0.55f),
+                            start = center,
+                            end = Offset(center.x + cos(a).toFloat() * r * 1.48f, center.y + sin(a).toFloat() * r * 1.48f),
+                            strokeWidth = 1.1f,
+                            cap = StrokeCap.Round
+                        )
+                    }
+                    drawCircle(color = surfaceColor, radius = r * 0.36f, center = center)
                 }
                 2 -> {
-                    drawCircle(color = surfaceColor, radius = r * 0.4f, center = center)
-                    for (i in 0..3) {
+                    // 8-Point Crystal Star: glowing center + primary & diagonal rays
+                    drawCircle(color = surfaceColor, radius = r * 0.42f, center = center)
+                    for (i in 0..7) {
                         val angle = i * Math.PI / 4.0
-                        val cosA = cos(angle).toFloat()
-                        val sinA = sin(angle).toFloat()
+                        val isPrimary = i % 2 == 0
+                        val len = if (isPrimary) r * 1.85f else r * 1.32f
+                        val sw = if (isPrimary) 1.7f else 1.2f
+                        val rayAlpha = if (isPrimary) 0.95f else 0.72f
                         drawLine(
-                            color = surfaceColor,
-                            start = Offset(center.x - cosA * r * 1.6f, center.y - sinA * r * 1.6f),
-                            end = Offset(center.x + cosA * r * 1.6f, center.y + sinA * r * 1.6f),
-                            strokeWidth = 2f,
+                            color = surfaceColor.copy(alpha = surfaceColor.alpha * rayAlpha),
+                            start = center,
+                            end = Offset(center.x + cos(angle).toFloat() * len, center.y + sin(angle).toFloat() * len),
+                            strokeWidth = sw,
                             cap = StrokeCap.Round
                         )
                     }
                 }
                 3 -> {
-                    drawCircle(color = surfaceColor, radius = r * 0.7f, center = center)
-                    for (i in 0..5) {
-                        val angle = i * Math.PI / 3.0
-                        val sat = Offset(center.x + cos(angle).toFloat() * r * 1.2f, center.y + sin(angle).toFloat() * r * 1.2f)
-                        drawCircle(color = surfaceColor, radius = r * 0.3f, center = sat)
+                    // Fluffy Cluster: soft layered cotton/snow puffs
+                    val puffs = listOf(
+                        Triple(0f, 0f, 1.05f),
+                        Triple(-0.62f, -0.35f, 0.78f),
+                        Triple(0.65f, -0.25f, 0.74f),
+                        Triple(0.28f, 0.62f, 0.80f),
+                        Triple(-0.55f, 0.50f, 0.68f)
+                    )
+                    puffs.forEach { (ox, oy, pr) ->
+                        val pCenter = Offset(center.x + ox * r, center.y + oy * r)
+                        val pRadius = pr * r
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    surfaceColor.copy(alpha = surfaceColor.alpha * 0.85f),
+                                    surfaceColor.copy(alpha = surfaceColor.alpha * 0.25f),
+                                    Color.Transparent
+                                ),
+                                center = pCenter,
+                                radius = pRadius
+                            ),
+                            radius = pRadius,
+                            center = pCenter
+                        )
                     }
                 }
                 4 -> {
-                    drawCircle(color = surfaceColor, radius = r * 0.3f, center = center)
+                    // Diamond Tip Crystal: slender rays + faceted glowing diamond buds
+                    drawCircle(color = surfaceColor, radius = r * 0.34f, center = center)
                     for (i in 0..5) {
                         val angle = i * Math.PI / 3.0
                         val cosA = cos(angle).toFloat()
                         val sinA = sin(angle).toFloat()
-                        val tip = Offset(center.x + cosA * r * 1.6f, center.y + sinA * r * 1.6f)
-                        drawLine(color = surfaceColor, start = center, end = tip, strokeWidth = 2f, cap = StrokeCap.Round)
+                        val tip = Offset(center.x + cosA * r * 1.35f, center.y + sinA * r * 1.35f)
+                        drawLine(color = surfaceColor, start = center, end = tip, strokeWidth = 1.4f, cap = StrokeCap.Round)
+                        val tipCenter = Offset(center.x + cosA * r * 1.55f, center.y + sinA * r * 1.55f)
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(surfaceColor, Color.Transparent),
+                                center = tipCenter,
+                                radius = r * 0.42f
+                            ),
+                            radius = r * 0.42f,
+                            center = tipCenter
+                        )
                     }
                 }
                 5 -> {
-                    drawCircle(color = surfaceColor, radius = r * 0.3f, center = center)
+                    // 12-Point Radiant Star: bright core + alternating tapered rays
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(surfaceColor, surfaceColor.copy(alpha = 0f)),
+                            center = center,
+                            radius = r * 0.68f
+                        ),
+                        radius = r * 0.68f,
+                        center = center
+                    )
                     for (i in 0..11) {
                         val angle = i * Math.PI / 6.0
-                        val cosA = cos(angle).toFloat()
-                        val sinA = sin(angle).toFloat()
-                        val len = if (i % 2 == 0) r * 1.8f else r * 1.1f
-                        val tip = Offset(center.x + cosA * len, center.y + sinA * len)
-                        drawLine(color = surfaceColor, start = center, end = tip, strokeWidth = 1.8f, cap = StrokeCap.Round)
+                        val isPrimary = i % 2 == 0
+                        val len = if (isPrimary) r * 1.85f else r * 1.18f
+                        val sw = if (isPrimary) 1.5f else 1.05f
+                        drawLine(
+                            color = surfaceColor.copy(alpha = surfaceColor.alpha * (if (isPrimary) 0.95f else 0.72f)),
+                            start = center,
+                            end = Offset(center.x + cos(angle).toFloat() * len, center.y + sin(angle).toFloat() * len),
+                            strokeWidth = sw,
+                            cap = StrokeCap.Round
+                        )
                     }
                 }
                 6 -> {
+                    // Cross Ice Crystal: 4 main needles with soft pearl tips + 4 diagonal barbs
+                    drawCircle(color = surfaceColor, radius = r * 0.36f, center = center)
                     for (i in 0..3) {
                         val angle = i * Math.PI / 2.0
                         val cosA = cos(angle).toFloat()
                         val sinA = sin(angle).toFloat()
-                        val tip = Offset(center.x + cosA * r * 1.8f, center.y + sinA * r * 1.8f)
-                        drawLine(color = surfaceColor, start = center, end = tip, strokeWidth = 2f, cap = StrokeCap.Round)
-                        drawCircle(color = surfaceColor, radius = r * 0.25f, center = tip)
+                        val tip = Offset(center.x + cosA * r * 1.72f, center.y + sinA * r * 1.72f)
+                        drawLine(color = surfaceColor, start = center, end = tip, strokeWidth = 1.55f, cap = StrokeCap.Round)
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(surfaceColor, Color.Transparent),
+                                center = tip,
+                                radius = r * 0.36f
+                            ),
+                            radius = r * 0.36f,
+                            center = tip
+                        )
+                        val diag = angle + Math.PI / 4.0
+                        drawLine(
+                            color = surfaceColor.copy(alpha = surfaceColor.alpha * 0.72f),
+                            start = center,
+                            end = Offset(center.x + cos(diag).toFloat() * r * 1.02f, center.y + sin(diag).toFloat() * r * 1.02f),
+                            strokeWidth = 1.1f,
+                            cap = StrokeCap.Round
+                        )
                     }
                 }
                 7 -> {
-                    drawCircle(color = surfaceColor, radius = r * 1.1f, center = center)
+                    // Soft Snow Dust: luminous radial snow mist speck
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                surfaceColor,
+                                surfaceColor.copy(alpha = surfaceColor.alpha * 0.55f),
+                                Color.Transparent
+                            ),
+                            center = center,
+                            radius = r * 1.55f
+                        ),
+                        radius = r * 1.55f,
+                        center = center
+                    )
                 }
                 8 -> {
                     // Natural Snowfall: multi-depth organic particles with subtle foreground bokeh halo

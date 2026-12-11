@@ -10,6 +10,7 @@ class SnowSettingsTest {
     @Test
     fun defaults_allShapesUseSnowWhiteAndNoCustomColorsReported() {
         val settings = SnowSettings()
+        assertFalse(settings.enable3dSnow)
         assertFalse(settings.hasCustomShapeColors())
         for (shape in SnowShape.entries) {
             assertEquals(SnowSettings.DEFAULT_SHAPE_COLOR, settings.colorForType(shape.flakeType))
