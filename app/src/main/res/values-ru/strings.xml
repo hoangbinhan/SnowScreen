@@ -30,7 +30,6 @@
     <string name="preset_blizzard">Метель</string>
     <string name="preset_magical">Волшебный</string>
     <string name="shapes_title">Формы снежинок</string>
-    <string name="badge_new">НОВОЕ</string>
     <string name="shape_natural_title">Натуральный снегопад</string>
     <string name="shape_natural_subtitle">Мягкие хлопья, завихрения и лёгкое боке</string>
     <string name="shape_dendrite_title">Звёздчатый дендрит</string>
@@ -49,6 +48,17 @@
     <string name="shape_cross_subtitle">Крестообразная игла с точками</string>
     <string name="shape_dust_title">Мягкая снежная пыль</string>
     <string name="shape_dust_subtitle">Мягкая светящаяся снежная частица</string>
+    <string name="shape_color_picker_title">Настроить цвет</string>
+    <string name="shape_color_presets_label">Готовые цвета</string>
+    <string name="shape_color_custom_label">Свой цвет</string>
+    <string name="shape_color_hex_label">Цвет HEX</string>
+    <string name="shape_color_hex_error">Введите корректный 6-значный HEX-код (напр., #80D8FF)</string>
+    <string name="shape_color_reset_white">Сбросить на белый</string>
+    <string name="shape_color_reset_all">Сбросить цвета</string>
+    <string name="shape_color_apply">Применить</string>
+    <string name="shape_color_apply_all">Ко всем формам</string>
+    <string name="shape_color_cancel">Отмена</string>
+    <string name="shape_color_button_desc">Настроить цвет для %1$s</string>
 
     <string name="physics_title">Физика и умные опции</string>
     <string name="tilt_title">Ветер от наклона</string>
@@ -75,6 +85,7 @@
     <string name="pro_feature_density">Настраиваемая плотность снега</string>
     <string name="pro_feature_speed">Настраиваемые скорость и размер хлопьев</string>
     <string name="pro_feature_wind">Настраиваемый ветер и снос</string>
+    <string name="pro_feature_shape_colors">Свой цвет для каждой формы снежинки</string>
     <string name="pro_feature_no_ads">Убрать всю рекламу</string>
     <string name="pro_feature_lifetime">Одна покупка, доступ навсегда</string>
     <string name="watch_ad_option">Посмотреть рекламу, чтобы открыть на этот сеанс</string>

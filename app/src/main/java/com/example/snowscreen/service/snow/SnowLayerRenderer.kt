@@ -2,6 +2,7 @@ package com.hoangbinhan.snowscreen.service.snow
 
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LightingColorFilter
 import android.graphics.Paint
 import android.graphics.RectF
@@ -25,10 +26,21 @@ class SnowLayerRenderer(private val atlas: SnowAtlas) {
     private var colors = IntArray(0)
     private var indices = ShortArray(0)
     private val quadOrder = intArrayOf(0, 1, 2, 0, 2, 3)
+    private var cachedTintColor: Int = Color.WHITE
 
-    fun draw(canvas: Canvas, engine: SnowEngine, viewHeight: Float) {
+    private fun updateTint(tintColor: Int) {
+        val normalized = tintColor or 0xFF000000.toInt()
+        if (normalized == cachedTintColor) return
+        cachedTintColor = normalized
+        val filter = if (normalized == Color.WHITE) null else LightingColorFilter(normalized, 0)
+        shaderPaint.colorFilter = filter
+        fallbackPaint.colorFilter = filter
+    }
+
+    fun draw(canvas: Canvas, engine: SnowEngine, viewHeight: Float, tintColor: Int = Color.WHITE) {
         val n = engine.count
         if (n == 0 || atlas.bitmap.isRecycled) return
+        updateTint(tintColor)
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !canvas.isHardwareAccelerated) {
             for (i in 0 until n) {

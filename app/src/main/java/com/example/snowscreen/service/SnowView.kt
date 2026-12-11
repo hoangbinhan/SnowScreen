@@ -352,8 +352,15 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
                 for (flake in snowflakes) {
                     if (flake.depthLayer != layer || flake.alpha <= 0) continue
 
+                    val flakeColor = settings.colorForType(flake.flakeType)
+                    paint.color = flakeColor
                     paint.alpha = flake.alpha
-                    strokePaint.alpha = flake.alpha
+                    strokePaint.color = if (flakeColor == SnowSettings.DEFAULT_SHAPE_COLOR) {
+                        Color.rgb(240, 245, 255)
+                    } else {
+                        flakeColor
+                    }
+                    strokePaint.alpha = (flake.alpha * 230) / 255
 
                     val r = flake.radius * sizeMul
                     val cx = flake.x
@@ -485,11 +492,12 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
 
         val viewHeight = height.toFloat()
         if (settings.enableNaturalSnow) {
+            val naturalColor = settings.colorNaturalSnow
             mainRenderer?.let { renderer ->
-                mainEngine?.let { engine -> renderer.draw(canvas, engine, viewHeight) }
+                mainEngine?.let { engine -> renderer.draw(canvas, engine, viewHeight, naturalColor) }
             }
             fgRenderer?.let { renderer ->
-                fgEngine?.let { engine -> renderer.draw(canvas, engine, viewHeight) }
+                fgEngine?.let { engine -> renderer.draw(canvas, engine, viewHeight, naturalColor) }
             }
         }
     }

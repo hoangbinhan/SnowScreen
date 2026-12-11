@@ -31,7 +31,6 @@
     <string name="preset_blizzard">Blizzard</string>
     <string name="preset_magical">Magical</string>
     <string name="shapes_title">Snowflake Shapes</string>
-    <string name="badge_new">NEW</string>
     <string name="shape_natural_title">Natural Snowfall</string>
     <string name="shape_natural_subtitle">Organic flakes, swirl &amp; subtle bokeh</string>
     <string name="shape_dendrite_title">Stellar Dendrite</string>
@@ -50,6 +49,17 @@
     <string name="shape_cross_subtitle">Cross needle with dots</string>
     <string name="shape_dust_title">Soft Snow Dust</string>
     <string name="shape_dust_subtitle">Soft glowing snow particle</string>
+    <string name="shape_color_picker_title">Customize Color</string>
+    <string name="shape_color_presets_label">Preset Colors</string>
+    <string name="shape_color_custom_label">Custom Color</string>
+    <string name="shape_color_hex_label">HEX Color</string>
+    <string name="shape_color_hex_error">Enter a valid 6-digit HEX code (e.g. #80D8FF)</string>
+    <string name="shape_color_reset_white">Reset to White</string>
+    <string name="shape_color_reset_all">Reset colors</string>
+    <string name="shape_color_apply">Apply</string>
+    <string name="shape_color_apply_all">Apply to all</string>
+    <string name="shape_color_cancel">Cancel</string>
+    <string name="shape_color_button_desc">Customize color for %1$s</string>
 
     <!-- Physics (Pro) -->
     <string name="physics_title">Physics &amp; Smart Toggles</string>
@@ -80,6 +90,7 @@
     <string name="pro_feature_density">Custom snow density</string>
     <string name="pro_feature_speed">Custom fall speed &amp; flake size</string>
     <string name="pro_feature_wind">Custom wind &amp; drift</string>
+    <string name="pro_feature_shape_colors">Custom colors for each snowflake shape</string>
     <string name="pro_feature_no_ads">Remove all ads</string>
     <string name="pro_feature_lifetime">One-time purchase, lifetime access</string>
     <string name="watch_ad_option">Watch an ad to unlock this session</string>

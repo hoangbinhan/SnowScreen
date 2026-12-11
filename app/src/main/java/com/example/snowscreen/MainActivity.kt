@@ -27,6 +27,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -66,6 +67,7 @@ import com.hoangbinhan.snowscreen.billing.ProPreferences
 import com.hoangbinhan.snowscreen.remoteconfig.RemoteConfigRepository
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
+import com.hoangbinhan.snowscreen.model.SnowShape
 import com.hoangbinhan.snowscreen.model.WeatherMode
 import com.hoangbinhan.snowscreen.onboarding.Oem
 import com.hoangbinhan.snowscreen.service.EXTRA_SHOW_GUIDE
@@ -75,6 +77,7 @@ import androidx.compose.ui.res.stringResource
 import com.hoangbinhan.snowscreen.review.ReviewPrompter
 import com.hoangbinhan.snowscreen.service.SnowService
 import com.hoangbinhan.snowscreen.ui.ProUnlockDialog
+import com.hoangbinhan.snowscreen.ui.ShapeColorPickerDialog
 import com.hoangbinhan.snowscreen.ui.theme.SnowScreenTheme
 import kotlin.math.cos
 import kotlin.math.sin
@@ -266,8 +269,9 @@ fun SnowControlScreen(
     val priceText = productDetails?.oneTimePurchaseOfferDetails?.formattedPrice
     val showAds = !isPro && adsReady
     var showProDialog by remember { mutableStateOf(false) }
-    // Physics & Smart Toggles is Pro-only and unlocked by purchase only (no rewarded ad).
+    // Physics & Smart Toggles and Custom Shape Colors are Pro-only (purchase only, no rewarded ad).
     var showPhysicsProDialog by remember { mutableStateOf(false) }
+    var showShapeColorProDialog by remember { mutableStateOf(false) }
 
     // Rewarded ad => Configuration unlocked for this app session only (survives rotation, resets on a fresh launch).
     // Pro stays the permanent unlock and removes ads.
@@ -321,6 +325,12 @@ fun SnowControlScreen(
     var enableCross by remember { mutableStateOf(saved.enableCross) }
     var enableDust by remember { mutableStateOf(saved.enableDust) }
     var enableNaturalSnow by remember { mutableStateOf(saved.enableNaturalSnow) }
+    var shapeColors by remember {
+        mutableStateOf(
+            SnowShape.entries.associate { it.flakeType to saved.colorForType(it.flakeType) }
+        )
+    }
+    var editingColorShape by remember { mutableStateOf<Pair<Int, String>?>(null) }
 
     var selectedWeather by remember { mutableStateOf(saved.weatherMode) }
 
@@ -366,6 +376,15 @@ fun SnowControlScreen(
         enableCross = enableCross,
         enableDust = enableDust,
         enableNaturalSnow = enableNaturalSnow,
+        colorDendrite = shapeColors[SnowShape.DENDRITE.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+        colorHexagon = shapeColors[SnowShape.HEXAGON.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+        colorStar = shapeColors[SnowShape.STAR.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+        colorCluster = shapeColors[SnowShape.CLUSTER.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+        colorDiamond = shapeColors[SnowShape.DIAMOND.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+        colorStar12 = shapeColors[SnowShape.STAR12.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+        colorCross = shapeColors[SnowShape.CROSS.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+        colorDust = shapeColors[SnowShape.DUST.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+        colorNaturalSnow = shapeColors[SnowShape.NATURAL_SNOW.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
         weatherMode = selectedWeather
     )
 
@@ -407,6 +426,9 @@ fun SnowControlScreen(
     }
     LaunchedEffect(showPhysicsProDialog) {
         if (showPhysicsProDialog) analytics.paywallViewed("physics")
+    }
+    LaunchedEffect(showShapeColorProDialog) {
+        if (showShapeColorProDialog) analytics.paywallViewed("shape_colors")
     }
 
     if (showProDialog) {
@@ -464,6 +486,47 @@ fun SnowControlScreen(
             },
             // Purchase only: no rewarded-ad option for this feature.
             onWatchAdClick = null
+        )
+    }
+
+    if (showShapeColorProDialog) {
+        ProUnlockDialog(
+            priceText = priceText,
+            headline = paywallHeadline,
+            subheadline = paywallSubheadline,
+            ctaLabel = paywallCtaLabel,
+            onDismiss = { showShapeColorProDialog = false },
+            onUnlockClick = {
+                onRequestPurchase("shape_colors")
+                showShapeColorProDialog = false
+            },
+            onRestoreClick = {
+                showShapeColorProDialog = false
+                billingManager.queryPurchases(origin = "shape_colors") { result ->
+                    Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
+                }
+            },
+            // Purchase only: no rewarded-ad option for custom shape colors.
+            onWatchAdClick = null
+        )
+    }
+
+    editingColorShape?.let { (shapeType, shapeTitle) ->
+        ShapeColorPickerDialog(
+            flakeType = shapeType,
+            shapeTitle = shapeTitle,
+            initialColor = shapeColors[shapeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
+            onDismiss = { editingColorShape = null },
+            onApplySingle = { selectedColor ->
+                shapeColors = shapeColors + (shapeType to selectedColor)
+                editingColorShape = null
+                sendUpdate()
+            },
+            onApplyAll = { selectedColor ->
+                shapeColors = SnowShape.entries.associate { it.flakeType to selectedColor }
+                editingColorShape = null
+                sendUpdate()
+            }
         )
     }
 
@@ -745,19 +808,56 @@ fun SnowControlScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.shapes_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = iceOnSurfaceVariant
-                    )
+                    val hasCustomColors = isPro && shapeColors.values.any { it != SnowSettings.DEFAULT_SHAPE_COLOR }
+                    fun displayedShapeColor(flakeType: Int): Int =
+                        if (isPro) (shapeColors[flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR) else SnowSettings.DEFAULT_SHAPE_COLOR
+                    fun openShapeColorEditor(flakeType: Int, title: String) {
+                        if (isPro) {
+                            editingColorShape = flakeType to title
+                        } else {
+                            showShapeColorProDialog = true
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.shapes_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = iceOnSurfaceVariant
+                        )
+                        if (hasCustomColors) {
+                            TextButton(
+                                onClick = {
+                                    shapeColors = SnowShape.entries.associate {
+                                        it.flakeType to SnowSettings.DEFAULT_SHAPE_COLOR
+                                    }
+                                    sendUpdate()
+                                },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.heightIn(min = 32.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.shape_color_reset_all),
+                                    color = Color(0xFF80D8FF),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
 
+                    val naturalTitle = stringResource(R.string.shape_natural_title)
                     ShapeToggleRow(
                         flakeType = 8,
-                        title = stringResource(R.string.shape_natural_title),
+                        title = naturalTitle,
                         subtitle = stringResource(R.string.shape_natural_subtitle),
-                        badge = stringResource(R.string.badge_new),
                         checked = enableNaturalSnow,
+                        colorArgb = displayedShapeColor(8),
+                        onColorClick = { openShapeColorEditor(8, naturalTitle) },
                         onCheckedChange = {
                             enableNaturalSnow = it
                             sendUpdate()
@@ -766,11 +866,14 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
+                    val dendriteTitle = stringResource(R.string.shape_dendrite_title)
                     ShapeToggleRow(
                         flakeType = 0,
-                        title = stringResource(R.string.shape_dendrite_title),
+                        title = dendriteTitle,
                         subtitle = stringResource(R.string.shape_dendrite_subtitle),
                         checked = enableDendrite,
+                        colorArgb = displayedShapeColor(0),
+                        onColorClick = { openShapeColorEditor(0, dendriteTitle) },
                         onCheckedChange = {
                             enableDendrite = it
                             sendUpdate()
@@ -779,11 +882,14 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
+                    val hexagonTitle = stringResource(R.string.shape_hexagon_title)
                     ShapeToggleRow(
                         flakeType = 1,
-                        title = stringResource(R.string.shape_hexagon_title),
+                        title = hexagonTitle,
                         subtitle = stringResource(R.string.shape_hexagon_subtitle),
                         checked = enableHexagon,
+                        colorArgb = displayedShapeColor(1),
+                        onColorClick = { openShapeColorEditor(1, hexagonTitle) },
                         onCheckedChange = {
                             enableHexagon = it
                             sendUpdate()
@@ -792,11 +898,14 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
+                    val starTitle = stringResource(R.string.shape_star_title)
                     ShapeToggleRow(
                         flakeType = 2,
-                        title = stringResource(R.string.shape_star_title),
+                        title = starTitle,
                         subtitle = stringResource(R.string.shape_star_subtitle),
                         checked = enableStar,
+                        colorArgb = displayedShapeColor(2),
+                        onColorClick = { openShapeColorEditor(2, starTitle) },
                         onCheckedChange = {
                             enableStar = it
                             sendUpdate()
@@ -805,11 +914,14 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
+                    val clusterTitle = stringResource(R.string.shape_cluster_title)
                     ShapeToggleRow(
                         flakeType = 3,
-                        title = stringResource(R.string.shape_cluster_title),
+                        title = clusterTitle,
                         subtitle = stringResource(R.string.shape_cluster_subtitle),
                         checked = enableCluster,
+                        colorArgb = displayedShapeColor(3),
+                        onColorClick = { openShapeColorEditor(3, clusterTitle) },
                         onCheckedChange = {
                             enableCluster = it
                             sendUpdate()
@@ -818,11 +930,14 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
+                    val diamondTitle = stringResource(R.string.shape_diamond_title)
                     ShapeToggleRow(
                         flakeType = 4,
-                        title = stringResource(R.string.shape_diamond_title),
+                        title = diamondTitle,
                         subtitle = stringResource(R.string.shape_diamond_subtitle),
                         checked = enableDiamond,
+                        colorArgb = displayedShapeColor(4),
+                        onColorClick = { openShapeColorEditor(4, diamondTitle) },
                         onCheckedChange = {
                             enableDiamond = it
                             sendUpdate()
@@ -831,11 +946,14 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
+                    val star12Title = stringResource(R.string.shape_star12_title)
                     ShapeToggleRow(
                         flakeType = 5,
-                        title = stringResource(R.string.shape_star12_title),
+                        title = star12Title,
                         subtitle = stringResource(R.string.shape_star12_subtitle),
                         checked = enableStar12,
+                        colorArgb = displayedShapeColor(5),
+                        onColorClick = { openShapeColorEditor(5, star12Title) },
                         onCheckedChange = {
                             enableStar12 = it
                             sendUpdate()
@@ -844,11 +962,14 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
+                    val crossTitle = stringResource(R.string.shape_cross_title)
                     ShapeToggleRow(
                         flakeType = 6,
-                        title = stringResource(R.string.shape_cross_title),
+                        title = crossTitle,
                         subtitle = stringResource(R.string.shape_cross_subtitle),
                         checked = enableCross,
+                        colorArgb = displayedShapeColor(6),
+                        onColorClick = { openShapeColorEditor(6, crossTitle) },
                         onCheckedChange = {
                             enableCross = it
                             sendUpdate()
@@ -857,11 +978,14 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
+                    val dustTitle = stringResource(R.string.shape_dust_title)
                     ShapeToggleRow(
                         flakeType = 7,
-                        title = stringResource(R.string.shape_dust_title),
+                        title = dustTitle,
                         subtitle = stringResource(R.string.shape_dust_subtitle),
                         checked = enableDust,
+                        colorArgb = displayedShapeColor(7),
+                        onColorClick = { openShapeColorEditor(7, dustTitle) },
                         onCheckedChange = {
                             enableDust = it
                             sendUpdate()
@@ -1250,14 +1374,25 @@ fun PermissionGuideDialog(
 }
 
 @Composable
-fun SnowflakePreviewIcon(flakeType: Int, modifier: Modifier = Modifier) {
-    val surfaceColor = Color(0xFF80D8FF)
+fun SnowflakePreviewIcon(
+    flakeType: Int,
+    color: Color = Color(0xFF80D8FF),
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val surfaceColor = if (enabled) color else color.copy(alpha = 0.38f)
+    val backdropColor = if (color == Color.White) {
+        Color(0xFF00BCD4).copy(alpha = 0.2f)
+    } else {
+        Color(0xFF334155).copy(alpha = 0.55f)
+    }
 
     Box(
         modifier = modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(Color(0xFF00BCD4).copy(alpha = 0.2f)),
+            .background(backdropColor)
+            .border(1.dp, Color(0xFF475569).copy(alpha = 0.5f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(24.dp)) {
@@ -1361,9 +1496,11 @@ fun ShapeToggleRow(
     title: String,
     subtitle: String,
     checked: Boolean,
-    badge: String? = null,
+    colorArgb: Int,
+    onColorClick: () -> Unit,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val colorButtonDescription = stringResource(R.string.shape_color_button_desc, title)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1374,32 +1511,28 @@ fun ShapeToggleRow(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.weight(1f)
         ) {
-            SnowflakePreviewIcon(flakeType = flakeType)
+            SnowflakePreviewIcon(
+                flakeType = flakeType,
+                color = Color(colorArgb),
+                enabled = checked,
+                modifier = Modifier.clickable(onClick = onColorClick)
+            )
             Column {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = Color(0xFFE0F7FA))
-                    if (badge != null) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = Color(0xFF00BCD4).copy(alpha = 0.22f),
-                            border = BorderStroke(1.dp, Color(0xFF00BCD4).copy(alpha = 0.6f))
-                        ) {
-                            Text(
-                                text = badge,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF80D8FF)
-                            )
-                        }
-                    }
-                }
+                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = Color(0xFFE0F7FA))
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
             }
         }
+        Spacer(modifier = Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(if (checked) Color(colorArgb) else Color(colorArgb).copy(alpha = 0.45f))
+                .border(1.5.dp, Color(0xFF94A3B8), CircleShape)
+                .semantics { contentDescription = colorButtonDescription }
+                .clickable(onClick = onColorClick)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,

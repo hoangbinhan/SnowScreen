@@ -26,6 +26,15 @@ class SnowPreferences(context: Context) {
             enableCross = prefs.getBoolean(KEY_CROSS, defaults.enableCross),
             enableDust = prefs.getBoolean(KEY_DUST, defaults.enableDust),
             enableNaturalSnow = prefs.getBoolean(KEY_NATURAL_SNOW, defaults.enableNaturalSnow),
+            colorDendrite = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_DENDRITE, defaults.colorDendrite)),
+            colorHexagon = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_HEXAGON, defaults.colorHexagon)),
+            colorStar = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_STAR, defaults.colorStar)),
+            colorCluster = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_CLUSTER, defaults.colorCluster)),
+            colorDiamond = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_DIAMOND, defaults.colorDiamond)),
+            colorStar12 = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_STAR12, defaults.colorStar12)),
+            colorCross = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_CROSS, defaults.colorCross)),
+            colorDust = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_DUST, defaults.colorDust)),
+            colorNaturalSnow = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_NATURAL_SNOW, defaults.colorNaturalSnow)),
             weatherMode = WeatherMode.entries.find { it.name == savedWeather } ?: defaults.weatherMode
         )
     }
@@ -47,6 +56,15 @@ class SnowPreferences(context: Context) {
             .putBoolean(KEY_CROSS, settings.enableCross)
             .putBoolean(KEY_DUST, settings.enableDust)
             .putBoolean(KEY_NATURAL_SNOW, settings.enableNaturalSnow)
+            .putInt(KEY_COLOR_DENDRITE, settings.colorDendrite)
+            .putInt(KEY_COLOR_HEXAGON, settings.colorHexagon)
+            .putInt(KEY_COLOR_STAR, settings.colorStar)
+            .putInt(KEY_COLOR_CLUSTER, settings.colorCluster)
+            .putInt(KEY_COLOR_DIAMOND, settings.colorDiamond)
+            .putInt(KEY_COLOR_STAR12, settings.colorStar12)
+            .putInt(KEY_COLOR_CROSS, settings.colorCross)
+            .putInt(KEY_COLOR_DUST, settings.colorDust)
+            .putInt(KEY_COLOR_NATURAL_SNOW, settings.colorNaturalSnow)
             .putString(KEY_WEATHER_MODE, settings.weatherMode.name)
             .apply()
     }
@@ -68,6 +86,15 @@ class SnowPreferences(context: Context) {
         const val KEY_CROSS = "shape_cross"
         const val KEY_DUST = "shape_dust"
         const val KEY_NATURAL_SNOW = "shape_natural_snow"
+        const val KEY_COLOR_DENDRITE = "color_dendrite"
+        const val KEY_COLOR_HEXAGON = "color_hexagon"
+        const val KEY_COLOR_STAR = "color_star"
+        const val KEY_COLOR_CLUSTER = "color_cluster"
+        const val KEY_COLOR_DIAMOND = "color_diamond"
+        const val KEY_COLOR_STAR12 = "color_star12"
+        const val KEY_COLOR_CROSS = "color_cross"
+        const val KEY_COLOR_DUST = "color_dust"
+        const val KEY_COLOR_NATURAL_SNOW = "color_natural_snow"
         const val KEY_WEATHER_MODE = "weather_mode"
     }
 }

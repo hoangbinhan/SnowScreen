@@ -30,7 +30,6 @@
     <string name="preset_blizzard">Bão tuyết</string>
     <string name="preset_magical">Huyền diệu</string>
     <string name="shapes_title">Hình bông tuyết</string>
-    <string name="badge_new">MỚI</string>
     <string name="shape_natural_title">Tuyết tự nhiên</string>
     <string name="shape_natural_subtitle">Bông tuyết mềm, xoáy nhẹ &amp; hiệu ứng bokeh</string>
     <string name="shape_dendrite_title">Tinh thể dương xỉ</string>
@@ -49,6 +48,17 @@
     <string name="shape_cross_subtitle">Kim chữ thập có chấm</string>
     <string name="shape_dust_title">Bụi tuyết mềm</string>
     <string name="shape_dust_subtitle">Hạt tuyết mềm phát sáng</string>
+    <string name="shape_color_picker_title">Tùy chỉnh màu sắc</string>
+    <string name="shape_color_presets_label">Màu gợi ý</string>
+    <string name="shape_color_custom_label">Màu tự chọn</string>
+    <string name="shape_color_hex_label">Mã màu HEX</string>
+    <string name="shape_color_hex_error">Nhập mã HEX 6 ký tự hợp lệ (vd: #80D8FF)</string>
+    <string name="shape_color_reset_white">Đặt về trắng</string>
+    <string name="shape_color_reset_all">Đặt lại màu</string>
+    <string name="shape_color_apply">Áp dụng</string>
+    <string name="shape_color_apply_all">Áp dụng tất cả</string>
+    <string name="shape_color_cancel">Hủy</string>
+    <string name="shape_color_button_desc">Tùy chỉnh màu cho %1$s</string>
 
     <string name="physics_title">Vật lý &amp; Tùy chọn thông minh</string>
     <string name="tilt_title">Gió theo độ nghiêng</string>
@@ -75,6 +85,7 @@
     <string name="pro_feature_density">Tùy chỉnh mật độ tuyết</string>
     <string name="pro_feature_speed">Tùy chỉnh tốc độ rơi &amp; kích thước bông</string>
     <string name="pro_feature_wind">Tùy chỉnh gió &amp; độ trôi</string>
+    <string name="pro_feature_shape_colors">Tùy chỉnh màu cho từng hình bông tuyết</string>
     <string name="pro_feature_no_ads">Xóa toàn bộ quảng cáo</string>
     <string name="pro_feature_lifetime">Mua một lần, dùng trọn đời</string>
     <string name="watch_ad_option">Xem quảng cáo để mở khóa trong phiên này</string>

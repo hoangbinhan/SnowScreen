@@ -30,7 +30,6 @@
     <string name="preset_blizzard">Nevasca</string>
     <string name="preset_magical">Mágico</string>
     <string name="shapes_title">Formatos de flocos</string>
-    <string name="badge_new">NOVO</string>
     <string name="shape_natural_title">Neve natural</string>
     <string name="shape_natural_subtitle">Flocos orgânicos, redemoinho e bokeh suave</string>
     <string name="shape_dendrite_title">Dendrito estelar</string>
@@ -49,6 +48,17 @@
     <string name="shape_cross_subtitle">Agulha em cruz com pontos</string>
     <string name="shape_dust_title">Poeira de neve suave</string>
     <string name="shape_dust_subtitle">Partícula de neve suave e brilhante</string>
+    <string name="shape_color_picker_title">Personalizar cor</string>
+    <string name="shape_color_presets_label">Cores sugeridas</string>
+    <string name="shape_color_custom_label">Cor personalizada</string>
+    <string name="shape_color_hex_label">Cor HEX</string>
+    <string name="shape_color_hex_error">Digite um código HEX válido de 6 dígitos (ex.: #80D8FF)</string>
+    <string name="shape_color_reset_white">Redefinir para branco</string>
+    <string name="shape_color_reset_all">Redefinir cores</string>
+    <string name="shape_color_apply">Aplicar</string>
+    <string name="shape_color_apply_all">Aplicar a todos</string>
+    <string name="shape_color_cancel">Cancelar</string>
+    <string name="shape_color_button_desc">Personalizar cor de %1$s</string>
 
     <string name="physics_title">Física e recursos inteligentes</string>
     <string name="tilt_title">Vento pela inclinação</string>
@@ -75,6 +85,7 @@
     <string name="pro_feature_density">Densidade de neve personalizada</string>
     <string name="pro_feature_speed">Velocidade e tamanho de floco personalizados</string>
     <string name="pro_feature_wind">Vento e deriva personalizados</string>
+    <string name="pro_feature_shape_colors">Cores personalizadas para cada formato de floco</string>
     <string name="pro_feature_no_ads">Remover todos os anúncios</string>
     <string name="pro_feature_lifetime">Pagamento único, acesso vitalício</string>
     <string name="watch_ad_option">Assistir a um anúncio para desbloquear nesta sessão</string>

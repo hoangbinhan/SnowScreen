@@ -101,6 +101,7 @@ fun ProUnlockDialog(
                         ProFeatureRow(stringResource(R.string.pro_feature_density))
                         ProFeatureRow(stringResource(R.string.pro_feature_speed))
                         ProFeatureRow(stringResource(R.string.pro_feature_wind))
+                        ProFeatureRow(stringResource(R.string.pro_feature_shape_colors))
                         ProFeatureRow(stringResource(R.string.pro_feature_no_ads))
                         ProFeatureRow(stringResource(R.string.pro_feature_lifetime))
                     }

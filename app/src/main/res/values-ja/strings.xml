@@ -30,7 +30,6 @@
     <string name="preset_blizzard">吹雪</string>
     <string name="preset_magical">幻想的</string>
     <string name="shapes_title">雪の結晶の形</string>
-    <string name="badge_new">新着</string>
     <string name="shape_natural_title">自然な雪</string>
     <string name="shape_natural_subtitle">有機的な雪片、渦、ほのかなボケ</string>
     <string name="shape_dendrite_title">星状樹枝結晶</string>
@@ -49,6 +48,17 @@
     <string name="shape_cross_subtitle">点の付いた十字の針</string>
     <string name="shape_dust_title">やわらかい雪の粉</string>
     <string name="shape_dust_subtitle">柔らかく光る雪の粒</string>
+    <string name="shape_color_picker_title">色をカスタマイズ</string>
+    <string name="shape_color_presets_label">おすすめの色</string>
+    <string name="shape_color_custom_label">カスタムカラー</string>
+    <string name="shape_color_hex_label">HEXカラー</string>
+    <string name="shape_color_hex_error">有効な6桁のHEXコードを入力してください（例: #80D8FF）</string>
+    <string name="shape_color_reset_white">白に戻す</string>
+    <string name="shape_color_reset_all">色をリセット</string>
+    <string name="shape_color_apply">適用</string>
+    <string name="shape_color_apply_all">すべてに適用</string>
+    <string name="shape_color_cancel">キャンセル</string>
+    <string name="shape_color_button_desc">%1$s の色をカスタマイズ</string>
 
     <string name="physics_title">物理とスマート設定</string>
     <string name="tilt_title">傾きによる風</string>
@@ -75,6 +85,7 @@
     <string name="pro_feature_density">雪の密度をカスタマイズ</string>
     <string name="pro_feature_speed">落下速度と雪片サイズをカスタマイズ</string>
     <string name="pro_feature_wind">風と流れをカスタマイズ</string>
+    <string name="pro_feature_shape_colors">雪の結晶ごとのカスタムカラー</string>
     <string name="pro_feature_no_ads">すべての広告を削除</string>
     <string name="pro_feature_lifetime">買い切り、永久に利用可能</string>
     <string name="watch_ad_option">広告を見て今回のセッションだけアンロック</string>

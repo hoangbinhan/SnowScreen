@@ -71,6 +71,15 @@ class SnowService : Service(), SensorEventListener {
         const val EXTRA_CROSS = "EXTRA_CROSS"
         const val EXTRA_DUST = "EXTRA_DUST"
         const val EXTRA_NATURAL_SNOW = "EXTRA_NATURAL_SNOW"
+        const val EXTRA_COLOR_DENDRITE = "EXTRA_COLOR_DENDRITE"
+        const val EXTRA_COLOR_HEXAGON = "EXTRA_COLOR_HEXAGON"
+        const val EXTRA_COLOR_STAR = "EXTRA_COLOR_STAR"
+        const val EXTRA_COLOR_CLUSTER = "EXTRA_COLOR_CLUSTER"
+        const val EXTRA_COLOR_DIAMOND = "EXTRA_COLOR_DIAMOND"
+        const val EXTRA_COLOR_STAR12 = "EXTRA_COLOR_STAR12"
+        const val EXTRA_COLOR_CROSS = "EXTRA_COLOR_CROSS"
+        const val EXTRA_COLOR_DUST = "EXTRA_COLOR_DUST"
+        const val EXTRA_COLOR_NATURAL_SNOW = "EXTRA_COLOR_NATURAL_SNOW"
         const val EXTRA_WEATHER_MODE = "EXTRA_WEATHER_MODE"
 
         private const val NOTIFICATION_ID = 1001
@@ -287,17 +296,31 @@ class SnowService : Service(), SensorEventListener {
             enableCross = intent.getBooleanExtra(EXTRA_CROSS, base.enableCross),
             enableDust = intent.getBooleanExtra(EXTRA_DUST, base.enableDust),
             enableNaturalSnow = intent.getBooleanExtra(EXTRA_NATURAL_SNOW, base.enableNaturalSnow),
+            colorDendrite = intent.getIntExtra(EXTRA_COLOR_DENDRITE, base.colorDendrite),
+            colorHexagon = intent.getIntExtra(EXTRA_COLOR_HEXAGON, base.colorHexagon),
+            colorStar = intent.getIntExtra(EXTRA_COLOR_STAR, base.colorStar),
+            colorCluster = intent.getIntExtra(EXTRA_COLOR_CLUSTER, base.colorCluster),
+            colorDiamond = intent.getIntExtra(EXTRA_COLOR_DIAMOND, base.colorDiamond),
+            colorStar12 = intent.getIntExtra(EXTRA_COLOR_STAR12, base.colorStar12),
+            colorCross = intent.getIntExtra(EXTRA_COLOR_CROSS, base.colorCross),
+            colorDust = intent.getIntExtra(EXTRA_COLOR_DUST, base.colorDust),
+            colorNaturalSnow = intent.getIntExtra(EXTRA_COLOR_NATURAL_SNOW, base.colorNaturalSnow),
             weatherMode = weatherMode
         ).withProGates()
     }
 
     /**
-     * Physics & Smart Toggles (Tilt Sensor Wind, Random Wind Gusts) are Pro-only.
-     * Without the purchase they are forced off, whatever was saved or sent.
+     * Physics & Smart Toggles and Custom Shape Colors are Pro-only.
+     * Without the purchase they are forced to safe defaults, whatever was saved or sent.
      */
     private fun SnowSettings.withProGates(): SnowSettings {
         val isPro = ProPreferences(this@SnowService).isProUnlocked
-        return if (isPro) this else copy(sensorTiltEnabled = false, randomWindGusts = false)
+        return if (isPro) {
+            this
+        } else {
+            copy(sensorTiltEnabled = false, randomWindGusts = false)
+                .withAllShapeColors(SnowSettings.DEFAULT_SHAPE_COLOR)
+        }
     }
 
     private fun overlayParams(): WindowManager.LayoutParams {

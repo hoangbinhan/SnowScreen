@@ -30,7 +30,6 @@
     <string name="preset_blizzard">Badai salju</string>
     <string name="preset_magical">Ajaib</string>
     <string name="shapes_title">Bentuk kepingan salju</string>
-    <string name="badge_new">BARU</string>
     <string name="shape_natural_title">Salju alami</string>
     <string name="shape_natural_subtitle">Kepingan organik, pusaran &amp; bokeh halus</string>
     <string name="shape_dendrite_title">Dendrit bintang</string>
@@ -49,6 +48,17 @@
     <string name="shape_cross_subtitle">Jarum silang dengan titik</string>
     <string name="shape_dust_title">Debu salju lembut</string>
     <string name="shape_dust_subtitle">Partikel salju lembut yang bercahaya</string>
+    <string name="shape_color_picker_title">Sesuaikan Warna</string>
+    <string name="shape_color_presets_label">Warna Pilihan</string>
+    <string name="shape_color_custom_label">Warna Kustom</string>
+    <string name="shape_color_hex_label">Warna HEX</string>
+    <string name="shape_color_hex_error">Masukkan kode HEX 6 digit yang valid (mis. #80D8FF)</string>
+    <string name="shape_color_reset_white">Atur ke Putih</string>
+    <string name="shape_color_reset_all">Atur ulang warna</string>
+    <string name="shape_color_apply">Terapkan</string>
+    <string name="shape_color_apply_all">Terapkan ke semua</string>
+    <string name="shape_color_cancel">Batal</string>
+    <string name="shape_color_button_desc">Sesuaikan warna untuk %1$s</string>
 
     <string name="physics_title">Fisika &amp; Fitur Pintar</string>
     <string name="tilt_title">Angin dari kemiringan</string>
@@ -75,6 +85,7 @@
     <string name="pro_feature_density">Kepadatan salju kustom</string>
     <string name="pro_feature_speed">Kecepatan jatuh &amp; ukuran kepingan kustom</string>
     <string name="pro_feature_wind">Angin &amp; hanyut kustom</string>
+    <string name="pro_feature_shape_colors">Warna kustom untuk setiap bentuk salju</string>
     <string name="pro_feature_no_ads">Hapus semua iklan</string>
     <string name="pro_feature_lifetime">Bayar sekali, akses seumur hidup</string>
     <string name="watch_ad_option">Tonton iklan untuk membuka kunci di sesi ini</string>
