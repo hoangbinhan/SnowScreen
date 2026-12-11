@@ -29,10 +29,10 @@ import androidx.core.content.ContextCompat
 import com.hoangbinhan.snowscreen.MainActivity
 import com.hoangbinhan.snowscreen.R
 import com.hoangbinhan.snowscreen.billing.ProPreferences
-import com.hoangbinhan.snowscreen.model.SeasonTheme
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
+import com.hoangbinhan.snowscreen.model.SeasonTheme
 import com.hoangbinhan.snowscreen.service.guard.ForegroundScreenMonitor
 import java.lang.ref.WeakReference
 

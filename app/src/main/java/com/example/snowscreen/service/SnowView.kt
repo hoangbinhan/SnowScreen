@@ -5,13 +5,13 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import com.hoangbinhan.snowscreen.model.SeasonTheme
+import com.hoangbinhan.snowscreen.model.withoutSnowShapes
 import android.os.Build
 import android.os.PowerManager
 import android.view.Choreographer
 import android.view.View
-import com.hoangbinhan.snowscreen.model.SeasonTheme
 import com.hoangbinhan.snowscreen.model.SnowSettings
-import com.hoangbinhan.snowscreen.model.withoutSnowShapes
 import com.hoangbinhan.snowscreen.service.snow.CrystalAtlas
 import com.hoangbinhan.snowscreen.service.snow.CrystalLayerRenderer
 import com.hoangbinhan.snowscreen.service.snow.SnowAtlas
@@ -108,10 +108,6 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         }
     }
 
-    /** The settings the snow engines see: no snow shapes while a seasonal theme replaces the snow. */
-    private fun snowEngineSettings(): SnowSettings =
-        if (settings.seasonTheme == SeasonTheme.SNOW) settings else settings.withoutSnowShapes()
-
     private fun syncEngines(instant: Boolean) {
         themeLayer.updateSettings(settings)
         val mapped = SnowConfigMapper.map(snowEngineSettings(), tiltWind)
@@ -177,6 +173,10 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
             fgEngine?.clear()
         }
     }
+
+    /** The settings the snow engines see: no snow shapes while a seasonal theme replaces the snow. */
+    private fun snowEngineSettings(): SnowSettings =
+        if (settings.seasonTheme == SeasonTheme.SNOW) settings else settings.withoutSnowShapes()
 
     private fun adjustLegacyFlakeCount(targetCount: Int) {
         if (targetCount <= 0) {
