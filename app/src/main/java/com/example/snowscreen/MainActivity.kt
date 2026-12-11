@@ -293,6 +293,9 @@ fun SnowControlScreen(
     val paywallHeadline = remoteValues.paywallHeadline ?: stringResource(R.string.paywall_headline)
     val paywallSubheadline = remoteValues.paywallSubheadline ?: stringResource(R.string.paywall_subheadline)
     val paywallCtaLabel = remoteValues.paywallCtaLabel ?: stringResource(R.string.paywall_cta)
+    // Holiday sale labels: shown only when set on the server.
+    val paywallSaleBadge = remoteValues.paywallSaleBadge
+    val paywallOriginalPrice = remoteValues.paywallOriginalPrice
     // Resolved here, not inside click lambdas, so lint allows the lookup in composable scope.
     val adUnavailableText = stringResource(R.string.ad_unavailable)
     val trialStartedText = stringResource(R.string.pro_trial_started)
@@ -309,6 +312,8 @@ fun SnowControlScreen(
     // Physics & Smart Toggles and Custom Shape Colors are Pro-only (purchase only, no rewarded ad).
     var showPhysicsProDialog by remember { mutableStateOf(false) }
     var showShapeColorProDialog by remember { mutableStateOf(false) }
+    // Holiday Effects are Pro-only (purchase only, no rewarded ad).
+    var showHolidayProDialog by remember { mutableStateOf(false) }
 
     // Configuration is unlocked by the purchase or by a running 1-hour ad trial.
     // Pro stays the permanent unlock and removes ads.
@@ -347,6 +352,13 @@ fun SnowControlScreen(
     var editingColorShape by remember { mutableStateOf<Pair<Int, String>?>(null) }
 
     var selectedWeather by remember { mutableStateOf(saved.weatherMode) }
+
+    // Holiday Effects (Pro)
+    var enableLightBorder by remember { mutableStateOf(saved.enableLightBorder) }
+    var enableSnowPile by remember { mutableStateOf(saved.enableSnowPile) }
+    var enableSantaSleigh by remember { mutableStateOf(saved.enableSantaSleigh) }
+    var enableFallingGifts by remember { mutableStateOf(saved.enableFallingGifts) }
+    var enableFireworks by remember { mutableStateOf(saved.enableFireworks) }
 
     // Ice Blue Theme Palette
     val icePrimary = Color(0xFF00BCD4)
@@ -402,7 +414,12 @@ fun SnowControlScreen(
         colorCross = shapeColors[SnowShape.CROSS.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
         colorDust = shapeColors[SnowShape.DUST.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
         colorNaturalSnow = shapeColors[SnowShape.NATURAL_SNOW.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
-        weatherMode = selectedWeather
+        weatherMode = selectedWeather,
+        enableLightBorder = enableLightBorder,
+        enableSnowPile = enableSnowPile,
+        enableSantaSleigh = enableSantaSleigh,
+        enableFallingGifts = enableFallingGifts,
+        enableFireworks = enableFireworks
     )
 
     fun areAllShapesDisabled(): Boolean =
@@ -499,6 +516,39 @@ fun SnowControlScreen(
     LaunchedEffect(showShapeColorProDialog) {
         if (showShapeColorProDialog) analytics.paywallViewed("shape_colors")
     }
+    LaunchedEffect(showHolidayProDialog) {
+        if (showHolidayProDialog) analytics.paywallViewed("holiday")
+    }
+
+    if (showHolidayProDialog) {
+        ProUnlockDialog(
+            priceText = priceText,
+            headline = paywallHeadline,
+            subheadline = paywallSubheadline,
+            ctaLabel = paywallCtaLabel,
+            onDismiss = { showHolidayProDialog = false },
+            onUnlockClick = {
+                onRequestPurchase("holiday")
+                showHolidayProDialog = false
+            },
+            onRestoreClick = {
+                showHolidayProDialog = false
+                billingManager.queryPurchases(origin = "holiday") { result ->
+                    Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
+                }
+            },
+            // Same 1-hour trial as the other paywalls.
+            adLoading = !rewardedReady,
+            onWatchAdClick = if (showAds && activity != null) {
+                {
+                    showHolidayProDialog = false
+                    watchAdForTrial("holiday")
+                }
+            } else null,
+            saleBadge = paywallSaleBadge,
+            originalPrice = paywallOriginalPrice
+        )
+    }
 
     if (showProDialog) {
         ProUnlockDialog(
@@ -524,7 +574,9 @@ fun SnowControlScreen(
                     showProDialog = false
                     watchAdForTrial("configuration")
                 }
-            } else null
+            } else null,
+            saleBadge = paywallSaleBadge,
+            originalPrice = paywallOriginalPrice
         )
     }
 
@@ -552,7 +604,9 @@ fun SnowControlScreen(
                     showPhysicsProDialog = false
                     watchAdForTrial("physics")
                 }
-            } else null
+            } else null,
+            saleBadge = paywallSaleBadge,
+            originalPrice = paywallOriginalPrice
         )
     }
 
@@ -580,7 +634,9 @@ fun SnowControlScreen(
                     showShapeColorProDialog = false
                     watchAdForTrial("shape_colors")
                 }
-            } else null
+            } else null,
+            saleBadge = paywallSaleBadge,
+            originalPrice = paywallOriginalPrice
         )
     }
 
@@ -858,6 +914,98 @@ fun SnowControlScreen(
                             Text(stringResource(R.string.permission_guide_button), fontWeight = FontWeight.Bold)
                         }
                     }
+                }
+            }
+
+            // Holiday Effects Card (Pro)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = iceSurfaceVariant,
+                border = BorderStroke(1.dp, Color(0xFF334155)),
+                tonalElevation = 2.dp
+            ) {
+                fun setHolidayEffect(enabled: Boolean, apply: (Boolean) -> Unit) {
+                    if (hasPro) {
+                        apply(enabled)
+                        sendUpdate()
+                    } else {
+                        showHolidayProDialog = true
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(R.string.holiday_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = iceOnSurfaceVariant
+                        )
+                        Text(
+                            text = stringResource(R.string.holiday_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF94A3B8)
+                        )
+                    }
+
+                    HolidayToggleRow(
+                        emoji = "💡",
+                        title = stringResource(R.string.holiday_lights_title),
+                        subtitle = stringResource(R.string.holiday_lights_subtitle),
+                        checked = hasPro && enableLightBorder,
+                        isPro = hasPro,
+                        accent = icePrimary,
+                        textColor = iceOnSurfaceVariant,
+                        onCheckedChange = { setHolidayEffect(it) { v -> enableLightBorder = v } }
+                    )
+                    HorizontalDivider(color = Color(0xFF334155))
+                    HolidayToggleRow(
+                        emoji = "⛄",
+                        title = stringResource(R.string.holiday_pile_title),
+                        subtitle = stringResource(R.string.holiday_pile_subtitle),
+                        checked = hasPro && enableSnowPile,
+                        isPro = hasPro,
+                        accent = icePrimary,
+                        textColor = iceOnSurfaceVariant,
+                        onCheckedChange = { setHolidayEffect(it) { v -> enableSnowPile = v } }
+                    )
+                    HorizontalDivider(color = Color(0xFF334155))
+                    HolidayToggleRow(
+                        emoji = "🛷",
+                        title = stringResource(R.string.holiday_sleigh_title),
+                        subtitle = stringResource(R.string.holiday_sleigh_subtitle),
+                        checked = hasPro && enableSantaSleigh,
+                        isPro = hasPro,
+                        accent = icePrimary,
+                        textColor = iceOnSurfaceVariant,
+                        onCheckedChange = { setHolidayEffect(it) { v -> enableSantaSleigh = v } }
+                    )
+                    HorizontalDivider(color = Color(0xFF334155))
+                    HolidayToggleRow(
+                        emoji = "🎁",
+                        title = stringResource(R.string.holiday_gifts_title),
+                        subtitle = stringResource(R.string.holiday_gifts_subtitle),
+                        checked = hasPro && enableFallingGifts,
+                        isPro = hasPro,
+                        accent = icePrimary,
+                        textColor = iceOnSurfaceVariant,
+                        onCheckedChange = { setHolidayEffect(it) { v -> enableFallingGifts = v } }
+                    )
+                    HorizontalDivider(color = Color(0xFF334155))
+                    HolidayToggleRow(
+                        emoji = "🎆",
+                        title = stringResource(R.string.holiday_fireworks_title),
+                        subtitle = stringResource(R.string.holiday_fireworks_subtitle),
+                        checked = hasPro && enableFireworks,
+                        isPro = hasPro,
+                        accent = icePrimary,
+                        textColor = iceOnSurfaceVariant,
+                        onCheckedChange = { setHolidayEffect(it) { v -> enableFireworks = v } }
+                    )
                 }
             }
 
@@ -1969,5 +2117,69 @@ fun GoogleScreensGuardCard(
                 )
             }
         }
+    }
+}
+
+/**
+ * One switch row in the Holiday Effects card. Free users see a PRO badge and the
+ * switch stays off; tapping it opens the paywall (handled by [onCheckedChange]).
+ */
+@Composable
+private fun HolidayToggleRow(
+    emoji: String,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    isPro: Boolean,
+    accent: Color,
+    textColor: Color,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(text = emoji, fontSize = 22.sp)
+            Column {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = textColor
+                    )
+                    if (!isPro) {
+                        Text(
+                            text = stringResource(R.string.pro_badge),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1E293B),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xFFFFC107))
+                                .padding(horizontal = 6.dp, vertical = 1.dp)
+                        )
+                    }
+                }
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+            }
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = accent
+            )
+        )
     }
 }

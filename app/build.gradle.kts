@@ -17,8 +17,8 @@ android {
         applicationId = "com.hoangbinhan.snowscreen"
         minSdk = 24
         targetSdk = 37
-        versionCode = 12
-        versionName = "1.10"
+        versionCode = 13
+        versionName = "1.11"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

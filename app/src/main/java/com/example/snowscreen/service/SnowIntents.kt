@@ -36,4 +36,9 @@ fun Intent.putSnowSettings(settings: SnowSettings) {
     putExtra(SnowService.EXTRA_COLOR_DUST, settings.colorDust)
     putExtra(SnowService.EXTRA_COLOR_NATURAL_SNOW, settings.colorNaturalSnow)
     putExtra(SnowService.EXTRA_WEATHER_MODE, settings.weatherMode.name)
+    putExtra(SnowService.EXTRA_LIGHT_BORDER, settings.enableLightBorder)
+    putExtra(SnowService.EXTRA_SNOW_PILE, settings.enableSnowPile)
+    putExtra(SnowService.EXTRA_SANTA_SLEIGH, settings.enableSantaSleigh)
+    putExtra(SnowService.EXTRA_FALLING_GIFTS, settings.enableFallingGifts)
+    putExtra(SnowService.EXTRA_FIREWORKS, settings.enableFireworks)
 }

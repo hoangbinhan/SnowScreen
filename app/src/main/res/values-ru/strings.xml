@@ -121,4 +121,22 @@
     <string name="notification_action_resume">Продолжить</string>
     <string name="notification_action_pause">Пауза</string>
     <string name="notification_action_stop">Стоп</string>
+
+    <!-- Holiday Effects (Pro) -->
+    <string name="holiday_title">Праздничные эффекты</string>
+    <string name="holiday_subtitle">Волшебство Рождества и Нового года поверх снега</string>
+    <string name="holiday_lights_title">Гирлянда</string>
+    <string name="holiday_lights_subtitle">Мигающие лампочки по краю экрана</string>
+    <string name="holiday_pile_title">Сугробы</string>
+    <string name="holiday_pile_subtitle">Снег копится внизу экрана</string>
+    <string name="holiday_sleigh_title">Сани Санты</string>
+    <string name="holiday_sleigh_subtitle">Санта время от времени пролетает сверху</string>
+    <string name="holiday_gifts_title">Падающие подарки</string>
+    <string name="holiday_gifts_subtitle">Подарки, колокольчики и леденцы падают вниз</string>
+    <string name="holiday_fireworks_title">Новогодний салют</string>
+    <string name="holiday_fireworks_subtitle">Салют и обратный отсчёт в полночь 31 декабря</string>
+    <string name="new_year_greeting">С Новым %1$d годом!</string>
+    <string name="pro_feature_holiday_lights">Гирлянда, сани Санты и падающие подарки</string>
+    <string name="pro_feature_fireworks">Новогодний салют с отсчётом до полуночи</string>
+    <string name="pro_feature_snow_pile">Снег, который копится внизу экрана</string>
 </resources>

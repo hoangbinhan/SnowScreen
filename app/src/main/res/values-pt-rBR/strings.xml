@@ -121,4 +121,22 @@
     <string name="notification_action_resume">Continuar</string>
     <string name="notification_action_pause">Pausar</string>
     <string name="notification_action_stop">Parar</string>
+
+    <!-- Holiday Effects (Pro) -->
+    <string name="holiday_title">Efeitos de festas</string>
+    <string name="holiday_subtitle">Magia de Natal e Ano Novo sobre a sua neve</string>
+    <string name="holiday_lights_title">Luzes de Natal</string>
+    <string name="holiday_lights_subtitle">Lâmpadas piscando na borda da tela</string>
+    <string name="holiday_pile_title">Neve acumulada</string>
+    <string name="holiday_pile_subtitle">A neve se acumula na parte de baixo da tela</string>
+    <string name="holiday_sleigh_title">Trenó do Papai Noel</string>
+    <string name="holiday_sleigh_subtitle">O Papai Noel cruza o topo de vez em quando</string>
+    <string name="holiday_gifts_title">Presentes caindo</string>
+    <string name="holiday_gifts_subtitle">Presentes, sinos e bengalas doces caem</string>
+    <string name="holiday_fireworks_title">Fogos de Ano Novo</string>
+    <string name="holiday_fireworks_subtitle">Fogos de artifício e contagem regressiva à meia-noite de 31/12</string>
+    <string name="new_year_greeting">Feliz Ano Novo %1$d!</string>
+    <string name="pro_feature_holiday_lights">Luzes de Natal, trenó do Papai Noel e presentes caindo</string>
+    <string name="pro_feature_fireworks">Fogos de Ano Novo com contagem regressiva à meia-noite</string>
+    <string name="pro_feature_snow_pile">Neve que se acumula na parte de baixo da tela</string>
 </resources>

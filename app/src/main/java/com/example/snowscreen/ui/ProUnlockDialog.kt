@@ -17,6 +17,7 @@ import com.hoangbinhan.snowscreen.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +29,8 @@ private val Ink = Color(0xFF0F172A)
 /**
  * @param onWatchAdClick null hides the "watch ad" option (Pro users / ads disabled).
  * @param adLoading true while the rewarded ad is still loading: option is shown but disabled.
+ * @param saleBadge holiday sale label from Remote Config (null hides it).
+ * @param originalPrice regular price shown struck through during a sale (null hides it).
  */
 @Composable
 fun ProUnlockDialog(
@@ -39,7 +42,9 @@ fun ProUnlockDialog(
     onUnlockClick: () -> Unit,
     onRestoreClick: () -> Unit,
     onWatchAdClick: (() -> Unit)? = null,
-    adLoading: Boolean = false
+    adLoading: Boolean = false,
+    saleBadge: String? = null,
+    originalPrice: String? = null
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -58,6 +63,9 @@ fun ProUnlockDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                // Animated preview of what Pro adds (lights, fireworks, gifts, snow pile)
+                HolidayPaywallPreview()
+
                 // Badge icon + short title on one row
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -98,6 +106,9 @@ fun ProUnlockDialog(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        ProFeatureRow(stringResource(R.string.pro_feature_holiday_lights))
+                        ProFeatureRow(stringResource(R.string.pro_feature_fireworks))
+                        ProFeatureRow(stringResource(R.string.pro_feature_snow_pile))
                         ProFeatureRow(stringResource(R.string.pro_feature_density))
                         ProFeatureRow(stringResource(R.string.pro_feature_speed))
                         ProFeatureRow(stringResource(R.string.pro_feature_wind))
@@ -109,6 +120,35 @@ fun ProUnlockDialog(
                 }
 
                 Spacer(modifier = Modifier.height(2.dp))
+
+                // Holiday sale, switched on from Remote Config while the Play price is lowered
+                if (saleBadge != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color(0xFFD62828)
+                        ) {
+                            Text(
+                                text = "🎁 $saleBadge",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                            )
+                        }
+                        if (originalPrice != null) {
+                            Text(
+                                text = originalPrice,
+                                color = Color(0xFF94A3B8),
+                                fontSize = 14.sp,
+                                textDecoration = TextDecoration.LineThrough
+                            )
+                        }
+                    }
+                }
 
                 // Primary action
                 Button(

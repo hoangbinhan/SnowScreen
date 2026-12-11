@@ -121,4 +121,22 @@
     <string name="notification_action_resume">Lanjutkan</string>
     <string name="notification_action_pause">Jeda</string>
     <string name="notification_action_stop">Hentikan</string>
+
+    <!-- Holiday Effects (Pro) -->
+    <string name="holiday_title">Efek Liburan</string>
+    <string name="holiday_subtitle">Keajaiban Natal dan Tahun Baru di atas saljumu</string>
+    <string name="holiday_lights_title">Lampu Natal</string>
+    <string name="holiday_lights_subtitle">Lampu berkelip di sekeliling tepi layar</string>
+    <string name="holiday_pile_title">Tumpukan salju</string>
+    <string name="holiday_pile_subtitle">Salju menumpuk di bagian bawah layar</string>
+    <string name="holiday_sleigh_title">Kereta luncur Sinterklas</string>
+    <string name="holiday_sleigh_subtitle">Sinterklas sesekali terbang melintas di atas</string>
+    <string name="holiday_gifts_title">Hadiah berjatuhan</string>
+    <string name="holiday_gifts_subtitle">Kado, lonceng, dan permen tongkat berjatuhan</string>
+    <string name="holiday_fireworks_title">Kembang api Tahun Baru</string>
+    <string name="holiday_fireworks_subtitle">Kembang api, plus hitung mundur tengah malam 31 Desember</string>
+    <string name="new_year_greeting">Selamat Tahun Baru %1$d!</string>
+    <string name="pro_feature_holiday_lights">Lampu Natal, kereta luncur Sinterklas &amp; hadiah berjatuhan</string>
+    <string name="pro_feature_fireworks">Kembang api Tahun Baru dengan hitung mundur tengah malam</string>
+    <string name="pro_feature_snow_pile">Salju yang menumpuk di bagian bawah layar</string>
 </resources>
