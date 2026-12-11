@@ -50,9 +50,6 @@ data class SnowSettings(
     val colorNaturalSnow: Int = DEFAULT_SHAPE_COLOR,
     val weatherMode: WeatherMode = WeatherMode.GENTLE
 ) {
-    /** The accelerometer is needed for tilt wind or for shake-to-storm. */
-    fun needsAccelerometer(): Boolean = sensorTiltEnabled || shakeForStorm
-
     fun colorForType(flakeType: Int): Int = ShapeColorCodec.normalizeOpaque(
         when (SnowShape.fromFlakeType(flakeType)) {
             SnowShape.DENDRITE -> colorDendrite
@@ -67,6 +64,9 @@ data class SnowSettings(
             null -> DEFAULT_SHAPE_COLOR
         }
     )
+
+    /** The accelerometer is needed for tilt wind or for shake-to-storm. */
+    fun needsAccelerometer(): Boolean = sensorTiltEnabled || shakeForStorm
 
     fun withShapeColor(flakeType: Int, argb: Int): SnowSettings {
         val normalized = ShapeColorCodec.normalizeOpaque(argb)
