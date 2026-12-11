@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Bagikan aplikasi</string>
+    <string name="share_app_chooser_title">Bagikan Snow Screen</string>
+    <string name="share_app_message">❄️ Salju turun di seluruh layar ponsel, bahkan di atas aplikasi lain! Coba Snow Screen: %1$s</string>
+</resources>

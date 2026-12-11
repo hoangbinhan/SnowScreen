@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Compartir la app</string>
+    <string name="share_app_chooser_title">Compartir Snow Screen</string>
+    <string name="share_app_message">❄️ ¡Nieve cayendo por toda la pantalla del móvil, incluso sobre otras apps! Prueba Snow Screen: %1$s</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">アプリをシェア</string>
+    <string name="share_app_chooser_title">Snow Screen をシェア</string>
+    <string name="share_app_message">❄️ スマホの画面いっぱいに雪が降る！他のアプリの上でも降ります。Snow Screen を試してみて：%1$s</string>
+</resources>

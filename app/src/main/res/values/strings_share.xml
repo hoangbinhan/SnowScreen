@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Share the app</string>
+    <string name="share_app_chooser_title">Share Snow Screen</string>
+    <string name="share_app_message">❄️ Snow falling over my whole phone screen, even on top of other apps! Try Snow Screen: %1$s</string>
+</resources>

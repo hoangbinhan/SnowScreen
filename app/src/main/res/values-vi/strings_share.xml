@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Chia sẻ ứng dụng</string>
+    <string name="share_app_chooser_title">Chia sẻ Snow Screen</string>
+    <string name="share_app_message">❄️ Tuyết rơi khắp màn hình điện thoại, kể cả khi đang dùng app khác! Thử Snow Screen nhé: %1$s</string>
+</resources>

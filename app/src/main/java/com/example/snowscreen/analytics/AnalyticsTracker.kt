@@ -51,6 +51,10 @@ class AnalyticsTracker(context: Context) {
     fun tileToggled(action: String) =
         log(EVENT_TILE_TOGGLED, bundle("action" to action))
 
+    /** Standard Firebase "share" event, so it shows up in the default reports. */
+    fun appShared(source: String) =
+        log(FirebaseAnalytics.Event.SHARE, bundle(FirebaseAnalytics.Param.METHOD to source, FirebaseAnalytics.Param.CONTENT_TYPE to "app_link"))
+
     private fun log(name: String, params: Bundle) {
         firebase.logEvent(name, params)
     }

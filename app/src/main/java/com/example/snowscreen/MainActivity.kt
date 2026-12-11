@@ -77,6 +77,8 @@ import com.hoangbinhan.snowscreen.service.putSnowSettings
 import com.hoangbinhan.snowscreen.onboarding.OemHints
 import androidx.compose.ui.res.stringResource
 import com.hoangbinhan.snowscreen.review.ReviewPrompter
+import com.hoangbinhan.snowscreen.share.AppSharer
+import com.hoangbinhan.snowscreen.share.ShareGlyph
 import com.hoangbinhan.snowscreen.service.SnowService
 import com.hoangbinhan.snowscreen.service.guard.UsageAccessHelper
 import com.hoangbinhan.snowscreen.ui.ProUnlockDialog
@@ -277,6 +279,7 @@ fun SnowControlScreen(
     // Resolved here, not inside click lambdas, so lint allows the lookup in composable scope.
     val adUnavailableText = stringResource(R.string.ad_unavailable)
     val rateDescription = stringResource(R.string.rate_app_description)
+    val shareDescription = stringResource(R.string.share_app_description)
     val shapeToastText = stringResource(R.string.toast_turn_on_shape)
     val adsReady by adManager.adsReady.collectAsState()
     val privacyOptionsRequired by adManager.privacyOptionsRequired.collectAsState()
@@ -621,6 +624,24 @@ fun SnowControlScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // "Share app" button: opens the share sheet with an invite message + Play link.
+                    val shareColor = Color(0xFF80D8FF)
+                    Surface(
+                        onClick = {
+                            analytics.appShared("header")
+                            AppSharer.share(context)
+                        },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .semantics { contentDescription = shareDescription },
+                        shape = CircleShape,
+                        color = shareColor.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, shareColor.copy(alpha = 0.5f))
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            ShareGlyph(color = shareColor, modifier = Modifier.size(18.dp))
+                        }
+                    }
                     // Manual "Rate app" button: always available, opens the Play Store listing.
                     val rateColor = Color(0xFFFFD54F)
                     Surface(
