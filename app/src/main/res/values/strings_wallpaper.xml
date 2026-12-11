@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live wallpaper -->
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Falling snow on your home and lock screen.</string>
+    <string name="wallpaper_title">🖼️ Live wallpaper</string>
+    <string name="wallpaper_subtitle_free">Snow on your home and lock screen, even with the overlay off. Pro adds your shapes, colors and 3D.</string>
+    <string name="wallpaper_subtitle_pro">Snow on your home and lock screen, even with the overlay off, with your Pro shapes, colors and 3D.</string>
+    <string name="wallpaper_set_button">Set snow wallpaper</string>
+    <string name="wallpaper_pick_photo">Choose background photo</string>
+    <string name="wallpaper_use_night_sky">Use night sky</string>
+    <string name="wallpaper_photo_saved">Background photo saved</string>
+    <string name="wallpaper_photo_failed">Couldn\'t open that photo</string>
+    <string name="wallpaper_unavailable">Your phone doesn\'t offer live wallpapers</string>
+</resources>

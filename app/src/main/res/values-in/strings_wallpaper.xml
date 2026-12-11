@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live wallpaper -->
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Salju turun di layar utama dan layar kunci.</string>
+    <string name="wallpaper_title">🖼️ Wallpaper hidup</string>
+    <string name="wallpaper_subtitle_free">Salju di layar utama dan layar kunci, meski overlay mati. Pro menambah bentuk, warna, dan 3D pilihanmu.</string>
+    <string name="wallpaper_subtitle_pro">Salju di layar utama dan layar kunci, meski overlay mati, dengan bentuk, warna, dan 3D Pro-mu.</string>
+    <string name="wallpaper_set_button">Pasang wallpaper salju</string>
+    <string name="wallpaper_pick_photo">Pilih foto latar</string>
+    <string name="wallpaper_use_night_sky">Pakai langit malam</string>
+    <string name="wallpaper_photo_saved">Foto latar disimpan</string>
+    <string name="wallpaper_photo_failed">Foto itu tidak bisa dibuka</string>
+    <string name="wallpaper_unavailable">Ponselmu tidak mendukung wallpaper hidup</string>
+</resources>

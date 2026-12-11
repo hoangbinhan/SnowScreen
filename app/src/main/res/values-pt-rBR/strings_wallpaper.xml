@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live wallpaper -->
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Neve caindo na tela inicial e na tela de bloqueio.</string>
+    <string name="wallpaper_title">🖼️ Papel de parede animado</string>
+    <string name="wallpaper_subtitle_free">Neve na tela inicial e na de bloqueio, mesmo com a sobreposição desligada. O Pro adiciona suas formas, cores e 3D.</string>
+    <string name="wallpaper_subtitle_pro">Neve na tela inicial e na de bloqueio, mesmo com a sobreposição desligada, com suas formas, cores e 3D do Pro.</string>
+    <string name="wallpaper_set_button">Usar papel de parede de neve</string>
+    <string name="wallpaper_pick_photo">Escolher foto de fundo</string>
+    <string name="wallpaper_use_night_sky">Usar céu noturno</string>
+    <string name="wallpaper_photo_saved">Foto de fundo salva</string>
+    <string name="wallpaper_photo_failed">Não foi possível abrir essa foto</string>
+    <string name="wallpaper_unavailable">Seu celular não oferece papéis de parede animados</string>
+</resources>
