@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen layout -->
+    <string name="home_status_on">Snow is falling</string>
+    <string name="home_status_off">Snow is off</string>
+    <string name="home_status_paused">Snow is paused</string>
+    <string name="home_tap_to_start">Tap to start the snow</string>
+    <string name="home_tap_to_stop">Tap to stop the snow</string>
+    <string name="home_shapes_hint">Tap a shape to turn it on or off. Tap its dot to change the color (Pro).</string>
+    <string name="home_advanced_title">Advanced settings</string>
+    <string name="home_advanced_subtitle">Physics, amount, speed, size and wind</string>
+    <string name="home_sliders_locked">Unlock with Pro, or watch a short ad to try them.</string>
+</resources>

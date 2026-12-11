@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen layout -->
+    <string name="home_status_on">Идёт снег</string>
+    <string name="home_status_off">Снег выключен</string>
+    <string name="home_status_paused">Снег на паузе</string>
+    <string name="home_tap_to_start">Нажмите, чтобы включить снег</string>
+    <string name="home_tap_to_stop">Нажмите, чтобы выключить снег</string>
+    <string name="home_shapes_hint">Нажмите на форму, чтобы включить или выключить её. Нажмите на точку, чтобы сменить цвет (Pro).</string>
+    <string name="home_advanced_title">Расширенные настройки</string>
+    <string name="home_advanced_subtitle">Физика, количество, скорость, размер и ветер</string>
+    <string name="home_sliders_locked">Откройте с Pro или посмотрите короткую рекламу, чтобы попробовать.</string>
+</resources>

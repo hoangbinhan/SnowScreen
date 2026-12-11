@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen layout -->
+    <string name="home_status_on">Salju sedang turun</string>
+    <string name="home_status_off">Salju mati</string>
+    <string name="home_status_paused">Salju dijeda</string>
+    <string name="home_tap_to_start">Ketuk untuk menyalakan salju</string>
+    <string name="home_tap_to_stop">Ketuk untuk menghentikan salju</string>
+    <string name="home_shapes_hint">Ketuk bentuk untuk menyalakan atau mematikannya. Ketuk titiknya untuk mengganti warna (Pro).</string>
+    <string name="home_advanced_title">Pengaturan lanjutan</string>
+    <string name="home_advanced_subtitle">Fisika, jumlah, kecepatan, ukuran, dan angin</string>
+    <string name="home_sliders_locked">Buka dengan Pro, atau tonton iklan singkat untuk mencobanya.</string>
+</resources>

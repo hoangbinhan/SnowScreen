@@ -3,7 +3,7 @@
     <!-- Live wallpaper -->
     <string name="wallpaper_label">Snow Screen</string>
     <string name="wallpaper_description">Падающий снег на главном экране и экране блокировки.</string>
-    <string name="wallpaper_title">🖼️ Живые обои</string>
+    <string name="wallpaper_title">Живые обои</string>
     <string name="wallpaper_subtitle_free">Снег на главном экране и экране блокировки, даже без наложения. В Pro — ваши формы, цвета и 3D.</string>
     <string name="wallpaper_subtitle_pro">Снег на главном экране и экране блокировки, даже без наложения, с вашими формами, цветами и 3D из Pro.</string>
     <string name="wallpaper_set_button">Установить снежные обои</string>

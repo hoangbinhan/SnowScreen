@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen layout -->
+    <string name="home_status_on">Tuyết đang rơi</string>
+    <string name="home_status_off">Tuyết đang tắt</string>
+    <string name="home_status_paused">Tuyết đang tạm dừng</string>
+    <string name="home_tap_to_start">Chạm để bật tuyết</string>
+    <string name="home_tap_to_stop">Chạm để tắt tuyết</string>
+    <string name="home_shapes_hint">Chạm vào hình để bật hoặc tắt. Chạm chấm màu để đổi màu (Pro).</string>
+    <string name="home_advanced_title">Cài đặt nâng cao</string>
+    <string name="home_advanced_subtitle">Vật lý, lượng tuyết, tốc độ, kích thước và gió</string>
+    <string name="home_sliders_locked">Mở khóa bằng Pro, hoặc xem một quảng cáo ngắn để dùng thử.</string>
+</resources>
