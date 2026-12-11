@@ -305,6 +305,7 @@ fun SnowControlScreen(
     var size by remember { mutableStateOf(saved.sizeMultiplier) }
     var wind by remember { mutableStateOf(saved.wind) }
     var tiltEnabled by remember { mutableStateOf(saved.sensorTiltEnabled) }
+    var shakeForStorm by remember { mutableStateOf(saved.shakeForStorm) }
     var gustsEnabled by remember { mutableStateOf(saved.randomWindGusts) }
     var enable3dSnow by remember { mutableStateOf(saved.enable3dSnow) }
     var enableNaturalClassic by remember { mutableStateOf(saved.enableNaturalClassic) }
@@ -361,6 +362,7 @@ fun SnowControlScreen(
         sizeMultiplier = size,
         wind = wind,
         sensorTiltEnabled = tiltEnabled,
+        shakeForStorm = shakeForStorm,
         randomWindGusts = gustsEnabled,
         enable3dSnow = enable3dSnow,
         enableNaturalClassic = enableNaturalClassic,
@@ -1071,6 +1073,38 @@ fun SnowControlScreen(
                         fontWeight = FontWeight.Bold,
                         color = iceOnSurfaceVariant
                     )
+
+                    // Shake for a snowstorm (free, no Pro gate)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(text = "🌨️", fontSize = 22.sp)
+                            Column {
+                                Text(stringResource(R.string.shake_storm_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
+                                Text(stringResource(R.string.shake_storm_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                            }
+                        }
+                        Switch(
+                            checked = shakeForStorm,
+                            onCheckedChange = { enabled ->
+                                shakeForStorm = enabled
+                                sendUpdate()
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = icePrimary
+                            )
+                        )
+                    }
+
+                    HorizontalDivider(color = Color(0xFF334155))
 
                     // Sensor Tilt Toggle
                     Row(

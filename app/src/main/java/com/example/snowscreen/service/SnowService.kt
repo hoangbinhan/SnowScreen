@@ -43,6 +43,7 @@ class SnowService : Service(), SensorEventListener {
 
     private var sensorManager: SensorManager? = null
     private var accelerometer: Sensor? = null
+    private val shakeDetector = ShakeDetector()
     private var keyguardManager: KeyguardManager? = null
     private var powerManager: PowerManager? = null
     private var foregroundMonitor: ForegroundScreenMonitor? = null
@@ -84,6 +85,7 @@ class SnowService : Service(), SensorEventListener {
         const val EXTRA_3D_SNOW = "EXTRA_3D_SNOW"
         const val EXTRA_NATURAL_CLASSIC = "EXTRA_NATURAL_CLASSIC"
         const val EXTRA_GOOGLE_GUARD = "EXTRA_GOOGLE_GUARD"
+        const val EXTRA_SHAKE_STORM = "EXTRA_SHAKE_STORM"
         const val EXTRA_DENDRITE = "EXTRA_DENDRITE"
         const val EXTRA_HEXAGON = "EXTRA_HEXAGON"
         const val EXTRA_STAR = "EXTRA_STAR"
@@ -233,7 +235,7 @@ class SnowService : Service(), SensorEventListener {
         }
         snowView?.setScreenOn(true)
         unregisterSensor()
-        if (currentSettings.sensorTiltEnabled) {
+        if (currentSettings.needsAccelerometer()) {
             registerSensor()
         }
     }
@@ -276,16 +278,16 @@ class SnowService : Service(), SensorEventListener {
             ACTION_BILLING_GUARD_START -> if (isRunning) setBillingGuarded(true)
             ACTION_BILLING_GUARD_END -> if (isRunning) setBillingGuarded(false)
             ACTION_UPDATE -> {
-                val wasTiltEnabled = currentSettings.sensorTiltEnabled
+                val neededSensor = currentSettings.needsAccelerometer()
                 currentSettings = applyIntentExtras(intent, currentSettings)
                 snowView?.updateSettings(currentSettings)
                 if (isRunning) {
                     updateGuardMonitoring(syncImmediate = true)
                 }
 
-                if (currentSettings.sensorTiltEnabled && !wasTiltEnabled) {
+                if (currentSettings.needsAccelerometer() && !neededSensor) {
                     registerSensor()
-                } else if (!currentSettings.sensorTiltEnabled && wasTiltEnabled) {
+                } else if (!currentSettings.needsAccelerometer() && neededSensor) {
                     unregisterSensor()
                 }
             }
@@ -297,7 +299,7 @@ class SnowService : Service(), SensorEventListener {
                     isRunning = true
                     startForegroundServiceWithNotification()
                     showSnowOverlay()
-                    if (currentSettings.sensorTiltEnabled) {
+                    if (currentSettings.needsAccelerometer()) {
                         registerSensor()
                     }
                 } else {
@@ -367,12 +369,19 @@ class SnowService : Service(), SensorEventListener {
 
     private fun unregisterSensor() {
         sensorManager?.unregisterListener(this)
+        shakeDetector.reset()
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
         if (event?.sensor?.type == Sensor.TYPE_ACCELEROMETER) {
             val tiltX = event.values[0]
             snowView?.updateTilt(tiltX)
+            if (currentSettings.shakeForStorm && !isPaused && !isAnyGuardActive) {
+                val nowMs = event.timestamp / 1_000_000L
+                if (shakeDetector.onAcceleration(event.values[0], event.values[1], event.values[2], nowMs)) {
+                    snowView?.triggerStorm()
+                }
+            }
         }
     }
 
@@ -462,6 +471,7 @@ class SnowService : Service(), SensorEventListener {
             enable3dSnow = intent.getBooleanExtra(EXTRA_3D_SNOW, base.enable3dSnow),
             enableNaturalClassic = intent.getBooleanExtra(EXTRA_NATURAL_CLASSIC, base.enableNaturalClassic),
             googleGuardEnabled = intent.getBooleanExtra(EXTRA_GOOGLE_GUARD, base.googleGuardEnabled),
+            shakeForStorm = intent.getBooleanExtra(EXTRA_SHAKE_STORM, base.shakeForStorm),
             enableDendrite = intent.getBooleanExtra(EXTRA_DENDRITE, base.enableDendrite),
             enableHexagon = intent.getBooleanExtra(EXTRA_HEXAGON, base.enableHexagon),
             enableStar = intent.getBooleanExtra(EXTRA_STAR, base.enableStar),

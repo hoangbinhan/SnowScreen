@@ -17,6 +17,7 @@ fun Intent.putSnowSettings(settings: SnowSettings) {
     putExtra(SnowService.EXTRA_3D_SNOW, settings.enable3dSnow)
     putExtra(SnowService.EXTRA_NATURAL_CLASSIC, settings.enableNaturalClassic)
     putExtra(SnowService.EXTRA_GOOGLE_GUARD, settings.googleGuardEnabled)
+    putExtra(SnowService.EXTRA_SHAKE_STORM, settings.shakeForStorm)
     putExtra(SnowService.EXTRA_DENDRITE, settings.enableDendrite)
     putExtra(SnowService.EXTRA_HEXAGON, settings.enableHexagon)
     putExtra(SnowService.EXTRA_STAR, settings.enableStar)

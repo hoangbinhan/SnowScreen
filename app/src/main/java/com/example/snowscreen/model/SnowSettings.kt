@@ -26,6 +26,8 @@ data class SnowSettings(
     val enable3dSnow: Boolean = false,
     val enableNaturalClassic: Boolean = false,
     val googleGuardEnabled: Boolean = true,
+    // Shake the phone for a short snowstorm (free feature)
+    val shakeForStorm: Boolean = true,
     // 8 Snowflake shape toggles
     val enableDendrite: Boolean = true, // Type 0
     val enableHexagon: Boolean = true,  // Type 1
@@ -62,6 +64,9 @@ data class SnowSettings(
             null -> DEFAULT_SHAPE_COLOR
         }
     )
+
+    /** The accelerometer is needed for tilt wind or for shake-to-storm. */
+    fun needsAccelerometer(): Boolean = sensorTiltEnabled || shakeForStorm
 
     fun withShapeColor(flakeType: Int, argb: Int): SnowSettings {
         val normalized = ShapeColorCodec.normalizeOpaque(argb)
