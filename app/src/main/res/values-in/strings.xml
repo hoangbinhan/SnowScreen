@@ -71,6 +71,8 @@
     <string name="tilt_subtitle">Miringkan ponsel untuk menghembuskan salju ke samping</string>
     <string name="gusts_title">Hembusan angin acak</string>
     <string name="gusts_subtitle">Hembusan angin berkala yang menerbangkan salju</string>
+    <string name="physics_natural_classic_title">Kristal salju alami</string>
+    <string name="physics_natural_classic_subtitle">Tekstur kristal organik &amp; gerak angin alami</string>
     <string name="physics_3d_title">Efek Kristal 3D</string>
     <string name="physics_3d_subtitle">Putaran ruang &amp; kilau es halus</string>
     <string name="unlock_physics">🔒 Buka kunci Fisika</string>

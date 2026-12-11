@@ -71,6 +71,8 @@
     <string name="tilt_subtitle">スマホを傾けて雪を横に吹き飛ばします</string>
     <string name="gusts_title">ランダムな突風</string>
     <string name="gusts_subtitle">周期的な突風で雪を舞い上げます</string>
+    <string name="physics_natural_classic_title">自然な雪の結晶</string>
+    <string name="physics_natural_classic_subtitle">柔らかな結晶テクスチャと自然な風の流れ</string>
     <string name="physics_3d_title">3D結晶エフェクト</string>
     <string name="physics_3d_subtitle">立体的な傾きと繊細なきらめき</string>
     <string name="unlock_physics">🔒 物理設定をアンロック</string>

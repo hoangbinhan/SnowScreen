@@ -71,6 +71,8 @@
     <string name="tilt_subtitle">Nghiêng điện thoại để thổi tuyết sang ngang</string>
     <string name="gusts_title">Gió giật ngẫu nhiên</string>
     <string name="gusts_subtitle">Những cơn gió giật định kỳ thổi tuyết</string>
+    <string name="physics_natural_classic_title">Tinh thể tuyết tự nhiên</string>
+    <string name="physics_natural_classic_subtitle">Bông tuyết mềm tự nhiên &amp; chuyển động gió xoáy</string>
     <string name="physics_3d_title">Hiệu ứng tuyết 3D</string>
     <string name="physics_3d_subtitle">Xoay nghiêng không gian &amp; lấp lánh dịu</string>
     <string name="unlock_physics">🔒 Mở khóa Vật lý</string>

@@ -110,8 +110,22 @@ class SnowConfigMapperTest {
     }
 
     @Test
-    fun classicConfig_nullWhenAllDisabledAndBalancedWithNaturalSnowfall() {
-        val noClassic = SnowConfigMapper.map(allClassicOffSettings().copy(enableNaturalSnow = true))
+    fun classicConfig_nullByDefaultAndActiveOnlyWhenNaturalClassicEnabled() {
+        val defaultClassic = SnowConfigMapper.map(
+            allClassicOffSettings().copy(
+                flakeCount = 180,
+                enableDendrite = true,
+                enableDust = true,
+                enableNaturalSnow = false,
+                weatherMode = WeatherMode.MAGICAL
+            )
+        )
+        assertEquals(180, defaultClassic.classicCount)
+        assertNull(defaultClassic.classicConfig)
+
+        val noClassic = SnowConfigMapper.map(
+            allClassicOffSettings().copy(enableNaturalSnow = true, enableNaturalClassic = true)
+        )
         assertNull(noClassic.classicConfig)
 
         val pureClassic = SnowConfigMapper.map(
@@ -120,6 +134,7 @@ class SnowConfigMapperTest {
                 enableDendrite = true,
                 enableDust = true,
                 enableNaturalSnow = false,
+                enableNaturalClassic = true,
                 weatherMode = WeatherMode.MAGICAL
             )
         )
@@ -129,10 +144,13 @@ class SnowConfigMapperTest {
                 enableDendrite = true,
                 enableDust = true,
                 enableNaturalSnow = true,
+                enableNaturalClassic = true,
                 weatherMode = WeatherMode.MAGICAL
             )
         )
 
+        assertEquals(0, pureClassic.classicCount)
+        assertEquals(0, mixed.classicCount)
         assertNotNull(pureClassic.classicConfig)
         assertNotNull(mixed.classicConfig)
         assertEquals(pureClassic.classicConfig!!.density * 0.50f, mixed.classicConfig!!.density, 0.001f)

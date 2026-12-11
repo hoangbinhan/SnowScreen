@@ -71,6 +71,8 @@
     <string name="tilt_subtitle">Inclina el teléfono para empujar la nieve hacia los lados</string>
     <string name="gusts_title">Ráfagas aleatorias</string>
     <string name="gusts_subtitle">Ráfagas periódicas que mueven la nieve</string>
+    <string name="physics_natural_classic_title">Cristales de nieve naturales</string>
+    <string name="physics_natural_classic_subtitle">Texturas orgánicas y movimiento natural del viento</string>
     <string name="physics_3d_title">Efecto de cristal 3D</string>
     <string name="physics_3d_subtitle">Giro espacial y brillo helado sutil</string>
     <string name="unlock_physics">🔒 Desbloquear física</string>

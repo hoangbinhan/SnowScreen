@@ -11,6 +11,7 @@ class SnowSettingsTest {
     fun defaults_allShapesUseSnowWhiteAndNoCustomColorsReported() {
         val settings = SnowSettings()
         assertFalse(settings.enable3dSnow)
+        assertFalse(settings.enableNaturalClassic)
         assertTrue(settings.googleGuardEnabled)
         assertFalse(settings.hasCustomShapeColors())
         for (shape in SnowShape.entries) {

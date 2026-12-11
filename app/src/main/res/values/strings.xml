@@ -74,6 +74,8 @@
     <string name="tilt_subtitle">Tilt phone to blow snow sideways</string>
     <string name="gusts_title">Random Wind Gusts</string>
     <string name="gusts_subtitle">Periodic gusts blowing snow dynamically</string>
+    <string name="physics_natural_classic_title">Natural Crystal Flakes</string>
+    <string name="physics_natural_classic_subtitle">Organic crystal textures &amp; natural wind swirl</string>
     <string name="physics_3d_title">3D Crystal Effect</string>
     <string name="physics_3d_subtitle">Spatial tumbling &amp; subtle icy shimmer</string>
     <string name="unlock_physics">🔒 Unlock Physics</string>

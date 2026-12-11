@@ -68,6 +68,7 @@ class SnowService : Service(), SensorEventListener {
         const val EXTRA_TILT_ENABLED = "EXTRA_TILT_ENABLED"
         const val EXTRA_GUSTS_ENABLED = "EXTRA_GUSTS_ENABLED"
         const val EXTRA_3D_SNOW = "EXTRA_3D_SNOW"
+        const val EXTRA_NATURAL_CLASSIC = "EXTRA_NATURAL_CLASSIC"
         const val EXTRA_GOOGLE_GUARD = "EXTRA_GOOGLE_GUARD"
         const val EXTRA_DENDRITE = "EXTRA_DENDRITE"
         const val EXTRA_HEXAGON = "EXTRA_HEXAGON"
@@ -360,6 +361,7 @@ class SnowService : Service(), SensorEventListener {
             sensorTiltEnabled = intent.getBooleanExtra(EXTRA_TILT_ENABLED, base.sensorTiltEnabled),
             randomWindGusts = intent.getBooleanExtra(EXTRA_GUSTS_ENABLED, base.randomWindGusts),
             enable3dSnow = intent.getBooleanExtra(EXTRA_3D_SNOW, base.enable3dSnow),
+            enableNaturalClassic = intent.getBooleanExtra(EXTRA_NATURAL_CLASSIC, base.enableNaturalClassic),
             googleGuardEnabled = intent.getBooleanExtra(EXTRA_GOOGLE_GUARD, base.googleGuardEnabled),
             enableDendrite = intent.getBooleanExtra(EXTRA_DENDRITE, base.enableDendrite),
             enableHexagon = intent.getBooleanExtra(EXTRA_HEXAGON, base.enableHexagon),
@@ -392,8 +394,12 @@ class SnowService : Service(), SensorEventListener {
         return if (isPro) {
             this
         } else {
-            copy(sensorTiltEnabled = false, randomWindGusts = false, enable3dSnow = false)
-                .withAllShapeColors(SnowSettings.DEFAULT_SHAPE_COLOR)
+            copy(
+                sensorTiltEnabled = false,
+                randomWindGusts = false,
+                enable3dSnow = false,
+                enableNaturalClassic = false
+            ).withAllShapeColors(SnowSettings.DEFAULT_SHAPE_COLOR)
         }
     }
 

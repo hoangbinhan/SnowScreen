@@ -71,6 +71,8 @@
     <string name="tilt_subtitle">Incline o celular para soprar a neve para os lados</string>
     <string name="gusts_title">Rajadas aleatórias</string>
     <string name="gusts_subtitle">Rajadas periódicas que sopram a neve</string>
+    <string name="physics_natural_classic_title">Cristais de neve naturais</string>
+    <string name="physics_natural_classic_subtitle">Texturas orgânicas e movimento natural do vento</string>
     <string name="physics_3d_title">Efeito Cristal 3D</string>
     <string name="physics_3d_subtitle">Inclinação espacial e brilho suave</string>
     <string name="unlock_physics">🔒 Desbloquear física</string>

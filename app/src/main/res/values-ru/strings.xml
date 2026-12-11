@@ -71,6 +71,8 @@
     <string name="tilt_subtitle">Наклоняйте телефон, чтобы сдувать снег в стороны</string>
     <string name="gusts_title">Случайные порывы ветра</string>
     <string name="gusts_subtitle">Периодические порывы, которые носят снег</string>
+    <string name="physics_natural_classic_title">Естественные кристаллы снега</string>
+    <string name="physics_natural_classic_subtitle">Мягкие текстуры кристаллов и плавный поток ветра</string>
     <string name="physics_3d_title">3D-эффект кристаллов</string>
     <string name="physics_3d_subtitle">Плавный 3D-наклон и мягкое сияние</string>
     <string name="unlock_physics">🔒 Открыть физику</string>

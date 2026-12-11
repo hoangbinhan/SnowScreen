@@ -294,6 +294,7 @@ fun SnowControlScreen(
     var tiltEnabled by remember { mutableStateOf(saved.sensorTiltEnabled) }
     var gustsEnabled by remember { mutableStateOf(saved.randomWindGusts) }
     var enable3dSnow by remember { mutableStateOf(saved.enable3dSnow) }
+    var enableNaturalClassic by remember { mutableStateOf(saved.enableNaturalClassic) }
     var googleGuardEnabled by remember { mutableStateOf(saved.googleGuardEnabled) }
 
     // 8 Snowflake shape states
@@ -349,6 +350,7 @@ fun SnowControlScreen(
         sensorTiltEnabled = tiltEnabled,
         randomWindGusts = gustsEnabled,
         enable3dSnow = enable3dSnow,
+        enableNaturalClassic = enableNaturalClassic,
         googleGuardEnabled = googleGuardEnabled,
         enableDendrite = enableDendrite,
         enableHexagon = enableHexagon,
@@ -1109,7 +1111,39 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
-                    // 3D Crystal Effect Toggle (Pro-only, defaults to free 2D)
+                    // Natural Crystal Flakes Toggle (Pro-only, defaults to original classic OFF)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(text = "❄️", fontSize = 22.sp)
+                            Column {
+                                Text(stringResource(R.string.physics_natural_classic_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
+                                Text(stringResource(R.string.physics_natural_classic_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                            }
+                        }
+                        Switch(
+                            checked = isPro && enableNaturalClassic,
+                            onCheckedChange = {
+                                enableNaturalClassic = it
+                                sendUpdate()
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = icePrimary
+                            )
+                        )
+                    }
+
+                    HorizontalDivider(color = Color(0xFF334155))
+
+                    // 3D Crystal Effect Toggle (Pro-only, requires Natural Crystal Flakes)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1122,12 +1156,22 @@ fun SnowControlScreen(
                         ) {
                             Text(text = "✨", fontSize = 22.sp)
                             Column {
-                                Text(stringResource(R.string.physics_3d_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
-                                Text(stringResource(R.string.physics_3d_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                                Text(
+                                    stringResource(R.string.physics_3d_title),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (enableNaturalClassic) iceOnSurfaceVariant else Color(0xFF64748B)
+                                )
+                                Text(
+                                    stringResource(R.string.physics_3d_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (enableNaturalClassic) Color(0xFF94A3B8) else Color(0xFF475569)
+                                )
                             }
                         }
                         Switch(
-                            checked = isPro && enable3dSnow,
+                            checked = isPro && enableNaturalClassic && enable3dSnow,
+                            enabled = enableNaturalClassic,
                             onCheckedChange = {
                                 enable3dSnow = it
                                 sendUpdate()

@@ -43,9 +43,10 @@ object SnowConfigMapper {
     fun map(settings: SnowSettings, tiltWind: Float = 0f): MappedSnowConfigs {
         val hasClassic = hasClassicShapesEnabled(settings)
         val hasNatural = settings.enableNaturalSnow
+        val useNaturalClassic = hasClassic && settings.enableNaturalClassic
 
         val classicCount = when {
-            !hasClassic -> 0
+            !hasClassic || useNaturalClassic -> 0
             hasNatural -> (settings.flakeCount * 0.5f).roundToInt().coerceAtLeast(1)
             else -> settings.flakeCount.coerceAtLeast(0)
         }
@@ -123,7 +124,7 @@ object SnowConfigMapper {
             )
         }
 
-        val classicConfig = if (!hasClassic) {
+        val classicConfig = if (!useNaturalClassic) {
             null
         } else {
             val baseClassicDensity = lerp(1.0f, 7.0f, intensityNorm)
