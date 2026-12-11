@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Seasonal themes (Pro): what falls instead of snow -->
+    <string name="theme_title">🌸 季節のテーマ</string>
+    <string name="theme_subtitle">雪の代わりに花びらやハートが舞います。</string>
+    <string name="theme_snow">❄️ 雪</string>
+    <string name="theme_tet">🌼 テトの花</string>
+    <string name="theme_valentine">💕 バレンタイン</string>
+    <string name="theme_sakura">🌸 桜</string>
+</resources>

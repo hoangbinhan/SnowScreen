@@ -70,6 +70,7 @@ import com.hoangbinhan.snowscreen.remoteconfig.RemoteConfigRepository
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.SnowShape
+import com.hoangbinhan.snowscreen.model.SeasonTheme
 import com.hoangbinhan.snowscreen.model.WeatherMode
 import com.hoangbinhan.snowscreen.onboarding.Oem
 import com.hoangbinhan.snowscreen.service.EXTRA_SHOW_GUIDE
@@ -320,6 +321,7 @@ fun SnowControlScreen(
     var enableCross by remember { mutableStateOf(saved.enableCross) }
     var enableDust by remember { mutableStateOf(saved.enableDust) }
     var enableNaturalSnow by remember { mutableStateOf(saved.enableNaturalSnow) }
+    var seasonTheme by remember { mutableStateOf(saved.seasonTheme) }
     var shapeColors by remember {
         mutableStateOf(
             SnowShape.entries.associate { it.flakeType to saved.colorForType(it.flakeType) }
@@ -374,6 +376,7 @@ fun SnowControlScreen(
         enableCross = enableCross,
         enableDust = enableDust,
         enableNaturalSnow = enableNaturalSnow,
+        seasonTheme = seasonTheme,
         colorDendrite = shapeColors[SnowShape.DENDRITE.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
         colorHexagon = shapeColors[SnowShape.HEXAGON.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
         colorStar = shapeColors[SnowShape.STAR.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
@@ -832,6 +835,103 @@ fun SnowControlScreen(
                                     labelColor = iceOnSurfaceVariant
                                 )
                             )
+                        }
+                    }
+                }
+            }
+
+            // Seasonal themes (Pro): blossoms, hearts or sakura fall instead of the snow.
+            var showThemeProDialog by remember { mutableStateOf(false) }
+            LaunchedEffect(showThemeProDialog) {
+                if (showThemeProDialog) analytics.paywallViewed("themes")
+            }
+            if (showThemeProDialog) {
+                ProUnlockDialog(
+                    priceText = priceText,
+                    headline = paywallHeadline,
+                    subheadline = paywallSubheadline,
+                    ctaLabel = paywallCtaLabel,
+                    onDismiss = { showThemeProDialog = false },
+                    onUnlockClick = {
+                        onRequestPurchase("themes")
+                        showThemeProDialog = false
+                    },
+                    onRestoreClick = {
+                        showThemeProDialog = false
+                        billingManager.queryPurchases(origin = "themes") { result ->
+                            Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    onWatchAdClick = null
+                )
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = iceSurfaceVariant,
+                border = BorderStroke(1.dp, Color(0xFF334155)),
+                tonalElevation = 2.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.theme_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = iceOnSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (!isPro) {
+                            Text(
+                                text = "PRO",
+                                color = Color(0xFFFFD54F),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.theme_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF94A3B8)
+                    )
+                    val themeOptions = listOf(
+                        SeasonTheme.SNOW to stringResource(R.string.theme_snow),
+                        SeasonTheme.TET_BLOSSOM to stringResource(R.string.theme_tet),
+                        SeasonTheme.VALENTINE to stringResource(R.string.theme_valentine),
+                        SeasonTheme.SAKURA to stringResource(R.string.theme_sakura)
+                    )
+                    themeOptions.chunked(2).forEach { rowOptions ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowOptions.forEach { (theme, label) ->
+                                FilterChip(
+                                    selected = seasonTheme == theme,
+                                    onClick = {
+                                        if (theme == SeasonTheme.SNOW || isPro) {
+                                            seasonTheme = theme
+                                            sendUpdate()
+                                        } else {
+                                            showThemeProDialog = true
+                                        }
+                                    },
+                                    label = { Text(label, maxLines = 1) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = icePrimary,
+                                        selectedLabelColor = Color.White,
+                                        containerColor = iceSurfaceVariant,
+                                        labelColor = iceOnSurfaceVariant
+                                    )
+                                )
+                            }
                         }
                     }
                 }
