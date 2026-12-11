@@ -17,7 +17,9 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.View
@@ -31,6 +33,7 @@ import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
 import com.hoangbinhan.snowscreen.service.guard.ForegroundScreenMonitor
+import java.lang.ref.WeakReference
 
 class SnowService : Service(), SensorEventListener {
 
@@ -44,6 +47,15 @@ class SnowService : Service(), SensorEventListener {
     private var powerManager: PowerManager? = null
     private var foregroundMonitor: ForegroundScreenMonitor? = null
     private var isGuarded = false
+    private var isBillingGuarded = false
+    private val isAnyGuardActive: Boolean
+        get() = isGuarded || isBillingGuarded
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val overlayRecoveryRunnable = Runnable {
+        if (isRunning && !isPaused && !isAnyGuardActive && isScreenActiveAndUnlocked() && snowView != null) {
+            reattachOverlay(fadeInOnReveal = false)
+        }
+    }
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -60,6 +72,8 @@ class SnowService : Service(), SensorEventListener {
         const val ACTION_UPDATE = "ACTION_UPDATE"
         const val ACTION_PAUSE = "ACTION_PAUSE"
         const val ACTION_RESUME = "ACTION_RESUME"
+        const val ACTION_BILLING_GUARD_START = "ACTION_BILLING_GUARD_START"
+        const val ACTION_BILLING_GUARD_END = "ACTION_BILLING_GUARD_END"
 
         const val EXTRA_FLAKE_COUNT = "EXTRA_FLAKE_COUNT"
         const val EXTRA_SPEED = "EXTRA_SPEED"
@@ -99,12 +113,34 @@ class SnowService : Service(), SensorEventListener {
 
         var isPaused = false
             private set
+
+        private var activeInstance: WeakReference<SnowService>? = null
+
+        /**
+         * Temporarily hides or restores the overlay around in-app Google Play Billing sheets
+         * so Play Payment never drops taps under filterTouchesWhenObscured, even without Usage Access.
+         */
+        fun setBillingGuarded(context: Context, active: Boolean) {
+            val runningService = activeInstance?.get()
+            if (runningService != null) {
+                if (Looper.myLooper() == Looper.getMainLooper()) {
+                    runningService.setBillingGuarded(active)
+                } else {
+                    runningService.mainHandler.post { runningService.setBillingGuarded(active) }
+                }
+                return
+            }
+            if (!isRunning) return
+            val action = if (active) ACTION_BILLING_GUARD_START else ACTION_BILLING_GUARD_END
+            context.startService(Intent(context, SnowService::class.java).apply { this.action = action })
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
+        activeInstance = WeakReference(this)
         // Covers both a normal Start and a restart by the system, where no settings arrive in the intent.
         currentSettings = SnowPreferences(this).load().withProGates()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -113,11 +149,7 @@ class SnowService : Service(), SensorEventListener {
         keyguardManager = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
         powerManager = getSystemService(POWER_SERVICE) as PowerManager
         foregroundMonitor = ForegroundScreenMonitor(this) { guarded ->
-            if (isGuarded != guarded) {
-                val wasGuarded = isGuarded
-                isGuarded = guarded
-                syncOverlayPresentation(fadeInOnReveal = wasGuarded && !guarded)
-            }
+            updateGuardState(newIsGuarded = guarded)
         }
 
         val screenFilter = IntentFilter().apply {
@@ -144,7 +176,45 @@ class SnowService : Service(), SensorEventListener {
         )
     }
 
+    private fun scheduleOverlayRecovery() {
+        if (!isRunning || isPaused || isAnyGuardActive || !isScreenActiveAndUnlocked()) return
+        mainHandler.removeCallbacks(overlayRecoveryRunnable)
+        mainHandler.post(overlayRecoveryRunnable)
+    }
+
+    private fun updateGuardState(
+        newIsGuarded: Boolean = isGuarded,
+        newIsBillingGuarded: Boolean = isBillingGuarded,
+    ) {
+        val wasAnyGuard = isAnyGuardActive
+        isGuarded = newIsGuarded
+        isBillingGuarded = newIsBillingGuarded
+        val nowAnyGuard = isAnyGuardActive
+        if (wasAnyGuard != nowAnyGuard) {
+            syncOverlayPresentation(fadeInOnReveal = wasAnyGuard && !nowAnyGuard)
+        }
+    }
+
+    private fun setBillingGuarded(active: Boolean) {
+        if (isBillingGuarded == active) return
+        val wasAnyGuard = isAnyGuardActive
+        isBillingGuarded = active
+        if (active) {
+            if (!wasAnyGuard) {
+                syncOverlayPresentation(fadeInOnReveal = false)
+            }
+            return
+        }
+        if (isRunning) {
+            updateGuardMonitoring(syncImmediate = true)
+        }
+        if (wasAnyGuard && !isAnyGuardActive && snowView?.visibility != View.VISIBLE) {
+            syncOverlayPresentation(fadeInOnReveal = true)
+        }
+    }
+
     private fun onScreenOff() {
+        mainHandler.removeCallbacks(overlayRecoveryRunnable)
         snowView?.setScreenOn(false)
         unregisterSensor()
         foregroundMonitor?.updateMonitoring(
@@ -159,7 +229,7 @@ class SnowService : Service(), SensorEventListener {
         // While locked the overlay is hidden by the system; USER_PRESENT brings us back here after unlock.
         if (keyguardManager?.isKeyguardLocked != true) {
             updateGuardMonitoring(syncImmediate = true)
-            reattachOverlay()
+            reattachOverlay(fadeInOnReveal = false)
         }
         snowView?.setScreenOn(true)
         unregisterSensor()
@@ -169,17 +239,26 @@ class SnowService : Service(), SensorEventListener {
     }
 
     /**
-     * Gives the snow a fresh window after the screen was off. Some devices (reported on One UI)
-     * leave the old overlay stuck on its last frame until the app is brought to the foreground.
+     * Gives the snow a fresh window after being hidden (screen off, OS overlay suppression, or Guard).
+     * Reuses the same [SnowView] instance so particle state stays intact while avoiding stale surfaces.
      */
-    private fun reattachOverlay() {
+    private fun reattachOverlay(fadeInOnReveal: Boolean = false) {
         val view = snowView ?: return
+        mainHandler.removeCallbacks(overlayRecoveryRunnable)
         try {
             if (view.parent != null) {
                 windowManager?.removeViewImmediate(view)
             }
-            syncOverlayPresentation(fadeInOnReveal = false)
+            val shouldFadeIn = fadeInOnReveal && !isPaused && !isAnyGuardActive
+            applyOverlayPresentationState(view, fadeInOnReveal = shouldFadeIn, deferFade = shouldFadeIn)
             windowManager?.addView(view, overlayParams())
+            if (shouldFadeIn) {
+                view.post {
+                    if (isRunning && snowView === view && !isPaused && !isAnyGuardActive && view.isAttachedToWindow) {
+                        view.animate().alpha(1f).setDuration(GUARD_FADE_IN_MS).start()
+                    }
+                }
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -194,6 +273,8 @@ class SnowService : Service(), SensorEventListener {
             }
             ACTION_PAUSE -> if (isRunning) setPaused(true)
             ACTION_RESUME -> if (isRunning) setPaused(false)
+            ACTION_BILLING_GUARD_START -> if (isRunning) setBillingGuarded(true)
+            ACTION_BILLING_GUARD_END -> if (isRunning) setBillingGuarded(false)
             ACTION_UPDATE -> {
                 val wasTiltEnabled = currentSettings.sensorTiltEnabled
                 currentSettings = applyIntentExtras(intent, currentSettings)
@@ -235,29 +316,45 @@ class SnowService : Service(), SensorEventListener {
             .notify(NOTIFICATION_ID, buildNotification())
     }
 
-    /** Applies manual pause (View.GONE) and automatic Google Screens Guard (alpha=0/INVISIBLE) independently. */
+    /** Applies manual pause (View.GONE) and automatic/billing guard (alpha=0/INVISIBLE) independently. */
     private fun syncOverlayPresentation(fadeInOnReveal: Boolean) {
         val view = snowView ?: return
+        val revealingFromHidden = !isPaused && !isAnyGuardActive && view.visibility != View.VISIBLE
+        if (revealingFromHidden && view.parent != null) {
+            reattachOverlay(fadeInOnReveal = fadeInOnReveal)
+        } else {
+            applyOverlayPresentationState(view, fadeInOnReveal = fadeInOnReveal)
+        }
+    }
+
+    private fun applyOverlayPresentationState(
+        view: SnowView,
+        fadeInOnReveal: Boolean,
+        deferFade: Boolean = false,
+    ) {
         view.animate().cancel()
         when {
             isPaused -> {
-                view.visibility = View.GONE
                 view.setPaused(true)
+                view.visibility = View.GONE
             }
-            isGuarded -> {
+            isAnyGuardActive -> {
+                view.setPaused(true)
                 view.alpha = 0f
                 view.visibility = View.INVISIBLE
-                view.setPaused(true)
             }
             else -> {
                 val wasHidden = view.visibility != View.VISIBLE
-                view.setPaused(false)
                 view.visibility = View.VISIBLE
-                if (fadeInOnReveal && wasHidden) {
-                    view.animate().alpha(1f).setDuration(GUARD_FADE_IN_MS).start()
+                if (fadeInOnReveal && (wasHidden || deferFade || view.alpha < 1f)) {
+                    view.alpha = 0f
+                    if (!deferFade) {
+                        view.animate().alpha(1f).setDuration(GUARD_FADE_IN_MS).start()
+                    }
                 } else {
                     view.alpha = 1f
                 }
+                view.setPaused(false)
             }
         }
     }
@@ -338,10 +435,12 @@ class SnowService : Service(), SensorEventListener {
     private fun showSnowOverlay() {
         if (snowView != null) return
 
-        val view = SnowView(this, currentSettings)
+        val view = SnowView(this, currentSettings).apply {
+            setOnWindowRevealedFromHidden(::scheduleOverlayRecovery)
+        }
         snowView = view
         updateGuardMonitoring(syncImmediate = true)
-        syncOverlayPresentation(fadeInOnReveal = false)
+        applyOverlayPresentationState(view, fadeInOnReveal = false)
 
         try {
             windowManager?.addView(view, overlayParams())
@@ -449,9 +548,14 @@ class SnowService : Service(), SensorEventListener {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (activeInstance?.get() === this) {
+            activeInstance = null
+        }
+        mainHandler.removeCallbacks(overlayRecoveryRunnable)
         foregroundMonitor?.stop()
         foregroundMonitor = null
         isGuarded = false
+        isBillingGuarded = false
         unregisterReceiver(screenReceiver)
         unregisterSensor()
         isRunning = false

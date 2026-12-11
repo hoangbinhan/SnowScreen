@@ -135,7 +135,12 @@ class MainActivity : ComponentActivity() {
         analyticsTracker = AnalyticsTracker(this)
         remoteConfig = RemoteConfigRepository()
         remoteConfig.refresh()
-        billingManager = BillingManager(this, proPreferences, analyticsTracker)
+        billingManager = BillingManager(
+            this,
+            proPreferences,
+            analyticsTracker,
+            onBillingFlowFinished = { SnowService.setBillingGuarded(this, false) }
+        )
         billingManager.startConnection()
 
         // Pro users never get ads: AdManager re-checks this on every load/show.
@@ -168,7 +173,12 @@ class MainActivity : ComponentActivity() {
                         guideRequest = guideRequest,
                         onCheckOverlayPermission = { checkOverlayPermission() },
                         hasOverlayPermission = { hasOverlayPermission() },
-                        onRequestPurchase = { origin -> billingManager.launchPurchaseFlow(this@MainActivity, origin) }
+                        onRequestPurchase = { origin ->
+                            SnowService.setBillingGuarded(this@MainActivity, true)
+                            if (!billingManager.launchPurchaseFlow(this@MainActivity, origin)) {
+                                SnowService.setBillingGuarded(this@MainActivity, false)
+                            }
+                        }
                     )
                 }
             }
@@ -177,6 +187,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (!isChangingConfigurations) {
+            SnowService.setBillingGuarded(this, false)
+        }
         billingManager.destroy()
     }
 
@@ -406,6 +419,7 @@ fun SnowControlScreen(
                 // The notification's Pause button can change state while the app is in the background.
                 isRunning = SnowService.isRunning
                 isPaused = SnowService.isPaused
+                SnowService.setBillingGuarded(context, false)
                 val updatedPermission = hasOverlayPermission()
                 if (updatedPermission && !hasPermission) {
                     // Logged once per install by the tracker; "guide" when the guide was open at the time of grant.

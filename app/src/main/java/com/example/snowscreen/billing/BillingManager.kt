@@ -17,7 +17,8 @@ import kotlinx.coroutines.launch
 class BillingManager(
     private val context: Context,
     private val proPreferences: ProPreferences,
-    private val analytics: AnalyticsTracker
+    private val analytics: AnalyticsTracker,
+    private val onBillingFlowFinished: (() -> Unit)? = null
 ) : PurchasesUpdatedListener {
 
     companion object {
@@ -157,7 +158,7 @@ class BillingManager(
         RestoreResult.UNAVAILABLE -> "unavailable"
     }
 
-    fun launchPurchaseFlow(activity: Activity, origin: String = "unknown") {
+    fun launchPurchaseFlow(activity: Activity, origin: String = "unknown"): Boolean {
         val details = _productDetails.value
         if (details != null) {
             val productDetailsParamsList = listOf(
@@ -172,11 +173,13 @@ class BillingManager(
 
             purchaseOrigin = origin
             val result = billingClient.launchBillingFlow(activity, billingFlowParams)
-            if (result.responseCode != BillingClient.BillingResponseCode.OK &&
-                result.responseCode != BillingClient.BillingResponseCode.USER_CANCELED
-            ) {
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                return true
+            }
+            if (result.responseCode != BillingClient.BillingResponseCode.USER_CANCELED) {
                 Toast.makeText(activity, activity.getString(R.string.purchase_start_failed), Toast.LENGTH_LONG).show()
             }
+            return false
         } else {
             queryProductDetails()
             Toast.makeText(
@@ -184,10 +187,12 @@ class BillingManager(
                 "Google Play Store connecting or product 'snow_screen_pro' is pending setup on Play Console.",
                 Toast.LENGTH_LONG
             ).show()
+            return false
         }
     }
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
+        onBillingFlowFinished?.invoke()
         when (billingResult.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 val pro = purchases.orEmpty().filter { isProPurchase(it) }

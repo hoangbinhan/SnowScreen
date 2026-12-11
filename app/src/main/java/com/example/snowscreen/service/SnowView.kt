@@ -57,9 +57,11 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     private var lastFrameTimeNanos: Long = 0L
     private val choreographer = Choreographer.getInstance()
     private var isAnimating = false
-    private var paused = false
     // The service can be restarted by the system while the screen is off, so don't assume it's on.
-    private var screenOn = (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+    private val animationGate = SnowAnimationGate(
+        initialScreenOn = (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+    )
+    private var onWindowRevealedFromHidden: (() -> Unit)? = null
 
     private var gustTimer = 0f
     private var currentGustWind = 0f
@@ -243,21 +245,27 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         fgEngine?.resize(w, h)
     }
 
+    fun setOnWindowRevealedFromHidden(listener: (() -> Unit)?) {
+        onWindowRevealedFromHidden = listener
+    }
+
     /** Freezes the animation (no frame callbacks, no drawing) while paused; resumes without a time jump. */
     fun setPaused(paused: Boolean) {
-        if (this.paused == paused) return
-        this.paused = paused
-        if (paused) stopAnimation() else startAnimation()
+        if (animationGate.paused == paused) return
+        syncAnimationLoop(animationGate.setPaused(paused))
     }
 
     /** Stops the frame loop while the screen is off, and (re)starts it when the screen comes back. */
     fun setScreenOn(on: Boolean) {
-        screenOn = on
-        if (on) startAnimation() else stopAnimation()
+        syncAnimationLoop(animationGate.setScreenOn(on))
+    }
+
+    private fun syncAnimationLoop(shouldAnimate: Boolean) {
+        if (shouldAnimate) startAnimation() else stopAnimation()
     }
 
     private fun startAnimation() {
-        if (paused || !screenOn || !isAttachedToWindow) return
+        if (!animationGate.shouldAnimate) return
         // Remove first: this revives a stalled loop without ever running two loops at once.
         choreographer.removeFrameCallback(this)
         isAnimating = true
@@ -273,12 +281,33 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        startAnimation()
+        syncAnimationLoop(
+            animationGate.onAttached(
+                viewVisible = visibility == VISIBLE,
+                windowVisible = windowVisibility == VISIBLE,
+            )
+        )
     }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        stopAnimation()
+        syncAnimationLoop(animationGate.onDetached())
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (changedView === this) {
+            syncAnimationLoop(animationGate.onViewVisibilityChanged(visibility == VISIBLE))
+        }
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        val outcome = animationGate.onWindowVisibilityChanged(visibility == VISIBLE)
+        syncAnimationLoop(outcome.shouldAnimate)
+        if (outcome.shouldRecoverOverlay) {
+            onWindowRevealedFromHidden?.invoke()
+        }
     }
 
     override fun doFrame(frameTimeNanos: Long) {
@@ -556,6 +585,7 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     }
 
     fun release() {
+        onWindowRevealedFromHidden = null
         stopAnimation()
         snowflakes.clear()
         classicRenderer?.release()
