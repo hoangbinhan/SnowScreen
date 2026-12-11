@@ -25,6 +25,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.hoangbinhan.snowscreen.MainActivity
 import com.hoangbinhan.snowscreen.R
+import com.hoangbinhan.snowscreen.billing.ProPreferences
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
@@ -87,7 +88,7 @@ class SnowService : Service(), SensorEventListener {
     override fun onCreate() {
         super.onCreate()
         // Covers both a normal Start and a restart by the system, where no settings arrive in the intent.
-        currentSettings = SnowPreferences(this).load()
+        currentSettings = SnowPreferences(this).load().withPhysicsGate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -281,8 +282,16 @@ class SnowService : Service(), SensorEventListener {
             enableDust = intent.getBooleanExtra(EXTRA_DUST, base.enableDust),
             enableNaturalSnow = intent.getBooleanExtra(EXTRA_NATURAL_SNOW, base.enableNaturalSnow),
             weatherMode = weatherMode
-        )
+        ).withPhysicsGate()
     }
+
+    /**
+     * Physics & Smart Toggles (Tilt Sensor Wind, Random Wind Gusts) are Pro-only.
+     * Without the purchase they are forced off, whatever was saved or sent.
+     */
+    private fun SnowSettings.withPhysicsGate(): SnowSettings =
+        if (ProPreferences(this@SnowService).isProUnlocked) this
+        else copy(sensorTiltEnabled = false, randomWindGusts = false)
 
     private fun overlayParams(): WindowManager.LayoutParams {
         val layoutParamFlags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
