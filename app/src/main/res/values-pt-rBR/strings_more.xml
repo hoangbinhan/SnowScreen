@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Neve acumulada</string>
+    <string name="physics_pile_subtitle">A neve se acumula na parte de baixo da tela</string>
+    <string name="pro_feature_snow_pile">Neve que se acumula na parte de baixo da tela</string>
+    <string name="how_to_button">Como usar</string>
+    <string name="how_to_title">Como usar o Snow Screen</string>
+    <string name="how_to_step_start_title">Ligue a neve</string>
+    <string name="how_to_step_start_body">Toque em “%1$s”. Na primeira vez, permita que o Snow Screen apareça sobre outros apps.</string>
+    <string name="how_to_step_style_title">Escolha sua neve</string>
+    <string name="how_to_step_style_body">Escolha uma predefinição ou ligue e desligue formatos de floco. As mudanças aparecem na hora.</string>
+    <string name="how_to_step_control_title">Pause ou pare quando quiser</string>
+    <string name="how_to_step_control_body">Use os botões da notificação ou adicione o bloco “%1$s” às Configurações rápidas.</string>
+    <string name="how_to_step_wallpaper_title">Neve na tela de bloqueio</string>
+    <string name="how_to_step_wallpaper_body">O Android esconde a sobreposição na tela de bloqueio. Toque em “%1$s” para ver neve lá e na tela inicial, sobre sua própria foto se quiser.</string>
+    <string name="how_to_step_pro_title">Desbloqueie mais</string>
+    <string name="how_to_step_pro_body">O Pro desbloqueia tudo, incluindo os controles deslizantes e as cores personalizadas. Assista a um anúncio curto para testar %1$s.</string>
+    <string name="how_to_done">Entendi</string>
+    <string name="language_button">Idioma</string>
+    <string name="language_picker_title">Escolha seu idioma</string>
+    <string name="language_system_default">Idioma do celular</string>
+    <string name="language_confirm">Continuar</string>
+</resources>

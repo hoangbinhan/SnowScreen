@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Tuyết đọng</string>
+    <string name="physics_pile_subtitle">Tuyết tích tụ dưới đáy màn hình</string>
+    <string name="pro_feature_snow_pile">Tuyết đọng thành lớp dưới đáy màn hình</string>
+    <string name="how_to_button">Hướng dẫn sử dụng</string>
+    <string name="how_to_title">Cách dùng Snow Screen</string>
+    <string name="how_to_step_start_title">Bật tuyết</string>
+    <string name="how_to_step_start_body">Nhấn “%1$s”. Lần đầu, hãy cho phép Snow Screen hiển thị trên các ứng dụng khác.</string>
+    <string name="how_to_step_style_title">Chọn kiểu tuyết</string>
+    <string name="how_to_step_style_body">Chọn một kiểu thời tiết có sẵn hoặc bật, tắt từng hình bông tuyết. Thay đổi hiện ngay.</string>
+    <string name="how_to_step_control_title">Tạm dừng hoặc tắt bất cứ lúc nào</string>
+    <string name="how_to_step_control_body">Dùng các nút trong thông báo, hoặc thêm ô “%1$s” vào Cài đặt nhanh.</string>
+    <string name="how_to_step_wallpaper_title">Tuyết trên màn hình khóa</string>
+    <string name="how_to_step_wallpaper_body">Android ẩn lớp tuyết phủ trên màn hình khóa. Nhấn “%1$s” để có tuyết ở đó và trên màn hình chính, kèm ảnh của bạn nếu muốn.</string>
+    <string name="how_to_step_pro_title">Mở khóa thêm</string>
+    <string name="how_to_step_pro_body">Pro mở khóa tất cả, kể cả các thanh trượt và màu tùy chỉnh. Xem một quảng cáo ngắn để dùng thử %1$s.</string>
+    <string name="how_to_done">Đã hiểu</string>
+    <string name="language_button">Ngôn ngữ</string>
+    <string name="language_picker_title">Chọn ngôn ngữ</string>
+    <string name="language_system_default">Ngôn ngữ của điện thoại</string>
+    <string name="language_confirm">Tiếp tục</string>
+</resources>

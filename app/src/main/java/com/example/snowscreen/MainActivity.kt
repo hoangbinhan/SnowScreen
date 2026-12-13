@@ -66,6 +66,7 @@ import com.hoangbinhan.snowscreen.ads.BannerAd
 import com.hoangbinhan.snowscreen.billing.BillingManager
 import com.hoangbinhan.snowscreen.analytics.AnalyticsTracker
 import com.hoangbinhan.snowscreen.billing.ProPreferences
+import com.hoangbinhan.snowscreen.billing.RewardUnlock
 import com.hoangbinhan.snowscreen.remoteconfig.RemoteConfigRepository
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
@@ -81,6 +82,9 @@ import com.hoangbinhan.snowscreen.share.AppSharer
 import com.hoangbinhan.snowscreen.share.ShareGlyph
 import com.hoangbinhan.snowscreen.service.SnowService
 import com.hoangbinhan.snowscreen.service.guard.UsageAccessHelper
+import com.hoangbinhan.snowscreen.ui.HowToUseDialog
+import com.hoangbinhan.snowscreen.ui.LanguagePickerDialog
+import com.hoangbinhan.snowscreen.locale.AppLanguages
 import com.hoangbinhan.snowscreen.ui.ProUnlockDialog
 import com.hoangbinhan.snowscreen.ui.ShapeColorPickerDialog
 import com.hoangbinhan.snowscreen.ui.theme.SnowScreenTheme
@@ -104,6 +108,10 @@ private fun presetLabelRes(mode: WeatherMode): Int? = when (mode) {
 }
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguages.wrap(newBase))
+    }
 
     private lateinit var proPreferences: ProPreferences
     private lateinit var billingManager: BillingManager
@@ -266,6 +274,10 @@ fun SnowControlScreen(
         ActivityResultContracts.RequestPermission()
     ) { }
     var showGuideDialog by remember { mutableStateOf(!hasPermission) }
+    var showHowToDialog by rememberSaveable { mutableStateOf(false) }
+    // Language list: opens by itself on the first launch, before the permission guide.
+    var showLanguagePicker by rememberSaveable { mutableStateOf(AppLanguages.shouldAskOnLaunch(context)) }
+    val currentLanguageTag = remember { AppLanguages.currentTag(context) }
     // Opens the guide when the Quick Settings tile (or any other entry point) requests it.
     LaunchedEffect(guideRequest) {
         if (guideRequest > 0) showGuideDialog = true
@@ -293,16 +305,14 @@ fun SnowControlScreen(
     val priceText = productDetails?.oneTimePurchaseOfferDetails?.formattedPrice
     val showAds = !isPro && adsReady
     var showProDialog by remember { mutableStateOf(false) }
-    // Physics & Smart Toggles and Custom Shape Colors are Pro-only (purchase only, no rewarded ad).
+    // Pro unlocks everything. A rewarded ad unlocks only Physics & Smart Toggles, until the app is fully closed.
+    // Configuration sliders and Custom Shape Colors are purchase only.
     var showPhysicsProDialog by remember { mutableStateOf(false) }
     var showShapeColorProDialog by remember { mutableStateOf(false) }
-    // Holiday Effects are Pro-only (purchase only, no rewarded ad).
-    var showHolidayProDialog by remember { mutableStateOf(false) }
-
-    // Rewarded ad => Configuration unlocked for this app session only (survives rotation, resets on a fresh launch).
-    // Pro stays the permanent unlock and removes ads.
-    var rewardActive by rememberSaveable { mutableStateOf(false) }
-    val isProUnlocked = isPro || rewardActive
+    val physicsRewarded by RewardUnlock.physicsUnlocked.collectAsState()
+    val isPhysicsUnlocked = isPro || physicsRewarded
+    // The switch the person tapped before watching the ad, applied once the reward arrives.
+    var pendingPhysicsAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val activity = context as? android.app.Activity
 
     // Restored from disk so choices survive leaving or closing the app. sendUpdate() saves every change.
@@ -316,6 +326,7 @@ fun SnowControlScreen(
     var tiltEnabled by remember { mutableStateOf(saved.sensorTiltEnabled) }
     var gustsEnabled by remember { mutableStateOf(saved.randomWindGusts) }
     var enable3dSnow by remember { mutableStateOf(saved.enable3dSnow) }
+    var enableSnowPile by remember { mutableStateOf(saved.enableSnowPile) }
     var enableNaturalClassic by remember { mutableStateOf(saved.enableNaturalClassic) }
     var googleGuardEnabled by remember { mutableStateOf(saved.googleGuardEnabled) }
 
@@ -338,12 +349,6 @@ fun SnowControlScreen(
 
     var selectedWeather by remember { mutableStateOf(saved.weatherMode) }
 
-    // Holiday Effects (Pro)
-    var enableLightBorder by remember { mutableStateOf(saved.enableLightBorder) }
-    var enableSnowPile by remember { mutableStateOf(saved.enableSnowPile) }
-    var enableSantaSleigh by remember { mutableStateOf(saved.enableSantaSleigh) }
-    var enableFallingGifts by remember { mutableStateOf(saved.enableFallingGifts) }
-    var enableFireworks by remember { mutableStateOf(saved.enableFireworks) }
 
     // Ice Blue Theme Palette
     val icePrimary = Color(0xFF00BCD4)
@@ -400,11 +405,7 @@ fun SnowControlScreen(
         colorDust = shapeColors[SnowShape.DUST.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
         colorNaturalSnow = shapeColors[SnowShape.NATURAL_SNOW.flakeType] ?: SnowSettings.DEFAULT_SHAPE_COLOR,
         weatherMode = selectedWeather,
-        enableLightBorder = enableLightBorder,
-        enableSnowPile = enableSnowPile,
-        enableSantaSleigh = enableSantaSleigh,
-        enableFallingGifts = enableFallingGifts,
-        enableFireworks = enableFireworks
+        enableSnowPile = enableSnowPile
     )
 
     fun areAllShapesDisabled(): Boolean =
@@ -465,10 +466,46 @@ fun SnowControlScreen(
         }
     }
 
-    if (showGuideDialog && !hasPermission) {
+    if (showLanguagePicker) {
+        val firstLaunch = AppLanguages.shouldAskOnLaunch(context)
+        LanguagePickerDialog(
+            // First launch: preselect the phone's language so most people just tap Continue.
+            initialTag = if (firstLaunch && currentLanguageTag.isEmpty()) {
+                AppLanguages.deviceLanguage()?.tag.orEmpty()
+            } else {
+                currentLanguageTag
+            },
+            onConfirm = { tag ->
+                AppLanguages.markAsked(context)
+                showLanguagePicker = false
+                activity?.let { AppLanguages.apply(it, tag) }
+            },
+            onDismiss = {
+                AppLanguages.markAsked(context)
+                showLanguagePicker = false
+            }
+        )
+    }
+
+    if (showGuideDialog && !hasPermission && !showLanguagePicker) {
         PermissionGuideDialog(
             onDismiss = { showGuideDialog = false },
             onOpenSettings = { onCheckOverlayPermission() }
+        )
+    }
+
+    if (showHowToDialog) {
+        HowToUseDialog(
+            onDismiss = { showHowToDialog = false },
+            // The screenshot guide only opens while the permission is missing, so only offer it then.
+            onOpenPermissionGuide = if (!hasPermission) {
+                {
+                    showHowToDialog = false
+                    showGuideDialog = true
+                }
+            } else {
+                null
+            }
         )
     }
 
@@ -481,33 +518,6 @@ fun SnowControlScreen(
     }
     LaunchedEffect(showShapeColorProDialog) {
         if (showShapeColorProDialog) analytics.paywallViewed("shape_colors")
-    }
-    LaunchedEffect(showHolidayProDialog) {
-        if (showHolidayProDialog) analytics.paywallViewed("holiday")
-    }
-
-    if (showHolidayProDialog) {
-        ProUnlockDialog(
-            priceText = priceText,
-            headline = paywallHeadline,
-            subheadline = paywallSubheadline,
-            ctaLabel = paywallCtaLabel,
-            onDismiss = { showHolidayProDialog = false },
-            onUnlockClick = {
-                onRequestPurchase("holiday")
-                showHolidayProDialog = false
-            },
-            onRestoreClick = {
-                showHolidayProDialog = false
-                billingManager.queryPurchases(origin = "holiday") { result ->
-                    Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
-                }
-            },
-            // Purchase only: no rewarded-ad option for holiday effects.
-            onWatchAdClick = null,
-            saleBadge = paywallSaleBadge,
-            originalPrice = paywallOriginalPrice
-        )
     }
 
     if (showProDialog) {
@@ -527,22 +537,8 @@ fun SnowControlScreen(
                     Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
                 }
             },
-            // Shown whenever ads are enabled; button is disabled with a "loading" label until the ad is ready.
-            adLoading = !rewardedReady,
-            onWatchAdClick = if (showAds && activity != null) {
-                {
-                    showProDialog = false
-                    adManager.showRewarded(
-                        activity,
-                        onReward = {
-                            rewardActive = true
-                        },
-                        onUnavailable = {
-                            android.widget.Toast.makeText(context, adUnavailableText, android.widget.Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                }
-            } else null,
+            // Purchase only: the rewarded ad unlocks Physics & Smart Toggles, not the sliders.
+            onWatchAdClick = null,
             saleBadge = paywallSaleBadge,
             originalPrice = paywallOriginalPrice
         )
@@ -554,19 +550,41 @@ fun SnowControlScreen(
             headline = paywallHeadline,
             subheadline = paywallSubheadline,
             ctaLabel = paywallCtaLabel,
-            onDismiss = { showPhysicsProDialog = false },
+            onDismiss = {
+                showPhysicsProDialog = false
+                pendingPhysicsAction = null
+            },
             onUnlockClick = {
                 onRequestPurchase("physics")
                 showPhysicsProDialog = false
+                pendingPhysicsAction = null
             },
             onRestoreClick = {
                 showPhysicsProDialog = false
+                pendingPhysicsAction = null
                 billingManager.queryPurchases(origin = "physics") { result ->
                     Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
                 }
             },
-            // Purchase only: no rewarded-ad option for this feature.
-            onWatchAdClick = null,
+            // Shown whenever ads are enabled; button is disabled with a "loading" label until the ad is ready.
+            adLoading = !rewardedReady,
+            onWatchAdClick = if (showAds && activity != null) {
+                {
+                    showPhysicsProDialog = false
+                    adManager.showRewarded(
+                        activity,
+                        onReward = {
+                            RewardUnlock.unlockPhysics()
+                            pendingPhysicsAction?.invoke()
+                            pendingPhysicsAction = null
+                        },
+                        onUnavailable = {
+                            pendingPhysicsAction = null
+                            android.widget.Toast.makeText(context, adUnavailableText, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+            } else null,
             saleBadge = paywallSaleBadge,
             originalPrice = paywallOriginalPrice
         )
@@ -818,6 +836,30 @@ fun SnowControlScreen(
                 }
             }
 
+            // "How to use" sheet and language list.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = { showHowToDialog = true }) {
+                    Text(
+                        text = "❔ " + stringResource(R.string.how_to_button),
+                        color = Color(0xFF80D8FF),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                TextButton(onClick = { showLanguagePicker = true }) {
+                    Text(
+                        text = "🌐 " + (
+                            AppLanguages.all.firstOrNull { it.tag == currentLanguageTag }?.nativeName
+                                ?: stringResource(R.string.language_button)
+                            ),
+                        color = Color(0xFF80D8FF),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
             // Permission Warning Card
             AnimatedVisibility(
                 visible = !hasPermission,
@@ -862,98 +904,6 @@ fun SnowControlScreen(
                             Text(stringResource(R.string.permission_guide_button), fontWeight = FontWeight.Bold)
                         }
                     }
-                }
-            }
-
-            // Holiday Effects Card (Pro)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = iceSurfaceVariant,
-                border = BorderStroke(1.dp, Color(0xFF334155)),
-                tonalElevation = 2.dp
-            ) {
-                fun setHolidayEffect(enabled: Boolean, apply: (Boolean) -> Unit) {
-                    if (isPro) {
-                        apply(enabled)
-                        sendUpdate()
-                    } else {
-                        showHolidayProDialog = true
-                    }
-                }
-
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = stringResource(R.string.holiday_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = iceOnSurfaceVariant
-                        )
-                        Text(
-                            text = stringResource(R.string.holiday_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF94A3B8)
-                        )
-                    }
-
-                    HolidayToggleRow(
-                        emoji = "💡",
-                        title = stringResource(R.string.holiday_lights_title),
-                        subtitle = stringResource(R.string.holiday_lights_subtitle),
-                        checked = isPro && enableLightBorder,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableLightBorder = v } }
-                    )
-                    HorizontalDivider(color = Color(0xFF334155))
-                    HolidayToggleRow(
-                        emoji = "⛄",
-                        title = stringResource(R.string.holiday_pile_title),
-                        subtitle = stringResource(R.string.holiday_pile_subtitle),
-                        checked = isPro && enableSnowPile,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableSnowPile = v } }
-                    )
-                    HorizontalDivider(color = Color(0xFF334155))
-                    HolidayToggleRow(
-                        emoji = "🛷",
-                        title = stringResource(R.string.holiday_sleigh_title),
-                        subtitle = stringResource(R.string.holiday_sleigh_subtitle),
-                        checked = isPro && enableSantaSleigh,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableSantaSleigh = v } }
-                    )
-                    HorizontalDivider(color = Color(0xFF334155))
-                    HolidayToggleRow(
-                        emoji = "🎁",
-                        title = stringResource(R.string.holiday_gifts_title),
-                        subtitle = stringResource(R.string.holiday_gifts_subtitle),
-                        checked = isPro && enableFallingGifts,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableFallingGifts = v } }
-                    )
-                    HorizontalDivider(color = Color(0xFF334155))
-                    HolidayToggleRow(
-                        emoji = "🎆",
-                        title = stringResource(R.string.holiday_fireworks_title),
-                        subtitle = stringResource(R.string.holiday_fireworks_subtitle),
-                        checked = isPro && enableFireworks,
-                        isPro = isPro,
-                        accent = icePrimary,
-                        textColor = iceOnSurfaceVariant,
-                        onCheckedChange = { setHolidayEffect(it) { v -> enableFireworks = v } }
-                    )
                 }
             }
 
@@ -1347,9 +1297,10 @@ fun SnowControlScreen(
                 tonalElevation = 2.dp
             ) {
                 fun requirePhysicsPro(action: () -> Unit) {
-                    if (isPro) {
+                    if (isPhysicsUnlocked) {
                         action()
                     } else {
+                        pendingPhysicsAction = action
                         showPhysicsProDialog = true
                     }
                 }
@@ -1383,7 +1334,7 @@ fun SnowControlScreen(
                             }
                         }
                         Switch(
-                            checked = tiltEnabled,
+                            checked = isPhysicsUnlocked && tiltEnabled,
                             onCheckedChange = { enabled ->
                                 requirePhysicsPro {
                                     tiltEnabled = enabled
@@ -1418,7 +1369,7 @@ fun SnowControlScreen(
                             }
                         }
                         Switch(
-                            checked = gustsEnabled,
+                            checked = isPhysicsUnlocked && gustsEnabled,
                             onCheckedChange = { enabled ->
                                 requirePhysicsPro {
                                     gustsEnabled = enabled
@@ -1435,7 +1386,7 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
-                    // Natural Crystal Flakes Toggle (Pro-only, defaults to original classic OFF)
+                    // Natural Crystal Flakes Toggle (Pro or ad unlock, defaults to original classic OFF)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1453,7 +1404,7 @@ fun SnowControlScreen(
                             }
                         }
                         Switch(
-                            checked = isPro && enableNaturalClassic,
+                            checked = isPhysicsUnlocked && enableNaturalClassic,
                             onCheckedChange = { enabled ->
                                 requirePhysicsPro {
                                     enableNaturalClassic = enabled
@@ -1469,8 +1420,8 @@ fun SnowControlScreen(
 
                     HorizontalDivider(color = Color(0xFF334155))
 
-                    // 3D Crystal Effect Toggle (Pro-only; requires Natural Crystal Flakes when Pro)
-                    val canToggle3d = !isPro || enableNaturalClassic
+                    // 3D Crystal Effect Toggle (Pro or ad unlock; requires Natural Crystal Flakes once unlocked)
+                    val canToggle3d = !isPhysicsUnlocked || enableNaturalClassic
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1497,11 +1448,45 @@ fun SnowControlScreen(
                             }
                         }
                         Switch(
-                            checked = isPro && enableNaturalClassic && enable3dSnow,
+                            checked = isPhysicsUnlocked && enableNaturalClassic && enable3dSnow,
                             enabled = canToggle3d,
                             onCheckedChange = { enabled ->
                                 requirePhysicsPro {
                                     enable3dSnow = enabled
+                                    sendUpdate()
+                                }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = icePrimary
+                            )
+                        )
+                    }
+
+                    HorizontalDivider(color = Color(0xFF334155))
+
+                    // Snow Pile-up Toggle (Pro or ad unlock)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(text = "⛄", fontSize = 22.sp)
+                            Column {
+                                Text(stringResource(R.string.physics_pile_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = iceOnSurfaceVariant)
+                                Text(stringResource(R.string.physics_pile_subtitle), style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                            }
+                        }
+                        Switch(
+                            checked = isPhysicsUnlocked && enableSnowPile,
+                            onCheckedChange = { enabled ->
+                                requirePhysicsPro {
+                                    enableSnowPile = enabled
                                     sendUpdate()
                                 }
                             },
@@ -1523,7 +1508,7 @@ fun SnowControlScreen(
                 tonalElevation = 2.dp
             ) {
                 fun updateConfigurationSlider(applyValue: () -> Unit) {
-                    if (isProUnlocked) {
+                    if (isPro) {
                         applyValue()
                         selectedWeather = WeatherMode.CUSTOM
                         sendUpdate()
@@ -2194,69 +2179,5 @@ fun GoogleScreensGuardCard(
                 )
             }
         }
-    }
-}
-
-/**
- * One switch row in the Holiday Effects card. Free users see a PRO badge and the
- * switch stays off; tapping it opens the paywall (handled by [onCheckedChange]).
- */
-@Composable
-private fun HolidayToggleRow(
-    emoji: String,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    isPro: Boolean,
-    accent: Color,
-    textColor: Color,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(text = emoji, fontSize = 22.sp)
-            Column {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = textColor
-                    )
-                    if (!isPro) {
-                        Text(
-                            text = stringResource(R.string.pro_badge),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1E293B),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFFFC107))
-                                .padding(horizontal = 6.dp, vertical = 1.dp)
-                        )
-                    }
-                }
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-            }
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = accent
-            )
-        )
     }
 }

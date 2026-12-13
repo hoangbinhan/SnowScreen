@@ -2,6 +2,7 @@ package com.hoangbinhan.snowscreen.tile
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -10,6 +11,7 @@ import android.service.quicksettings.TileService
 import androidx.core.content.ContextCompat
 import com.hoangbinhan.snowscreen.MainActivity
 import com.hoangbinhan.snowscreen.analytics.AnalyticsTracker
+import com.hoangbinhan.snowscreen.locale.AppLanguages
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.service.EXTRA_SHOW_GUIDE
 import com.hoangbinhan.snowscreen.service.SnowService
@@ -21,6 +23,10 @@ import com.hoangbinhan.snowscreen.service.putSnowSettings
  * Pro gating is enforced by SnowService, so the tile cannot bypass it.
  */
 class SnowTileService : TileService() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguages.wrap(newBase))
+    }
 
     override fun onStartListening() {
         super.onStartListening()

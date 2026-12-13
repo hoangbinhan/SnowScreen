@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Snow pile-up</string>
+    <string name="physics_pile_subtitle">Snow gathers at the bottom of the screen</string>
+    <string name="pro_feature_snow_pile">Snow that piles up at the bottom of the screen</string>
+    <string name="how_to_button">How to use</string>
+    <string name="how_to_title">How to use Snow Screen</string>
+    <string name="how_to_step_start_title">Start the snow</string>
+    <string name="how_to_step_start_body">Tap “%1$s”. The first time, allow Snow Screen to display over other apps.</string>
+    <string name="how_to_step_style_title">Pick your snow</string>
+    <string name="how_to_step_style_body">Choose a preset or turn snowflake shapes on and off. Changes show right away.</string>
+    <string name="how_to_step_control_title">Pause or stop anytime</string>
+    <string name="how_to_step_control_body">Use the buttons in the notification, or add the “%1$s” tile to Quick Settings.</string>
+    <string name="how_to_step_wallpaper_title">Snow on your lock screen</string>
+    <string name="how_to_step_wallpaper_body">Android hides the overlay on the lock screen. Tap “%1$s” to see snow there and on your home screen, over your own photo if you like.</string>
+    <string name="how_to_step_pro_title">Unlock more</string>
+    <string name="how_to_step_pro_body">Pro unlocks everything, including the sliders and custom colors. Watch a short ad to try %1$s.</string>
+    <string name="how_to_done">Got it</string>
+    <string name="language_button">Language</string>
+    <string name="language_picker_title">Choose your language</string>
+    <string name="language_system_default">Phone\'s language</string>
+    <string name="language_confirm">Continue</string>
+</resources>

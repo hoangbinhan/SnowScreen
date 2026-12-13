@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Сугробы</string>
+    <string name="physics_pile_subtitle">Снег копится внизу экрана</string>
+    <string name="pro_feature_snow_pile">Снег, который копится внизу экрана</string>
+    <string name="how_to_button">Как пользоваться</string>
+    <string name="how_to_title">Как пользоваться Snow Screen</string>
+    <string name="how_to_step_start_title">Включите снег</string>
+    <string name="how_to_step_start_body">Нажмите «%1$s». В первый раз разрешите Snow Screen показываться поверх других приложений.</string>
+    <string name="how_to_step_style_title">Выберите снег</string>
+    <string name="how_to_step_style_body">Выберите готовый режим или включайте и выключайте формы снежинок. Изменения видны сразу.</string>
+    <string name="how_to_step_control_title">Пауза или остановка в любой момент</string>
+    <string name="how_to_step_control_body">Используйте кнопки в уведомлении или добавьте плитку «%1$s» в быстрые настройки.</string>
+    <string name="how_to_step_wallpaper_title">Снег на экране блокировки</string>
+    <string name="how_to_step_wallpaper_body">Android скрывает наложение на экране блокировки. Нажмите «%1$s», чтобы снег шёл там и на главном экране, хоть поверх вашего фото.</string>
+    <string name="how_to_step_pro_title">Откройте больше</string>
+    <string name="how_to_step_pro_body">Pro открывает всё, включая ползунки и свои цвета. Посмотрите короткую рекламу, чтобы попробовать «%1$s».</string>
+    <string name="how_to_done">Понятно</string>
+    <string name="language_button">Язык</string>
+    <string name="language_picker_title">Выберите язык</string>
+    <string name="language_system_default">Язык телефона</string>
+    <string name="language_confirm">Продолжить</string>
+</resources>

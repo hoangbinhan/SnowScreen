@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">積もる雪</string>
+    <string name="physics_pile_subtitle">画面の下に雪が積もる</string>
+    <string name="pro_feature_snow_pile">画面の下に積もる雪</string>
+    <string name="how_to_button">使い方</string>
+    <string name="how_to_title">Snow Screen の使い方</string>
+    <string name="how_to_step_start_title">雪を降らせる</string>
+    <string name="how_to_step_start_body">「%1$s」をタップします。初回は、Snow Screen が他のアプリの上に表示できるよう許可してください。</string>
+    <string name="how_to_step_style_title">雪を選ぶ</string>
+    <string name="how_to_step_style_body">プリセットを選ぶか、雪の結晶の形をオン・オフします。変更はすぐに反映されます。</string>
+    <string name="how_to_step_control_title">いつでも一時停止・停止</string>
+    <string name="how_to_step_control_body">通知のボタンを使うか、クイック設定に「%1$s」タイルを追加します。</string>
+    <string name="how_to_step_wallpaper_title">ロック画面にも雪を</string>
+    <string name="how_to_step_wallpaper_body">Android はロック画面ではオーバーレイを隠します。「%1$s」をタップすると、ロック画面とホーム画面にも雪が降ります。好きな写真の上にも降らせられます。</string>
+    <string name="how_to_step_pro_title">もっと楽しむ</string>
+    <string name="how_to_step_pro_body">Pro ならスライダーやカスタムカラーを含むすべてが使えます。短い広告を見ると %1$s を試せます。</string>
+    <string name="how_to_done">OK</string>
+    <string name="language_button">言語</string>
+    <string name="language_picker_title">言語を選択</string>
+    <string name="language_system_default">端末の言語</string>
+    <string name="language_confirm">続ける</string>
+</resources>

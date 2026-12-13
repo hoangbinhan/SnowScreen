@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Tumpukan salju</string>
+    <string name="physics_pile_subtitle">Salju menumpuk di bagian bawah layar</string>
+    <string name="pro_feature_snow_pile">Salju yang menumpuk di bagian bawah layar</string>
+    <string name="how_to_button">Cara pakai</string>
+    <string name="how_to_title">Cara memakai Snow Screen</string>
+    <string name="how_to_step_start_title">Mulai salju</string>
+    <string name="how_to_step_start_body">Ketuk “%1$s”. Pertama kali, izinkan Snow Screen tampil di atas aplikasi lain.</string>
+    <string name="how_to_step_style_title">Pilih saljumu</string>
+    <string name="how_to_step_style_body">Pilih preset atau nyalakan dan matikan bentuk kepingan salju. Perubahan langsung terlihat.</string>
+    <string name="how_to_step_control_title">Jeda atau hentikan kapan saja</string>
+    <string name="how_to_step_control_body">Gunakan tombol di notifikasi, atau tambahkan ubin “%1$s” ke Setelan Cepat.</string>
+    <string name="how_to_step_wallpaper_title">Salju di layar kunci</string>
+    <string name="how_to_step_wallpaper_body">Android menyembunyikan lapisan salju di layar kunci. Ketuk “%1$s” untuk melihat salju di sana dan di layar utama, di atas fotomu sendiri jika mau.</string>
+    <string name="how_to_step_pro_title">Buka lebih banyak</string>
+    <string name="how_to_step_pro_body">Pro membuka semuanya, termasuk penggeser dan warna kustom. Tonton iklan singkat untuk mencoba %1$s.</string>
+    <string name="how_to_done">Mengerti</string>
+    <string name="language_button">Bahasa</string>
+    <string name="language_picker_title">Pilih bahasamu</string>
+    <string name="language_system_default">Bahasa ponsel</string>
+    <string name="language_confirm">Lanjutkan</string>
+</resources>
