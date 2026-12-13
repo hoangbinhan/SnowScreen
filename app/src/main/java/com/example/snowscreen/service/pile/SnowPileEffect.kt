@@ -1,4 +1,4 @@
-package com.hoangbinhan.snowscreen.service.holiday
+package com.hoangbinhan.snowscreen.service.pile
 
 import android.graphics.Canvas
 import android.graphics.Color
@@ -141,6 +141,6 @@ class SnowPileEffect(private val density: Float) {
 
     companion object {
         /** Tallest the pile can get. It levels out at about 85% of this. */
-        const val MAX_HEIGHT_DP = 30f
+        const val MAX_HEIGHT_DP = 24f
     }
 }

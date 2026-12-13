@@ -29,6 +29,9 @@ import androidx.core.content.ContextCompat
 import com.hoangbinhan.snowscreen.MainActivity
 import com.hoangbinhan.snowscreen.R
 import com.hoangbinhan.snowscreen.billing.ProPreferences
+import com.hoangbinhan.snowscreen.billing.RewardUnlock
+import com.hoangbinhan.snowscreen.locale.AppLanguages
+import com.hoangbinhan.snowscreen.model.ProGates
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.model.WeatherMode
@@ -36,6 +39,11 @@ import com.hoangbinhan.snowscreen.service.guard.ForegroundScreenMonitor
 import java.lang.ref.WeakReference
 
 class SnowService : Service(), SensorEventListener {
+
+    // Notification text in the app's chosen language on Android 12 and older (newer versions do it themselves).
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguages.wrap(newBase))
+    }
 
     private var windowManager: WindowManager? = null
     private var snowView: SnowView? = null
@@ -103,11 +111,7 @@ class SnowService : Service(), SensorEventListener {
         const val EXTRA_COLOR_DUST = "EXTRA_COLOR_DUST"
         const val EXTRA_COLOR_NATURAL_SNOW = "EXTRA_COLOR_NATURAL_SNOW"
         const val EXTRA_WEATHER_MODE = "EXTRA_WEATHER_MODE"
-        const val EXTRA_LIGHT_BORDER = "EXTRA_LIGHT_BORDER"
         const val EXTRA_SNOW_PILE = "EXTRA_SNOW_PILE"
-        const val EXTRA_SANTA_SLEIGH = "EXTRA_SANTA_SLEIGH"
-        const val EXTRA_FALLING_GIFTS = "EXTRA_FALLING_GIFTS"
-        const val EXTRA_FIREWORKS = "EXTRA_FIREWORKS"
 
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "snow_service_channel"
@@ -486,32 +490,20 @@ class SnowService : Service(), SensorEventListener {
             colorDust = intent.getIntExtra(EXTRA_COLOR_DUST, base.colorDust),
             colorNaturalSnow = intent.getIntExtra(EXTRA_COLOR_NATURAL_SNOW, base.colorNaturalSnow),
             weatherMode = weatherMode,
-            enableLightBorder = intent.getBooleanExtra(EXTRA_LIGHT_BORDER, base.enableLightBorder),
-            enableSnowPile = intent.getBooleanExtra(EXTRA_SNOW_PILE, base.enableSnowPile),
-            enableSantaSleigh = intent.getBooleanExtra(EXTRA_SANTA_SLEIGH, base.enableSantaSleigh),
-            enableFallingGifts = intent.getBooleanExtra(EXTRA_FALLING_GIFTS, base.enableFallingGifts),
-            enableFireworks = intent.getBooleanExtra(EXTRA_FIREWORKS, base.enableFireworks)
+            enableSnowPile = intent.getBooleanExtra(EXTRA_SNOW_PILE, base.enableSnowPile)
         ).withProGates()
     }
 
     /**
-     * Physics & Smart Toggles, Custom Shape Colors and Holiday Effects are Pro-only.
-     * Without the purchase they are forced to safe defaults, whatever was saved or sent.
+     * Pro unlocks everything. A rewarded ad unlocks only Physics & Smart Toggles ([RewardUnlock]).
+     * Anything locked is forced to safe defaults, whatever was saved or sent.
      */
-    private fun SnowSettings.withProGates(): SnowSettings {
-        val isPro = ProPreferences(this@SnowService).isProUnlocked
-        return if (isPro) {
-            this
-        } else {
-            copy(
-                sensorTiltEnabled = false,
-                randomWindGusts = false,
-                enable3dSnow = false,
-                enableNaturalClassic = false
-            ).withAllShapeColors(SnowSettings.DEFAULT_SHAPE_COLOR)
-                .withHolidayEffectsOff()
-        }
-    }
+    private fun SnowSettings.withProGates(): SnowSettings =
+        ProGates.apply(
+            this,
+            isPro = ProPreferences(this@SnowService).isProUnlocked,
+            physicsUnlocked = RewardUnlock.physicsUnlocked.value
+        )
 
     private fun overlayParams(): WindowManager.LayoutParams {
         val layoutParamFlags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or

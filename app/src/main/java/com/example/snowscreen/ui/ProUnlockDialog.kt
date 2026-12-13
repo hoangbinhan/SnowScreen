@@ -63,9 +63,6 @@ fun ProUnlockDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Animated preview of what Pro adds (lights, fireworks, gifts, snow pile)
-                HolidayPaywallPreview()
-
                 // Badge icon + short title on one row
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -106,14 +103,12 @@ fun ProUnlockDialog(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        ProFeatureRow(stringResource(R.string.pro_feature_holiday_lights))
-                        ProFeatureRow(stringResource(R.string.pro_feature_fireworks))
-                        ProFeatureRow(stringResource(R.string.pro_feature_snow_pile))
                         ProFeatureRow(stringResource(R.string.pro_feature_density))
                         ProFeatureRow(stringResource(R.string.pro_feature_speed))
                         ProFeatureRow(stringResource(R.string.pro_feature_wind))
                         ProFeatureRow(stringResource(R.string.pro_feature_shape_colors))
                         ProFeatureRow(stringResource(R.string.pro_feature_3d_snow))
+                        ProFeatureRow(stringResource(R.string.pro_feature_snow_pile))
                         ProFeatureRow(stringResource(R.string.pro_feature_no_ads))
                         ProFeatureRow(stringResource(R.string.pro_feature_lifetime))
                     }

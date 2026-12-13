@@ -11,7 +11,7 @@ import android.view.Choreographer
 import android.view.View
 import android.view.WindowInsets
 import com.hoangbinhan.snowscreen.model.SnowSettings
-import com.hoangbinhan.snowscreen.service.holiday.HolidayLayer
+import com.hoangbinhan.snowscreen.service.pile.SnowPileEffect
 import com.hoangbinhan.snowscreen.service.snow.CrystalAtlas
 import com.hoangbinhan.snowscreen.service.snow.CrystalLayerRenderer
 import com.hoangbinhan.snowscreen.service.snow.SnowAtlas
@@ -76,12 +76,16 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
     private var mainRenderer: SnowLayerRenderer? = null
     private var fgEngine: SnowEngine? = null
     private var fgRenderer: SnowLayerRenderer? = null
-    private val holidayLayer = HolidayLayer(context)
+
+    /** Snow piling up at the bottom (Pro). Created only while it is switched on. */
+    private var pile: SnowPileEffect? = null
+    /** Space kept free under the pile, in px: the height of a button navigation bar, 0 with gestures. */
+    private var pileBottomInset: Int = 0
 
     init {
         setBackgroundColor(Color.TRANSPARENT)
         syncEngines(instant = true)
-        holidayLayer.updateSettings(settings)
+        syncPile()
     }
 
     fun updateSettings(newSettings: SnowSettings) {
@@ -90,8 +94,22 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
             tiltWind = 0f
         }
         syncEngines(instant = false)
-        holidayLayer.updateSettings(newSettings)
+        syncPile()
         invalidate()
+    }
+
+    private fun syncPile() {
+        if (settings.enableSnowPile) {
+            val effect = pile ?: SnowPileEffect(dpDensity).also {
+                it.bottomInset = pileBottomInset.toFloat()
+                if (width > 0 && height > 0) it.resize(width, height)
+                pile = it
+            }
+            effect.intensity = settings.flakeCount / 70f
+        } else {
+            pile?.clear()
+            pile = null
+        }
     }
 
     fun updateTilt(tiltX: Float) {
@@ -248,26 +266,27 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         classicEngine?.resize(w, h)
         mainEngine?.resize(w, h)
         fgEngine?.resize(w, h)
-        holidayLayer.resize(w, h)
-    }
-
-    fun setOnWindowRevealedFromHidden(listener: (() -> Unit)?) {
-        onWindowRevealedFromHidden = listener
+        pile?.resize(w, h)
     }
 
     /**
-     * Keeps the snow pile above a button navigation bar, which is opaque in many apps, and lets it sit
-     * at the very bottom of the screen with gesture navigation, where the bar is only a thin handle.
+     * Keeps the pile above a button navigation bar so it sits on the bar's top edge instead of under the buttons.
+     * With gesture navigation the inset is 0 and the pile sits on the bottom edge of the screen.
      */
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        holidayLayer.pileBottomInset = when {
+        pileBottomInset = when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
                 insets.getInsets(WindowInsets.Type.tappableElement()).bottom
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
                 @Suppress("DEPRECATION") insets.tappableElementInsets.bottom
             else -> @Suppress("DEPRECATION") insets.systemWindowInsetBottom
         }
+        pile?.bottomInset = pileBottomInset.toFloat()
         return super.onApplyWindowInsets(insets)
+    }
+
+    fun setOnWindowRevealedFromHidden(listener: (() -> Unit)?) {
+        onWindowRevealedFromHidden = listener
     }
 
     /** Freezes the animation (no frame callbacks, no drawing) while paused; resumes without a time jump. */
@@ -353,9 +372,7 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
             mainEngine?.step(deltaSec)
             fgEngine?.step(deltaSec)
         }
-        if (holidayLayer.isActive) {
-            holidayLayer.step(deltaSec)
-        }
+        pile?.step(deltaSec)
         invalidate()
 
         choreographer.postFrameCallback(this)
@@ -438,8 +455,6 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         super.onDraw(canvas)
         val viewHeight = height.toFloat()
 
-        holidayLayer.drawBehindSnow(canvas)
-
         if (!settings.enableNaturalClassic &&
             snowflakes.isNotEmpty() &&
             SnowConfigMapper.hasClassicShapesEnabled(settings)
@@ -463,7 +478,7 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
             }
         }
 
-        holidayLayer.drawInFrontOfSnow(canvas)
+        pile?.draw(canvas)
     }
 
     private fun drawLegacyClassicFlakes(canvas: Canvas) {
@@ -625,7 +640,8 @@ class SnowView(context: Context, private var settings: SnowSettings = SnowSettin
         fgRenderer?.release()
         fgRenderer = null
         fgEngine = null
-        holidayLayer.release()
+        pile?.clear()
+        pile = null
     }
 
     private fun drawBranch(canvas: Canvas, mx1: Float, my1: Float, angle: Double, length: Float) {

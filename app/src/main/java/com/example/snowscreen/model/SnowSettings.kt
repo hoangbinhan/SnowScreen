@@ -47,24 +47,9 @@ data class SnowSettings(
     val colorDust: Int = DEFAULT_SHAPE_COLOR,
     val colorNaturalSnow: Int = DEFAULT_SHAPE_COLOR,
     val weatherMode: WeatherMode = WeatherMode.GENTLE,
-    // Holiday effects (Pro-only, drawn behind / on top of the snow by HolidayLayer)
-    val enableLightBorder: Boolean = false,
-    val enableSnowPile: Boolean = false,
-    val enableSantaSleigh: Boolean = false,
-    val enableFallingGifts: Boolean = false,
-    val enableFireworks: Boolean = false
+    /** Pro: snow piles up along the bottom of the screen. */
+    val enableSnowPile: Boolean = false
 ) {
-    fun hasHolidayEffects(): Boolean =
-        enableLightBorder || enableSnowPile || enableSantaSleigh || enableFallingGifts || enableFireworks
-
-    fun withHolidayEffectsOff(): SnowSettings = copy(
-        enableLightBorder = false,
-        enableSnowPile = false,
-        enableSantaSleigh = false,
-        enableFallingGifts = false,
-        enableFireworks = false
-    )
-
     fun colorForType(flakeType: Int): Int = ShapeColorCodec.normalizeOpaque(
         when (SnowShape.fromFlakeType(flakeType)) {
             SnowShape.DENDRITE -> colorDendrite

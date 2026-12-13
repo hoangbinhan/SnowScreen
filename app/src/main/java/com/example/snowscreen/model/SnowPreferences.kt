@@ -39,11 +39,7 @@ class SnowPreferences(context: Context) {
             colorDust = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_DUST, defaults.colorDust)),
             colorNaturalSnow = ShapeColorCodec.normalizeOpaque(prefs.getInt(KEY_COLOR_NATURAL_SNOW, defaults.colorNaturalSnow)),
             weatherMode = WeatherMode.entries.find { it.name == savedWeather } ?: defaults.weatherMode,
-            enableLightBorder = prefs.getBoolean(KEY_LIGHT_BORDER, defaults.enableLightBorder),
-            enableSnowPile = prefs.getBoolean(KEY_SNOW_PILE, defaults.enableSnowPile),
-            enableSantaSleigh = prefs.getBoolean(KEY_SANTA_SLEIGH, defaults.enableSantaSleigh),
-            enableFallingGifts = prefs.getBoolean(KEY_FALLING_GIFTS, defaults.enableFallingGifts),
-            enableFireworks = prefs.getBoolean(KEY_FIREWORKS, defaults.enableFireworks)
+            enableSnowPile = prefs.getBoolean(KEY_SNOW_PILE, defaults.enableSnowPile)
         )
     }
 
@@ -77,17 +73,15 @@ class SnowPreferences(context: Context) {
             .putInt(KEY_COLOR_DUST, settings.colorDust)
             .putInt(KEY_COLOR_NATURAL_SNOW, settings.colorNaturalSnow)
             .putString(KEY_WEATHER_MODE, settings.weatherMode.name)
-            .putBoolean(KEY_LIGHT_BORDER, settings.enableLightBorder)
             .putBoolean(KEY_SNOW_PILE, settings.enableSnowPile)
-            .putBoolean(KEY_SANTA_SLEIGH, settings.enableSantaSleigh)
-            .putBoolean(KEY_FALLING_GIFTS, settings.enableFallingGifts)
-            .putBoolean(KEY_FIREWORKS, settings.enableFireworks)
             .apply()
     }
 
     private companion object {
         const val PREF_NAME = "snow_settings"
         const val KEY_FLAKE_COUNT = "flake_count"
+        // Kept from when snow pile-up sat with the holiday effects, so people who turned it on keep it.
+        const val KEY_SNOW_PILE = "holiday_snow_pile"
         const val KEY_SPEED = "speed"
         const val KEY_SIZE = "size"
         const val KEY_WIND = "wind"
@@ -115,10 +109,5 @@ class SnowPreferences(context: Context) {
         const val KEY_COLOR_DUST = "color_dust"
         const val KEY_COLOR_NATURAL_SNOW = "color_natural_snow"
         const val KEY_WEATHER_MODE = "weather_mode"
-        const val KEY_LIGHT_BORDER = "holiday_light_border"
-        const val KEY_SNOW_PILE = "holiday_snow_pile"
-        const val KEY_SANTA_SLEIGH = "holiday_santa_sleigh"
-        const val KEY_FALLING_GIFTS = "holiday_falling_gifts"
-        const val KEY_FIREWORKS = "holiday_fireworks"
     }
 }
