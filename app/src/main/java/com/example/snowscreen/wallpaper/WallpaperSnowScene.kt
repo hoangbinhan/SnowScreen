@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.os.Build
 import com.hoangbinhan.snowscreen.billing.ProPreferences
+import com.hoangbinhan.snowscreen.billing.RewardUnlock
 import com.hoangbinhan.snowscreen.model.SnowPreferences
 import com.hoangbinhan.snowscreen.model.SnowSettings
 import com.hoangbinhan.snowscreen.service.snow.CrystalAtlas
@@ -35,7 +36,11 @@ class WallpaperSnowScene(private val context: Context) {
     /** Reads the saved settings and Pro state again; called each time the wallpaper becomes visible. */
     fun reload() {
         val saved = SnowPreferences(context).load()
-        val newSettings = WallpaperSettingsGate.forWallpaper(saved, ProPreferences(context).isProUnlocked)
+        val newSettings = WallpaperSettingsGate.forWallpaper(
+            saved,
+            isPro = ProPreferences(context).isProUnlocked,
+            physicsUnlocked = RewardUnlock.physicsUnlocked.value
+        )
         val first = classicEngine == null && mainEngine == null && fgEngine == null
         settings = newSettings
         sync(instant = first)

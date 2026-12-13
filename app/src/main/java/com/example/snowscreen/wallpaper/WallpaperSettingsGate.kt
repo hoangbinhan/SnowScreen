@@ -1,26 +1,18 @@
 package com.hoangbinhan.snowscreen.wallpaper
 
+import com.hoangbinhan.snowscreen.model.ProGates
 import com.hoangbinhan.snowscreen.model.SnowSettings
 
 /**
- * Settings the live wallpaper draws with. Same Pro rules as the overlay: without Pro, tilt,
- * gusts, 3D, natural classic crystals and custom colors are off, so free users get plain snow.
+ * Settings the live wallpaper draws with. Same rules as the overlay ([ProGates]): Pro unlocks everything,
+ * a rewarded ad only Physics & Smart Toggles, and free users get plain snow.
  * The wallpaper has no hand-drawn classic flakes, so if nothing else would show it falls back
  * to the natural snow.
  */
 object WallpaperSettingsGate {
 
-    fun forWallpaper(saved: SnowSettings, isPro: Boolean): SnowSettings {
-        val gated = if (isPro) {
-            saved
-        } else {
-            saved.copy(
-                sensorTiltEnabled = false,
-                randomWindGusts = false,
-                enable3dSnow = false,
-                enableNaturalClassic = false
-            ).withAllShapeColors(SnowSettings.DEFAULT_SHAPE_COLOR)
-        }
+    fun forWallpaper(saved: SnowSettings, isPro: Boolean, physicsUnlocked: Boolean = false): SnowSettings {
+        val gated = ProGates.apply(saved, isPro, physicsUnlocked)
         return if (gated.enableNaturalSnow || drawsCrystals(gated)) gated else gated.copy(enableNaturalSnow = true)
     }
 
