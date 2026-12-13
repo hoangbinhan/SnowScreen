@@ -309,6 +309,8 @@ fun SnowControlScreen(
     // Configuration sliders and Custom Shape Colors are purchase only.
     var showPhysicsProDialog by remember { mutableStateOf(false) }
     var showShapeColorProDialog by remember { mutableStateOf(false) }
+    // The live wallpaper's background photo is purchase only too.
+    var showWallpaperPhotoProDialog by remember { mutableStateOf(false) }
     val physicsRewarded by RewardUnlock.physicsUnlocked.collectAsState()
     val isPhysicsUnlocked = isPro || physicsRewarded
     // The switch the person tapped before watching the ad, applied once the reward arrives.
@@ -519,6 +521,9 @@ fun SnowControlScreen(
     LaunchedEffect(showShapeColorProDialog) {
         if (showShapeColorProDialog) analytics.paywallViewed("shape_colors")
     }
+    LaunchedEffect(showWallpaperPhotoProDialog) {
+        if (showWallpaperPhotoProDialog) analytics.paywallViewed("wallpaper_photo")
+    }
 
     if (showProDialog) {
         ProUnlockDialog(
@@ -608,6 +613,30 @@ fun SnowControlScreen(
                 }
             },
             // Purchase only: no rewarded-ad option for custom shape colors.
+            onWatchAdClick = null,
+            saleBadge = paywallSaleBadge,
+            originalPrice = paywallOriginalPrice
+        )
+    }
+
+    if (showWallpaperPhotoProDialog) {
+        ProUnlockDialog(
+            priceText = priceText,
+            headline = paywallHeadline,
+            subheadline = paywallSubheadline,
+            ctaLabel = paywallCtaLabel,
+            onDismiss = { showWallpaperPhotoProDialog = false },
+            onUnlockClick = {
+                onRequestPurchase("wallpaper_photo")
+                showWallpaperPhotoProDialog = false
+            },
+            onRestoreClick = {
+                showWallpaperPhotoProDialog = false
+                billingManager.queryPurchases(origin = "wallpaper_photo") { result ->
+                    Toast.makeText(context, restoreMessage(context, result), Toast.LENGTH_LONG).show()
+                }
+            },
+            // Purchase only: the rewarded ad doesn't unlock the background photo.
             onWatchAdClick = null,
             saleBadge = paywallSaleBadge,
             originalPrice = paywallOriginalPrice
@@ -1015,7 +1044,7 @@ fun SnowControlScreen(
             val wallpaperPhotoPicker = rememberLauncherForActivityResult(
                 ActivityResultContracts.PickVisualMedia()
             ) { uri ->
-                if (uri != null) {
+                if (uri != null && isPro) {
                     wallpaperScope.launch {
                         val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.savePickedPhoto(context, uri)
@@ -1069,17 +1098,27 @@ fun SnowControlScreen(
                     ) {
                         TextButton(
                             onClick = {
-                                wallpaperPhotoPicker.launch(
-                                    androidx.activity.result.PickVisualMediaRequest(
-                                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                                // Pro only: free users see the Pro dialog instead of the photo picker.
+                                if (isPro) {
+                                    wallpaperPhotoPicker.launch(
+                                        androidx.activity.result.PickVisualMediaRequest(
+                                            ActivityResultContracts.PickVisualMedia.ImageOnly
+                                        )
                                     )
-                                )
+                                } else {
+                                    showWallpaperPhotoProDialog = true
+                                }
                             },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(stringResource(R.string.wallpaper_pick_photo), color = Color(0xFF80D8FF))
+                            val pickPhotoLabel = stringResource(R.string.wallpaper_pick_photo)
+                            Text(
+                                if (isPro) pickPhotoLabel else "🔒 $pickPhotoLabel",
+                                color = Color(0xFF80D8FF)
+                            )
                         }
-                        if (hasWallpaperPhoto) {
+                        // Without Pro the wallpaper already shows the night sky, so this button would do nothing.
+                        if (isPro && hasWallpaperPhoto) {
                             TextButton(
                                 onClick = {
                                     com.hoangbinhan.snowscreen.wallpaper.WallpaperLauncher.clearPhoto(context)

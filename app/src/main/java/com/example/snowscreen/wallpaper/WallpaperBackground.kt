@@ -13,6 +13,8 @@ import java.io.File
 /**
  * What sits behind the snow on the wallpaper: the user's own photo (center-cropped),
  * or the app's night-sky gradient when none was picked.
+ * The photo is a Pro feature: without Pro the night sky shows, and the saved photo is kept on disk
+ * so it comes back after a purchase or a restore.
  */
 class WallpaperBackground(private val context: Context) {
 
@@ -26,6 +28,7 @@ class WallpaperBackground(private val context: Context) {
     private var height = 0
     private var photo: Bitmap? = null
     private var loadedStamp = -1L
+    private var photoAllowed = false
     private val matrix = Matrix()
     private val photoPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val gradientPaint = Paint()
@@ -44,11 +47,16 @@ class WallpaperBackground(private val context: Context) {
         reloadIfChanged()
     }
 
+    /** Whether the picked photo may be drawn (Pro only). Takes effect on the next [reloadIfChanged]. */
+    fun setPhotoAllowed(allowed: Boolean) {
+        photoAllowed = allowed
+    }
+
     /** Loads the picked photo again if it changed since the last load (cheap check otherwise). */
     fun reloadIfChanged() {
         if (width <= 0 || height <= 0) return
         val f = file(context)
-        val stamp = if (f.exists()) f.lastModified() else 0L
+        val stamp = if (WallpaperSettingsGate.showsPhoto(photoAllowed, f.exists())) f.lastModified() else 0L
         if (stamp == loadedStamp) return
         loadedStamp = stamp
         photo?.recycle()

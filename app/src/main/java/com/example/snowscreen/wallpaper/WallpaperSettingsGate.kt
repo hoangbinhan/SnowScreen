@@ -16,6 +16,9 @@ object WallpaperSettingsGate {
         return if (gated.enableNaturalSnow || drawsCrystals(gated)) gated else gated.copy(enableNaturalSnow = true)
     }
 
+    /** The background photo is Pro only, and a rewarded ad doesn't unlock it. Otherwise the night sky shows. */
+    fun showsPhoto(isPro: Boolean, hasPhoto: Boolean): Boolean = isPro && hasPhoto
+
     fun drawsCrystals(settings: SnowSettings): Boolean =
         settings.enableNaturalClassic && (
             settings.enableDendrite || settings.enableHexagon || settings.enableStar ||

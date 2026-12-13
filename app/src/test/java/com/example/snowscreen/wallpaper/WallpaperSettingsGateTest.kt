@@ -45,4 +45,13 @@ class WallpaperSettingsGateTest {
         assertFalse(s.enableNaturalSnow)
         assertTrue(WallpaperSettingsGate.drawsCrystals(s))
     }
+
+    @Test
+    fun backgroundPhotoIsProOnly() {
+        assertTrue(WallpaperSettingsGate.showsPhoto(isPro = true, hasPhoto = true))
+        // A free user who picked a photo earlier (or whose Pro was refunded) gets the night sky.
+        assertFalse(WallpaperSettingsGate.showsPhoto(isPro = false, hasPhoto = true))
+        assertFalse(WallpaperSettingsGate.showsPhoto(isPro = true, hasPhoto = false))
+        assertFalse(WallpaperSettingsGate.showsPhoto(isPro = false, hasPhoto = false))
+    }
 }

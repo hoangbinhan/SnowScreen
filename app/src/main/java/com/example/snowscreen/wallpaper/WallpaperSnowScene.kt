@@ -16,7 +16,7 @@ import com.hoangbinhan.snowscreen.service.snow.SnowLayerRenderer
 
 /**
  * The snow for the live wallpaper: the same particle engines and renderers as the overlay
- * (natural snow, foreground bokeh, Pro crystals), drawn over a background.
+ * (natural snow, foreground bokeh, Pro crystals), drawn over a background (the picked photo for Pro).
  */
 class WallpaperSnowScene(private val context: Context) {
 
@@ -36,14 +36,16 @@ class WallpaperSnowScene(private val context: Context) {
     /** Reads the saved settings and Pro state again; called each time the wallpaper becomes visible. */
     fun reload() {
         val saved = SnowPreferences(context).load()
+        val isPro = ProPreferences(context).isProUnlocked
         val newSettings = WallpaperSettingsGate.forWallpaper(
             saved,
-            isPro = ProPreferences(context).isProUnlocked,
+            isPro = isPro,
             physicsUnlocked = RewardUnlock.physicsUnlocked.value
         )
         val first = classicEngine == null && mainEngine == null && fgEngine == null
         settings = newSettings
         sync(instant = first)
+        background.setPhotoAllowed(isPro)
         background.reloadIfChanged()
     }
 
