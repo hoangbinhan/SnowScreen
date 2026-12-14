@@ -1,0 +1,55 @@
+Snow Screen puts real falling snow on your phone. The snow effect floats over your home screen, your status bar and the apps you use, so you can keep chatting, browsing and playing while it snows. Tap Start once and your phone turns into a quiet winter night.
+
+❄ SNOW OVER YOUR WHOLE SCREEN
+• Falling snow over the home screen, status bar and other apps
+• Layered 3D parallax: near flakes drift in front of far ones for real depth
+• Snow pile-up: snow slowly gathers along the bottom of the screen
+• Touches pass straight through, so every app works as usual
+
+❄ 9 SNOWFLAKE SHAPES
+Mix and match: Natural Snowfall, Stellar Dendrite, Hexagonal Plate, 8-Point Crystal Star, Fluffy Cluster, Diamond Tip Crystal, 12-Point Radiant Star, Cross Ice Crystal and Soft Snow Dust. Turn any shape on or off and see the change right away.
+
+❄ WEATHER PRESETS IN ONE TAP
+• Gentle: light, relaxing snowfall
+• Blizzard: fast, heavy winter storm
+• Magical: big crystals floating slowly
+
+❄ PHYSICS & SMART TOGGLES
+• Tilt sensor wind: tilt your phone and the snow blows sideways
+• Random wind gusts that sweep the snow across the screen
+• Natural crystal flakes with organic textures and swirl
+• 3D crystal effect with tumbling flakes and an icy shimmer
+• Snow pile-up at the bottom of the screen
+Watch a short ad to try these until you close the app, or unlock them for good with Pro.
+
+❄ SNOW LIVE WALLPAPER FOR HOME AND LOCK SCREEN
+Android doesn't show overlays on the lock screen, so Snow Screen also comes with a snow live wallpaper. Set it once and the snow falls on your home and lock screen, even when the overlay is off, over a calm night sky. With Pro, use your own photo as the background and bring your Pro shapes, colors and 3D effect to the wallpaper.
+
+❄ EASY TO CONTROL
+• Pause, resume or stop from the notification
+• Add the Snow tile to Quick Settings to toggle the snow in one tap
+• Google Screens Guard: with Usage Access allowed, the snow hides itself on some Google and system screens where buttons could stop responding
+• Built-in "How to use" guide and step-by-step permission help, including tips for Xiaomi, Redmi, POCO, OPPO, realme and Samsung phones
+
+❄ 24 LANGUAGES
+Pick your language on first launch or any time later: English, Español, Português (Brasil), Français, Deutsch, Italiano, Nederlands, Polski, Română, Türkçe, Русский, Українська, Беларуская, Қазақша, Кыргызча, العربية, हिन्दी, ไทย, Tiếng Việt, Bahasa Indonesia, 日本語, 한국어, 简体中文 and 繁體中文.
+
+❄ SNOW SCREEN PRO
+A one-time purchase, no subscription:
+• Every Physics & Smart Toggle, always on
+• Snow density from 50 to 300 flakes
+• Fall speed, flake size and base wind or drift sliders
+• Your own color for each snowflake shape
+• Your own photo behind the snow live wallpaper
+• No ads
+Restore your purchase on a new phone with the same Google account.
+
+❄ LIGHT ON YOUR BATTERY
+The snow is drawn by a native particle engine that stops drawing while the screen is off or the snow is paused.
+
+PERMISSIONS
+• Display over other apps: used only to draw the snow above your apps.
+• Notifications: shows the pause and stop controls while the snow is on.
+• Usage Access (optional): lets Google Screens Guard know when to hide the snow.
+
+Perfect for winter evenings, the Christmas and New Year season, or any day you want a little snow. Download Snow Screen and let it snow on your screen.
