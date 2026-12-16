@@ -7,14 +7,14 @@ Everything in this folder is ready to paste or upload in Play Console > Grow use
 | App name (suggested, max 30) | Snow Screen: Falling Snow | 25 |
 | Alternative app name | Snow Screen: Snow Effect | 24 |
 | Short description (max 80) | Falling snow effect over your home screen & apps, plus a snow live wallpaper | 76 |
-| Full description (max 4000) | [description-en-US.txt](description-en-US.txt) | 3343 |
+| Full description (max 4000) | [description-en-US.txt](description-en-US.txt) | 3698 |
 
 ## Target keywords
 
 Main: snow, falling snow, snow effect, snowfall, snow live wallpaper, snow on screen, winter.
 Supporting: lock screen, home screen, overlay, snowflake, blizzard, 3D, tilt, Christmas, New Year.
 
-Rules the copy follows (Google Play metadata policy): no "best", "#1", "free" or price claims, no other app names, no keyword lists, one emoji per section heading at most, every feature matches the app on master (v1.13). The copy does not say "no ads" for free users, because the free version shows ads; "No ads" is listed only under Pro.
+Rules the copy follows (Google Play metadata policy): no "best", "#1", "free" or price claims, no other app names, no keyword lists, one emoji per section heading at most, every feature matches the app on master (v1.14, 57 languages). The copy does not say "no ads" for free users, because the free version shows ads; "No ads" is listed only under Pro.
 
 ## Graphics
 

@@ -678,19 +678,13 @@ def header(im, y, running):
     draw_text(im, (pad, y), "Snow Screen", font("xbold", int(28 * D)), WHITE)
     draw_text(im, (pad, y + 40 * D), "Let it snow on your screen", font("regular", int(14 * D)), MUTED)
     d = ImageDraw.Draw(im)
-    sc, sx = (105, 240, 174) if running else MUTED, SW - pad
-    label = "ON" if running else "OFF"
-    lf = font("bold", int(12 * D))
-    pw = text_w(label, lf) + 38 * D
+    # share and rate, right-aligned (the ON/OFF pill was removed from the app in v1.14)
+    sx = SW - pad
     cy = y + 26 * D
-    d.rounded_rectangle((sx - pw, cy - 15 * D, sx, cy + 15 * D), radius=int(15 * D), fill=sc + (38,), outline=sc + (128,), width=int(D))
-    d.ellipse((sx - pw + 12 * D, cy - 4 * D, sx - pw + 20 * D, cy + 4 * D), fill=sc)
-    draw_text(im, (sx - pw + 26 * D, cy), label, lf, sc, anchor="lm")
-    # rate and share
-    for col, cx in (((255, 213, 79), sx - pw - 28 * D), (ICE_LIGHT, sx - pw - 76 * D)):
+    for col, cx in (((255, 213, 79), sx - 20 * D), (ICE_LIGHT, sx - 68 * D)):
         d.ellipse((cx - 20 * D, cy - 20 * D, cx + 20 * D, cy + 20 * D), fill=col + (38,), outline=col + (128,), width=int(D))
-    draw_text(im, (sx - pw - 28 * D, cy), "★", ImageFont.truetype("DejaVuSans.ttf", int(18 * D)), (255, 213, 79), anchor="mm")
-    cx = sx - pw - 76 * D
+    draw_text(im, (sx - 20 * D, cy), "★", ImageFont.truetype("DejaVuSans.ttf", int(18 * D)), (255, 213, 79), anchor="mm")
+    cx = sx - 68 * D
     for a, b in (((cx - 6 * D, cy), (cx + 5 * D, cy - 6 * D)), ((cx - 6 * D, cy), (cx + 5 * D, cy + 6 * D))):
         d.line([a, b], fill=ICE_LIGHT, width=int(1.6 * D))
     for p in ((cx - 6 * D, cy), (cx + 5 * D, cy - 6 * D), (cx + 5 * D, cy + 6 * D)):
@@ -897,7 +891,7 @@ SHOTS = [
     ("shapes", "9 snowflake shapes", "Natural snow, ice crystals and soft dust, in your colors with Pro"),
     ("tilt", "Tilt your phone, the snow follows", "Tilt sensor wind, random gusts and a 3D crystal effect"),
     ("lock", "Snow on your lock screen", "A snow live wallpaper for your home and lock screen"),
-    ("app", "One tap to start", "Gentle, Blizzard or Magical, in 24 languages"),
+    ("app", "One tap to start", "Gentle, Blizzard or Magical, in 57 languages"),
 ]
 
 
