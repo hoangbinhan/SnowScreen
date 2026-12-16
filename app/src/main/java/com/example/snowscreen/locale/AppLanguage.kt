@@ -4,12 +4,10 @@ import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import java.util.Locale
-
-/** A language the app is translated into. [tag] is a BCP 47 tag, [nativeName] how its speakers write it. */
-data class AppLanguage(val tag: String, val nativeName: String)
 
 /**
  * In-app language choice.
@@ -20,33 +18,8 @@ data class AppLanguage(val tag: String, val nativeName: String)
  */
 object AppLanguages {
 
-    /** Every translation shipped in res/values-*. Keep in sync with res/xml/locales_config.xml. */
-    val all: List<AppLanguage> = listOf(
-        AppLanguage("en", "English"),
-        AppLanguage("es", "Español"),
-        AppLanguage("pt-BR", "Português (Brasil)"),
-        AppLanguage("fr", "Français"),
-        AppLanguage("de", "Deutsch"),
-        AppLanguage("it", "Italiano"),
-        AppLanguage("nl", "Nederlands"),
-        AppLanguage("pl", "Polski"),
-        AppLanguage("ro", "Română"),
-        AppLanguage("tr", "Türkçe"),
-        AppLanguage("ru", "Русский"),
-        AppLanguage("uk", "Українська"),
-        AppLanguage("be", "Беларуская"),
-        AppLanguage("kk", "Қазақша"),
-        AppLanguage("ky", "Кыргызча"),
-        AppLanguage("ar", "العربية"),
-        AppLanguage("hi", "हिन्दी"),
-        AppLanguage("th", "ไทย"),
-        AppLanguage("vi", "Tiếng Việt"),
-        AppLanguage("id", "Bahasa Indonesia"),
-        AppLanguage("ja", "日本語"),
-        AppLanguage("ko", "한국어"),
-        AppLanguage("zh-CN", "简体中文"),
-        AppLanguage("zh-TW", "繁體中文")
-    )
+    /** Every translation shipped in res/values-*. */
+    val all: List<AppLanguage> get() = LanguageCatalog.all
 
     private const val PREFS = "app_language"
     private const val KEY_TAG = "language_tag"
@@ -69,20 +42,13 @@ object AppLanguages {
         return prefs(context).getString(KEY_TAG, "").orEmpty()
     }
 
-    /** The supported language closest to the phone's own language, or null when none is close. */
-    fun deviceLanguage(): AppLanguage? = match(LocaleList.getDefault()[0])
+    /**
+     * The supported language closest to the phone's own language, or null when none is close.
+     * Reads the system's locales: the app's default locale already follows the in-app choice.
+     */
+    fun deviceLanguage(): AppLanguage? = match(systemLocales()[0])
 
-    private fun match(locale: Locale?): AppLanguage? {
-        locale ?: return null
-        // Java still reports Indonesian as the legacy "in".
-        val lang = if (locale.language == "in") "id" else locale.language
-        if (lang == "zh") {
-            val traditional = locale.script == "Hant" ||
-                locale.country in setOf("TW", "HK", "MO")
-            return all.first { it.tag == if (traditional) "zh-TW" else "zh-CN" }
-        }
-        return all.firstOrNull { it.tag == lang || it.tag.substringBefore('-') == lang }
-    }
+    private fun match(locale: Locale?): AppLanguage? = LanguageCatalog.match(locale)
 
     /**
      * Switches the app to [tag] ("" for the phone's language). On Android 13+ the system restarts the
@@ -100,17 +66,30 @@ object AppLanguages {
         activity.recreate()
     }
 
-    /** Context in the chosen language, for Android 12 and older. Newer versions return [base] unchanged. */
+    /**
+     * Context in the chosen language, for Android 12 and older. Newer versions return [base] unchanged.
+     * "" (phone's language) switches back to the system's locales, so a context that was wrapped in an
+     * earlier choice, or the app's default locale, doesn't keep the old language.
+     */
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
         val tag = prefs(base).getString(KEY_TAG, "").orEmpty()
-        if (tag.isEmpty()) return base
-        val locale = Locale.forLanguageTag(tag)
-        Locale.setDefault(locale)
+        val locales = if (tag.isEmpty()) systemLocales() else LocaleList.forLanguageTags(tag)
+        Locale.setDefault(locales[0])
+        if (base.resources.configuration.locales == locales) return base
         val config = Configuration(base.resources.configuration)
-        config.setLocales(LocaleList(locale))
+        config.setLocales(locales)
         return base.createConfigurationContext(config)
     }
+
+    /**
+     * [context] in the language chosen right now. Long-lived components (the snow service) use it to
+     * rebuild their text after a change, since their own context was fixed when they started.
+     */
+    fun localized(context: Context): Context = wrap(context)
+
+    /** The phone's own languages, whatever the app has chosen. */
+    private fun systemLocales(): LocaleList = Resources.getSystem().configuration.locales
 
     private fun prefs(context: Context) =
         // applicationContext is still null while the Application itself is attaching.

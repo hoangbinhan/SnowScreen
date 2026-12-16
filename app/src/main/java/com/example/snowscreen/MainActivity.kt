@@ -481,6 +481,8 @@ fun SnowControlScreen(
                 AppLanguages.markAsked(context)
                 showLanguagePicker = false
                 activity?.let { AppLanguages.apply(it, tag) }
+                // Android 12 and older: the running service's notification keeps its old words otherwise.
+                SnowService.refreshLanguage()
             },
             onDismiss = {
                 AppLanguages.markAsked(context)
@@ -694,7 +696,7 @@ fun SnowControlScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Header: title + live status pill
+            // Header: title + share and rate buttons
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -712,11 +714,6 @@ fun SnowControlScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFF94A3B8)
                     )
-                }
-                val (statusText, statusColor) = when {
-                    !isRunning -> stringResource(R.string.status_off) to Color(0xFF94A3B8)
-                    isPaused -> stringResource(R.string.status_paused) to Color(0xFFFFB74D)
-                    else -> stringResource(R.string.status_on) to Color(0xFF69F0AE)
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -753,20 +750,6 @@ fun SnowControlScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text("★", color = rateColor, fontSize = 18.sp)
-                        }
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = statusColor.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, statusColor.copy(alpha = 0.5f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
-                            Text(statusText, color = statusColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
                         }
                     }
                 }

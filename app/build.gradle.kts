@@ -81,6 +81,13 @@ android {
         compose = true
         buildConfig = true
     }
+    // The app has its own language picker, so every phone must get every translation. With language
+    // splits on, Google Play installs only the phone's languages and picking another one changes nothing.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 dependencies {

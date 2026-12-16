@@ -10,6 +10,7 @@ import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.hardware.Sensor
@@ -124,6 +125,14 @@ class SnowService : Service(), SensorEventListener {
             private set
 
         private var activeInstance: WeakReference<SnowService>? = null
+
+        /**
+         * Rebuilds the notification in the app's current language. Call on the main thread after the
+         * language changes in the app; does nothing when the snow isn't running.
+         */
+        fun refreshLanguage() {
+            activeInstance?.get()?.takeIf { isRunning }?.refreshNotification()
+        }
 
         /**
          * Temporarily hides or restores the overlay around in-app Google Play Billing sheets
@@ -388,24 +397,42 @@ class SnowService : Service(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     private fun startForegroundServiceWithNotification() {
-        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                getString(R.string.notification_channel_name),
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = getString(R.string.notification_channel_description)
-            }
-            notificationManager.createNotificationChannel(channel)
-        }
-
+        createNotificationChannel()
         val notification = buildNotification()
 
         startForeground(NOTIFICATION_ID, notification)
     }
 
+    /** Creating the channel again with the same id only renames it, so this also follows a language change. */
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val text = AppLanguages.localized(this)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            text.getString(R.string.notification_channel_name),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = text.getString(R.string.notification_channel_description)
+        }
+        (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
+    }
+
+    /** Re-posts the notification (and renames its channel) in the app's current language. */
+    private fun refreshNotification() {
+        if (!isRunning) return
+        createNotificationChannel()
+        (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
+            .notify(NOTIFICATION_ID, buildNotification())
+    }
+
+    // Android 13+: picking a language in the app reaches running services as a configuration change.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshNotification()
+    }
+
     private fun buildNotification(): Notification {
+        val text = AppLanguages.localized(this)
         val openIntent = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -424,9 +451,9 @@ class SnowService : Service(), SensorEventListener {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.app_name))
+            .setContentTitle(text.getString(R.string.app_name))
             .setContentText(
-                getString(if (isPaused) R.string.notification_text_paused else R.string.notification_text_active)
+                text.getString(if (isPaused) R.string.notification_text_paused else R.string.notification_text_active)
             )
             .setSmallIcon(R.drawable.ic_stat_snow)
             .setContentIntent(openIntent)
@@ -434,10 +461,10 @@ class SnowService : Service(), SensorEventListener {
             .setOnlyAlertOnce(true)
             .addAction(
                 0,
-                getString(if (isPaused) R.string.notification_action_resume else R.string.notification_action_pause),
+                text.getString(if (isPaused) R.string.notification_action_resume else R.string.notification_action_pause),
                 toggleIntent
             )
-            .addAction(0, getString(R.string.notification_action_stop), stopIntent)
+            .addAction(0, text.getString(R.string.notification_action_stop), stopIntent)
             .build()
     }
 
