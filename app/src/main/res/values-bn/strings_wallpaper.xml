@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">হোম ও লক স্ক্রিনে ঝরে পড়া তুষার।</string>
+    <string name="wallpaper_title">🖼️ লাইভ ওয়ালপেপার</string>
+    <string name="wallpaper_subtitle_free">হোম ও লক স্ক্রিনে তুষার, ওভারলে বন্ধ থাকলেও। Pro যোগ করে তোমার আকার, রং ও 3D।</string>
+    <string name="wallpaper_subtitle_pro">হোম ও লক স্ক্রিনে তুষার, ওভারলে বন্ধ থাকলেও, তোমার Pro আকার, রং ও 3D সহ।</string>
+    <string name="wallpaper_set_button">তুষার ওয়ালপেপার সেট করো</string>
+    <string name="wallpaper_pick_photo">ব্যাকগ্রাউন্ড ছবি বেছে নাও</string>
+    <string name="wallpaper_use_night_sky">রাতের আকাশ ব্যবহার করো</string>
+    <string name="wallpaper_photo_saved">ব্যাকগ্রাউন্ড ছবি সেভ হয়েছে</string>
+    <string name="wallpaper_photo_failed">ছবিটি খোলা যায়নি</string>
+    <string name="wallpaper_manual_hint">ওয়ালপেপার স্ক্রিন খোলা যায়নি। হোম স্ক্রিনে লম্বা চাপ দাও, ওয়ালপেপার ট্যাপ করো, তারপর লাইভ ওয়ালপেপার থেকে Snow Screen বেছে নাও।</string>
+</resources>

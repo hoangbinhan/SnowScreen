@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Натрупување снег</string>
+    <string name="physics_pile_subtitle">Снегот се собира на дното од екранот</string>
+    <string name="pro_feature_snow_pile">Снег што се натрупува на дното од екранот</string>
+    <string name="how_to_button">Упатство</string>
+    <string name="how_to_title">Како се користи Snow Screen</string>
+    <string name="how_to_step_start_title">Вклучи го снегот</string>
+    <string name="how_to_step_start_body">Допри „%1$s“. Првиот пат дозволи Snow Screen да се прикажува над други апликации.</string>
+    <string name="how_to_step_style_title">Избери го твојот снег</string>
+    <string name="how_to_step_style_body">Избери поставка или вклучувај и исклучувај форми на снегулки. Промените се гледаат веднаш.</string>
+    <string name="how_to_step_control_title">Паузирај или запри кога сакаш</string>
+    <string name="how_to_step_control_body">Користи ги копчињата во известувањето или додај ја плочката „%1$s“ во Брзи поставки.</string>
+    <string name="how_to_step_wallpaper_title">Снег на заклучениот екран</string>
+    <string name="how_to_step_wallpaper_body">Android го сокрива преклопувањето на заклучениот екран. Допри „%1$s“ за да видиш снег таму и на почетниот екран, ако сакаш, преку своја фотографија.</string>
+    <string name="how_to_step_pro_title">Отклучи повеќе</string>
+    <string name="how_to_step_pro_body">Pro отклучува сè, вклучително лизгачите и сопствените бои. Гледај кратка реклама за да пробаш %1$s.</string>
+    <string name="how_to_done">Разбрав</string>
+    <string name="language_button">Јазик</string>
+    <string name="language_picker_title">Избери јазик</string>
+    <string name="language_system_default">Јазик на телефонот</string>
+    <string name="language_confirm">Продолжи</string>
+</resources>

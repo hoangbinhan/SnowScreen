@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">بارش برف روی صفحه اصلی و صفحه قفل.</string>
+    <string name="wallpaper_title">🖼️ کاغذدیواری زنده</string>
+    <string name="wallpaper_subtitle_free">برف روی صفحه اصلی و صفحه قفل، حتی وقتی نمایش روی صفحه خاموش است. Pro شکل‌ها، رنگ‌ها و سه‌بعدی تو را اضافه می‌کند.</string>
+    <string name="wallpaper_subtitle_pro">برف روی صفحه اصلی و صفحه قفل، حتی وقتی نمایش روی صفحه خاموش است، با شکل‌ها، رنگ‌ها و سه‌بعدی Pro تو.</string>
+    <string name="wallpaper_set_button">تنظیم کاغذدیواری برفی</string>
+    <string name="wallpaper_pick_photo">انتخاب عکس پس‌زمینه</string>
+    <string name="wallpaper_use_night_sky">استفاده از آسمان شب</string>
+    <string name="wallpaper_photo_saved">عکس پس‌زمینه ذخیره شد</string>
+    <string name="wallpaper_photo_failed">باز کردن آن عکس ممکن نشد</string>
+    <string name="wallpaper_manual_hint">صفحه کاغذدیواری باز نشد. صفحه اصلی را لمس طولانی کن، روی کاغذدیواری بزن، سپس از کاغذدیواری‌های زنده Snow Screen را انتخاب کن.</string>
+</resources>

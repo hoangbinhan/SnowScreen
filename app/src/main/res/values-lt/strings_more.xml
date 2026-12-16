@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Sniego pusnys</string>
+    <string name="physics_pile_subtitle">Sniegas kaupiasi ekrano apačioje</string>
+    <string name="pro_feature_snow_pile">Sniegas, kuris kaupiasi ekrano apačioje</string>
+    <string name="how_to_button">Kaip naudoti</string>
+    <string name="how_to_title">Kaip naudoti Snow Screen</string>
+    <string name="how_to_step_start_title">Paleiskite snygį</string>
+    <string name="how_to_step_start_body">Palieskite „%1$s“. Pirmą kartą leiskite Snow Screen rodyti virš kitų programų.</string>
+    <string name="how_to_step_style_title">Pasirinkite savo sniegą</string>
+    <string name="how_to_step_style_body">Pasirinkite nustatymą arba įjunkite ir išjunkite snaigių formas. Pakeitimai matomi iškart.</string>
+    <string name="how_to_step_control_title">Pristabdykite ar sustabdykite bet kada</string>
+    <string name="how_to_step_control_body">Naudokite pranešimo mygtukus arba pridėkite „%1$s“ plytelę prie sparčiųjų nustatymų.</string>
+    <string name="how_to_step_wallpaper_title">Sniegas užrakinimo ekrane</string>
+    <string name="how_to_step_wallpaper_body">Android užrakinimo ekrane paslepia perdangą. Palieskite „%1$s“, kad matytumėte sniegą ten ir pradžios ekrane, jei norite, virš savo nuotraukos.</string>
+    <string name="how_to_step_pro_title">Atrakinkite daugiau</string>
+    <string name="how_to_step_pro_body">Pro atrakina viską, taip pat slankiklius ir savas spalvas. Pažiūrėkite trumpą reklamą, kad išbandytumėte: %1$s.</string>
+    <string name="how_to_done">Supratau</string>
+    <string name="language_button">Kalba</string>
+    <string name="language_picker_title">Pasirinkite kalbą</string>
+    <string name="language_system_default">Telefono kalba</string>
+    <string name="language_confirm">Tęsti</string>
+</resources>

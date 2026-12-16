@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">முகப்பு மற்றும் பூட்டுத் திரையில் பொழியும் பனி.</string>
+    <string name="wallpaper_title">🖼️ நேரலை வால்பேப்பர்</string>
+    <string name="wallpaper_subtitle_free">மேலடுக்கு முடக்கத்தில் இருந்தாலும் முகப்பு மற்றும் பூட்டுத் திரையில் பனி. Pro உங்கள் வடிவங்கள், நிறங்கள் மற்றும் 3D-ஐச் சேர்க்கும்.</string>
+    <string name="wallpaper_subtitle_pro">மேலடுக்கு முடக்கத்தில் இருந்தாலும் முகப்பு மற்றும் பூட்டுத் திரையில் பனி, உங்கள் Pro வடிவங்கள், நிறங்கள் மற்றும் 3D உடன்.</string>
+    <string name="wallpaper_set_button">பனி வால்பேப்பரை அமை</string>
+    <string name="wallpaper_pick_photo">பின்னணிப் படத்தைத் தேர்ந்தெடு</string>
+    <string name="wallpaper_use_night_sky">இரவு வானத்தைப் பயன்படுத்து</string>
+    <string name="wallpaper_photo_saved">பின்னணிப் படம் சேமிக்கப்பட்டது</string>
+    <string name="wallpaper_photo_failed">அந்தப் படத்தைத் திறக்க முடியவில்லை</string>
+    <string name="wallpaper_manual_hint">வால்பேப்பர் திரையைத் திறக்க முடியவில்லை. முகப்புத் திரையை நீண்ட நேரம் அழுத்தி, வால்பேப்பர், பிறகு நேரலை வால்பேப்பர்களைத் தட்டி Snow Screen-ஐத் தேர்ந்தெடுங்கள்.</string>
+</resources>

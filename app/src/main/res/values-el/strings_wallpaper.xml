@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Χιόνι που πέφτει στην αρχική οθόνη και στην οθόνη κλειδώματος.</string>
+    <string name="wallpaper_title">🖼️ Ζωντανή ταπετσαρία</string>
+    <string name="wallpaper_subtitle_free">Χιόνι στην αρχική οθόνη και στην οθόνη κλειδώματος, ακόμα και με την επικάλυψη απενεργοποιημένη. Το Pro προσθέτει τα σχήματα, τα χρώματα και το 3D σου.</string>
+    <string name="wallpaper_subtitle_pro">Χιόνι στην αρχική οθόνη και στην οθόνη κλειδώματος, ακόμα και με την επικάλυψη απενεργοποιημένη, με τα σχήματα, τα χρώματα και το 3D του Pro.</string>
+    <string name="wallpaper_set_button">Ορισμός χιονισμένης ταπετσαρίας</string>
+    <string name="wallpaper_pick_photo">Επιλογή φωτογραφίας φόντου</string>
+    <string name="wallpaper_use_night_sky">Χρήση νυχτερινού ουρανού</string>
+    <string name="wallpaper_photo_saved">Η φωτογραφία φόντου αποθηκεύτηκε</string>
+    <string name="wallpaper_photo_failed">Δεν ήταν δυνατό το άνοιγμα της φωτογραφίας</string>
+    <string name="wallpaper_manual_hint">Δεν ήταν δυνατό το άνοιγμα της οθόνης ταπετσαρίας. Πάτησε παρατεταμένα την αρχική οθόνη, πάτησε Ταπετσαρία, μετά Ζωντανές ταπετσαρίες και διάλεξε το Snow Screen.</string>
+</resources>

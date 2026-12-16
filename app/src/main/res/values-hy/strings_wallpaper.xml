@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Ձյուն գլխավոր էկրանին և կողպէկրանին։</string>
+    <string name="wallpaper_title">🖼️ Կենդանի պաստառ</string>
+    <string name="wallpaper_subtitle_free">Ձյուն գլխավոր էկրանին և կողպէկրանին, նույնիսկ երբ վերադրումն անջատված է։ Pro-ն ավելացնում է քո ձևերը, գույները և 3D-ն։</string>
+    <string name="wallpaper_subtitle_pro">Ձյուն գլխավոր էկրանին և կողպէկրանին, նույնիսկ երբ վերադրումն անջատված է, քո Pro ձևերով, գույներով և 3D-ով։</string>
+    <string name="wallpaper_set_button">Դնել ձյունե պաստառ</string>
+    <string name="wallpaper_pick_photo">Ընտրել ֆոնի լուսանկար</string>
+    <string name="wallpaper_use_night_sky">Օգտագործել գիշերային երկինքը</string>
+    <string name="wallpaper_photo_saved">Ֆոնի լուսանկարը պահված է</string>
+    <string name="wallpaper_photo_failed">Չհաջողվեց բացել լուսանկարը</string>
+    <string name="wallpaper_manual_hint">Չհաջողվեց բացել պաստառների էկրանը։ Երկար սեղմիր գլխավոր էկրանը, հպիր Պաստառ, ապա Կենդանի պաստառներ և ընտրիր Snow Screen։</string>
+</resources>

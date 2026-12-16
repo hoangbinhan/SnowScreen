@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Longgokan salji</string>
+    <string name="physics_pile_subtitle">Salji berkumpul di bahagian bawah skrin</string>
+    <string name="pro_feature_snow_pile">Salji yang berlonggok di bahagian bawah skrin</string>
+    <string name="how_to_button">Cara guna</string>
+    <string name="how_to_title">Cara menggunakan Snow Screen</string>
+    <string name="how_to_step_start_title">Mulakan salji</string>
+    <string name="how_to_step_start_body">Ketik \"%1$s\". Kali pertama, benarkan Snow Screen dipaparkan di atas apl lain.</string>
+    <string name="how_to_step_style_title">Pilih salji anda</string>
+    <string name="how_to_step_style_body">Pilih pratetap atau hidup dan matikan bentuk kepingan salji. Perubahan dipaparkan serta-merta.</string>
+    <string name="how_to_step_control_title">Jeda atau henti bila-bila masa</string>
+    <string name="how_to_step_control_body">Gunakan butang pada pemberitahuan atau tambah jubin \"%1$s\" ke Tetapan Pantas.</string>
+    <string name="how_to_step_wallpaper_title">Salji di skrin kunci</string>
+    <string name="how_to_step_wallpaper_body">Android menyembunyikan tindihan di skrin kunci. Ketik \"%1$s\" untuk melihat salji di sana dan di skrin utama, jika mahu di atas foto anda sendiri.</string>
+    <string name="how_to_step_pro_title">Buka kunci lagi</string>
+    <string name="how_to_step_pro_body">Pro membuka kunci semuanya, termasuk peluncur dan warna tersuai. Tonton iklan pendek untuk mencuba %1$s.</string>
+    <string name="how_to_done">Faham</string>
+    <string name="language_button">Bahasa</string>
+    <string name="language_picker_title">Pilih bahasa</string>
+    <string name="language_system_default">Bahasa telefon</string>
+    <string name="language_confirm">Teruskan</string>
+</resources>

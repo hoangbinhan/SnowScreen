@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">הצטברות שלג</string>
+    <string name="physics_pile_subtitle">השלג מצטבר בתחתית המסך</string>
+    <string name="pro_feature_snow_pile">שלג שמצטבר בתחתית המסך</string>
+    <string name="how_to_button">איך משתמשים</string>
+    <string name="how_to_title">איך משתמשים ב-Snow Screen</string>
+    <string name="how_to_step_start_title">הפעל את השלג</string>
+    <string name="how_to_step_start_body">הקש על \"%1$s\". בפעם הראשונה, אפשר ל-Snow Screen להופיע מעל אפליקציות אחרות.</string>
+    <string name="how_to_step_style_title">בחר את השלג שלך</string>
+    <string name="how_to_step_style_body">בחר הגדרה מוכנה או הפעל וכבה צורות פתיתים. השינויים נראים מיד.</string>
+    <string name="how_to_step_control_title">השהה או עצור מתי שתרצה</string>
+    <string name="how_to_step_control_body">השתמש בלחצנים בהתראה או הוסף את האריח \"%1$s\" להגדרות המהירות.</string>
+    <string name="how_to_step_wallpaper_title">שלג במסך הנעילה</string>
+    <string name="how_to_step_wallpaper_body">Android מסתיר שכבות-על במסך הנעילה. הקש על \"%1$s\" כדי לראות שלג שם ובמסך הבית, אם תרצה מעל תמונה שלך.</string>
+    <string name="how_to_step_pro_title">פתח עוד</string>
+    <string name="how_to_step_pro_body">Pro פותח הכול, כולל המחוונים והצבעים המותאמים. צפה במודעה קצרה כדי לנסות את %1$s.</string>
+    <string name="how_to_done">הבנתי</string>
+    <string name="language_button">שפה</string>
+    <string name="language_picker_title">בחר שפה</string>
+    <string name="language_system_default">שפת הטלפון</string>
+    <string name="language_confirm">המשך</string>
+</resources>

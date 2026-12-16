@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Neu que cau a la pantalla d\'inici i a la de bloqueig.</string>
+    <string name="wallpaper_title">🖼️ Fons de pantalla animat</string>
+    <string name="wallpaper_subtitle_free">Neu a la pantalla d\'inici i a la de bloqueig, fins i tot amb la superposició desactivada. Pro hi afegeix les teves formes, colors i 3D.</string>
+    <string name="wallpaper_subtitle_pro">Neu a la pantalla d\'inici i a la de bloqueig, fins i tot amb la superposició desactivada, amb les teves formes, colors i 3D de Pro.</string>
+    <string name="wallpaper_set_button">Defineix el fons nevat</string>
+    <string name="wallpaper_pick_photo">Tria una foto de fons</string>
+    <string name="wallpaper_use_night_sky">Utilitza el cel nocturn</string>
+    <string name="wallpaper_photo_saved">Foto de fons desada</string>
+    <string name="wallpaper_photo_failed">No s\'ha pogut obrir la foto</string>
+    <string name="wallpaper_manual_hint">No s\'ha pogut obrir la pantalla de fons. Mantén premuda la pantalla d\'inici, toca Fons de pantalla, després Fons animats i tria Snow Screen.</string>
+</resources>

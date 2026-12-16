@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Ilovani ulashish</string>
+    <string name="share_app_chooser_title">Snow Screen’ni ulashish</string>
+    <string name="share_app_message">❄️ Butun telefon ekranida, hatto boshqa ilovalar ustida ham qor yogʻyapti! Snow Screen’ni sinab koʻring: %1$s</string>
+</resources>

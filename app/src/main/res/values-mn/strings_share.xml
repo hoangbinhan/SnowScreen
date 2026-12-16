@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Аппыг хуваалцах</string>
+    <string name="share_app_chooser_title">Snow Screen хуваалцах</string>
+    <string name="share_app_message">❄️ Утасны бүх дэлгэц дээр, бүр бусад апп дээр ч цас орж байна! Snow Screen-ийг туршаад үз: %1$s</string>
+</resources>

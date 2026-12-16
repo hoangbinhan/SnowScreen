@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Падащ сняг на началния и заключения екран.</string>
+    <string name="wallpaper_title">🖼️ Жив тапет</string>
+    <string name="wallpaper_subtitle_free">Сняг на началния и заключения екран, дори когато наслагването е изключено. Pro добавя твоите форми, цветове и 3D.</string>
+    <string name="wallpaper_subtitle_pro">Сняг на началния и заключения екран, дори когато наслагването е изключено, с твоите Pro форми, цветове и 3D.</string>
+    <string name="wallpaper_set_button">Задай снежен тапет</string>
+    <string name="wallpaper_pick_photo">Избери снимка за фон</string>
+    <string name="wallpaper_use_night_sky">Използвай нощно небе</string>
+    <string name="wallpaper_photo_saved">Снимката за фон е запазена</string>
+    <string name="wallpaper_photo_failed">Снимката не можа да се отвори</string>
+    <string name="wallpaper_manual_hint">Екранът за тапети не можа да се отвори. Задръж началния екран, докосни Тапет, след това Живи тапети и избери Snow Screen.</string>
+</resources>

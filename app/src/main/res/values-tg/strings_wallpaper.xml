@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Барфборӣ дар экрани асосӣ ва экрани қулф.</string>
+    <string name="wallpaper_title">🖼️ Обои зинда</string>
+    <string name="wallpaper_subtitle_free">Барф дар экрани асосӣ ва қулф, ҳатто вақте қабати болоӣ хомӯш аст. Pro шаклҳо, рангҳо ва 3D-и шуморо илова мекунад.</string>
+    <string name="wallpaper_subtitle_pro">Барф дар экрани асосӣ ва қулф, ҳатто вақте қабати болоӣ хомӯш аст, бо шаклҳо, рангҳо ва 3D-и Pro-и шумо.</string>
+    <string name="wallpaper_set_button">Гузоштани обои барфӣ</string>
+    <string name="wallpaper_pick_photo">Интихоби акси замина</string>
+    <string name="wallpaper_use_night_sky">Истифодаи осмони шаб</string>
+    <string name="wallpaper_photo_saved">Акси замина захира шуд</string>
+    <string name="wallpaper_photo_failed">Аксро кушодан нашуд</string>
+    <string name="wallpaper_manual_hint">Экрани обойро кушодан нашуд. Экрани асосиро пахш карда нигоҳ доред, Обой, баъд Обоиҳои зинда-ро пахш кунед ва Snow Screen-ро интихоб кунед.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Ձյան կուտակում</string>
+    <string name="physics_pile_subtitle">Ձյունը կուտակվում է էկրանի ներքևում</string>
+    <string name="pro_feature_snow_pile">Էկրանի ներքևում կուտակվող ձյուն</string>
+    <string name="how_to_button">Ինչպես օգտվել</string>
+    <string name="how_to_title">Ինչպես օգտվել Snow Screen-ից</string>
+    <string name="how_to_step_start_title">Միացրու ձյունը</string>
+    <string name="how_to_step_start_body">Հպիր «%1$s»։ Առաջին անգամ թույլ տուր Snow Screen-ին ցուցադրվել այլ հավելվածների վրա։</string>
+    <string name="how_to_step_style_title">Ընտրիր քո ձյունը</string>
+    <string name="how_to_step_style_body">Ընտրիր նախադրվածք կամ միացրու և անջատիր փաթիլների ձևերը։ Փոփոխությունները երևում են անմիջապես։</string>
+    <string name="how_to_step_control_title">Դադարեցրու կամ կանգնեցրու ցանկացած պահի</string>
+    <string name="how_to_step_control_body">Օգտվիր ծանուցման կոճակներից կամ ավելացրու «%1$s» սալիկը Արագ կարգավորումներում։</string>
+    <string name="how_to_step_wallpaper_title">Ձյուն կողպէկրանին</string>
+    <string name="how_to_step_wallpaper_body">Android-ը կողպէկրանին թաքցնում է վերադրումները։ Հպիր «%1$s»՝ ձյունն այնտեղ և գլխավոր էկրանին տեսնելու համար, ցանկության դեպքում քո լուսանկարի վրա։</string>
+    <string name="how_to_step_pro_title">Բացիր ավելին</string>
+    <string name="how_to_step_pro_body">Pro-ն բացում է ամեն ինչ, այդ թվում սահիչները և սեփական գույները։ Դիտիր կարճ գովազդ՝ %1$s փորձելու համար։</string>
+    <string name="how_to_done">Պարզ է</string>
+    <string name="language_button">Լեզու</string>
+    <string name="language_picker_title">Ընտրիր լեզուն</string>
+    <string name="language_system_default">Հեռախոսի լեզուն</string>
+    <string name="language_confirm">Շարունակել</string>
+</resources>

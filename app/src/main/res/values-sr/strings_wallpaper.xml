@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Снег који пада на почетном и закључаном екрану.</string>
+    <string name="wallpaper_title">🖼️ Жива позадина</string>
+    <string name="wallpaper_subtitle_free">Снег на почетном и закључаном екрану, чак и кад је преклапање искључено. Pro додаје твоје облике, боје и 3D.</string>
+    <string name="wallpaper_subtitle_pro">Снег на почетном и закључаном екрану, чак и кад је преклапање искључено, са твојим Pro облицима, бојама и 3D-ом.</string>
+    <string name="wallpaper_set_button">Постави снежну позадину</string>
+    <string name="wallpaper_pick_photo">Изабери фотографију позадине</string>
+    <string name="wallpaper_use_night_sky">Користи ноћно небо</string>
+    <string name="wallpaper_photo_saved">Фотографија позадине сачувана</string>
+    <string name="wallpaper_photo_failed">Фотографија није могла да се отвори</string>
+    <string name="wallpaper_manual_hint">Екран позадина није могао да се отвори. Дуго притисни почетни екран, додирни Позадина, затим Живе позадине и изабери Snow Screen.</string>
+</resources>

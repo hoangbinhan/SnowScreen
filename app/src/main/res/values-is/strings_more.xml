@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Snjór safnast upp</string>
+    <string name="physics_pile_subtitle">Snjórinn safnast neðst á skjánum</string>
+    <string name="pro_feature_snow_pile">Snjór sem safnast upp neðst á skjánum</string>
+    <string name="how_to_button">Leiðbeiningar</string>
+    <string name="how_to_title">Svona notarðu Snow Screen</string>
+    <string name="how_to_step_start_title">Byrjaðu snjókomuna</string>
+    <string name="how_to_step_start_body">Ýttu á „%1$s“. Í fyrsta skiptið skaltu leyfa Snow Screen að birtast yfir öðrum forritum.</string>
+    <string name="how_to_step_style_title">Veldu snjóinn þinn</string>
+    <string name="how_to_step_style_body">Veldu forstillingu eða kveiktu og slökktu á snjókornalögunum. Breytingar sjást strax.</string>
+    <string name="how_to_step_control_title">Gerðu hlé eða stöðvaðu hvenær sem er</string>
+    <string name="how_to_step_control_body">Notaðu hnappana í tilkynningunni eða bættu „%1$s“ reitnum við flýtistillingar.</string>
+    <string name="how_to_step_wallpaper_title">Snjór á lásskjánum</string>
+    <string name="how_to_step_wallpaper_body">Android felur yfirlagið á lásskjánum. Ýttu á „%1$s“ til að sjá snjó þar og á heimaskjánum, yfir eigin mynd ef þú vilt.</string>
+    <string name="how_to_step_pro_title">Opnaðu meira</string>
+    <string name="how_to_step_pro_body">Pro opnar allt, líka sleðana og eigin liti. Horfðu á stutta auglýsingu til að prófa %1$s.</string>
+    <string name="how_to_done">Skilið</string>
+    <string name="language_button">Tungumál</string>
+    <string name="language_picker_title">Veldu tungumál</string>
+    <string name="language_system_default">Tungumál símans</string>
+    <string name="language_confirm">Halda áfram</string>
+</resources>

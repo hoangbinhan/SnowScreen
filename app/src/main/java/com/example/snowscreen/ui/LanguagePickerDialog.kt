@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,10 +36,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hoangbinhan.snowscreen.R
 import com.hoangbinhan.snowscreen.locale.AppLanguages
+import com.hoangbinhan.snowscreen.locale.LanguageCatalog
 
 /**
  * Language list, shown on first launch and from the language button.
  * "" stands for the phone's own language. [onConfirm] gets the chosen tag.
+ * The phone's language comes right after "", then snowy countries' languages (see LanguageCatalog.all).
  */
 @Composable
 fun LanguagePickerDialog(
@@ -46,8 +50,13 @@ fun LanguagePickerDialog(
     onDismiss: () -> Unit
 ) {
     var selected by rememberSaveable { mutableStateOf(initialTag) }
+    val languages = remember { LanguageCatalog.pickerOrder(AppLanguages.deviceLanguage()) }
     val options = listOf("" to stringResource(R.string.language_system_default)) +
-        AppLanguages.all.map { it.tag to it.nativeName }
+        languages.map { it.tag to it.nativeName }
+    // Open with the current choice in view; the list is long.
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = (options.indexOfFirst { it.first == initialTag } - 2).coerceAtLeast(0)
+    )
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -72,7 +81,7 @@ fun LanguagePickerDialog(
                     color = Color.White
                 )
 
-                LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                LazyColumn(state = listState, modifier = Modifier.heightIn(max = 420.dp)) {
                     items(options, key = { it.first }) { (tag, name) ->
                         val isSelected = tag == selected
                         Row(

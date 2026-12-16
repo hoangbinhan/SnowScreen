@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Theluji inayonyesha kwenye skrini ya mwanzo na iliyofungwa.</string>
+    <string name="wallpaper_title">🖼️ Mandhari hai</string>
+    <string name="wallpaper_subtitle_free">Theluji kwenye skrini ya mwanzo na iliyofungwa, hata uonyeshaji wa juu ukiwa umezimwa. Pro huongeza maumbo, rangi na 3D yako.</string>
+    <string name="wallpaper_subtitle_pro">Theluji kwenye skrini ya mwanzo na iliyofungwa, hata uonyeshaji wa juu ukiwa umezimwa, ikiwa na maumbo, rangi na 3D zako za Pro.</string>
+    <string name="wallpaper_set_button">Weka mandhari ya theluji</string>
+    <string name="wallpaper_pick_photo">Chagua picha ya mandharinyuma</string>
+    <string name="wallpaper_use_night_sky">Tumia anga la usiku</string>
+    <string name="wallpaper_photo_saved">Picha ya mandharinyuma imehifadhiwa</string>
+    <string name="wallpaper_photo_failed">Imeshindwa kufungua picha hiyo</string>
+    <string name="wallpaper_manual_hint">Imeshindwa kufungua skrini ya mandhari. Bonyeza kwa muda skrini ya mwanzo, gusa Mandhari, kisha Mandhari hai na uchague Snow Screen.</string>
+</resources>

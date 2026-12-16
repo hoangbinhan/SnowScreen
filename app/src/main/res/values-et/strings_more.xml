@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Lume kuhjumine</string>
+    <string name="physics_pile_subtitle">Lumi koguneb ekraani alaserva</string>
+    <string name="pro_feature_snow_pile">Lumi, mis kuhjub ekraani alaserva</string>
+    <string name="how_to_button">Kasutusjuhend</string>
+    <string name="how_to_title">Kuidas Snow Screeni kasutada</string>
+    <string name="how_to_step_start_title">Käivita lumi</string>
+    <string name="how_to_step_start_body">Puuduta „%1$s”. Esimesel korral luba Snow Screenil kuvada teiste rakenduste peal.</string>
+    <string name="how_to_step_style_title">Vali oma lumi</string>
+    <string name="how_to_step_style_body">Vali eelseadistus või lülita helbekujusid sisse ja välja. Muudatused on kohe näha.</string>
+    <string name="how_to_step_control_title">Peata või lõpeta millal tahes</string>
+    <string name="how_to_step_control_body">Kasuta teavituse nuppe või lisa kiirseadetesse paan „%1$s”.</string>
+    <string name="how_to_step_wallpaper_title">Lumi lukustuskuval</string>
+    <string name="how_to_step_wallpaper_body">Android peidab ülekatte lukustuskuval. Puuduta „%1$s”, et näha lund seal ja avakuval, soovi korral oma foto peal.</string>
+    <string name="how_to_step_pro_title">Ava rohkem</string>
+    <string name="how_to_step_pro_body">Pro avab kõik, ka liugurid ja omad värvid. Vaata lühikest reklaami, et proovida: %1$s.</string>
+    <string name="how_to_done">Selge</string>
+    <string name="language_button">Keel</string>
+    <string name="language_picker_title">Vali keel</string>
+    <string name="language_system_default">Telefoni keel</string>
+    <string name="language_confirm">Jätka</string>
+</resources>

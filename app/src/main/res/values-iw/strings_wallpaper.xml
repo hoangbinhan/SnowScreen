@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">שלג יורד במסך הבית ובמסך הנעילה.</string>
+    <string name="wallpaper_title">🖼️ טפט חי</string>
+    <string name="wallpaper_subtitle_free">שלג במסך הבית ובמסך הנעילה, גם כששכבת-העל כבויה. Pro מוסיף את הצורות, הצבעים והתלת-ממד שלך.</string>
+    <string name="wallpaper_subtitle_pro">שלג במסך הבית ובמסך הנעילה, גם כששכבת-העל כבויה, עם הצורות, הצבעים והתלת-ממד של Pro שלך.</string>
+    <string name="wallpaper_set_button">הגדר טפט שלג</string>
+    <string name="wallpaper_pick_photo">בחר תמונת רקע</string>
+    <string name="wallpaper_use_night_sky">השתמש בשמי לילה</string>
+    <string name="wallpaper_photo_saved">תמונת הרקע נשמרה</string>
+    <string name="wallpaper_photo_failed">לא ניתן היה לפתוח את התמונה</string>
+    <string name="wallpaper_manual_hint">לא ניתן היה לפתוח את מסך הטפטים. לחץ לחיצה ארוכה על מסך הבית, הקש על טפט, אחר כך טפטים חיים ובחר Snow Screen.</string>
+</resources>

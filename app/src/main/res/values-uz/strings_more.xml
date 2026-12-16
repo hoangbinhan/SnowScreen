@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Qor uyumi</string>
+    <string name="physics_pile_subtitle">Qor ekranning pastida yigʻiladi</string>
+    <string name="pro_feature_snow_pile">Ekran pastida uyuladigan qor</string>
+    <string name="how_to_button">Qanday foydalanish</string>
+    <string name="how_to_title">Snow Screen’dan qanday foydalanish</string>
+    <string name="how_to_step_start_title">Qorni boshlang</string>
+    <string name="how_to_step_start_body">“%1$s” tugmasini bosing. Birinchi marta Snow Screen’ga boshqa ilovalar ustida koʻrinishga ruxsat bering.</string>
+    <string name="how_to_step_style_title">Qoringizni tanlang</string>
+    <string name="how_to_step_style_body">Andozani tanlang yoki parcha shakllarini yoqib-oʻchiring. Oʻzgarishlar darhol koʻrinadi.</string>
+    <string name="how_to_step_control_title">Istalgan vaqtda pauza yoki toʻxtatish</string>
+    <string name="how_to_step_control_body">Bildirishnomadagi tugmalardan foydalaning yoki “%1$s” plitkasini Tezkor sozlamalarga qoʻshing.</string>
+    <string name="how_to_step_wallpaper_title">Qulf ekranida qor</string>
+    <string name="how_to_step_wallpaper_body">Android qulf ekranida ustki qatlamni yashiradi. U yerda va bosh ekranda qorni koʻrish uchun “%1$s” tugmasini bosing, xohlasangiz oʻz rasmingiz ustida.</string>
+    <string name="how_to_step_pro_title">Koʻproq oching</string>
+    <string name="how_to_step_pro_body">Pro hammasini ochadi, jumladan slayderlar va oʻz ranglaringizni. %1$s’ni sinab koʻrish uchun qisqa reklama koʻring.</string>
+    <string name="how_to_done">Tushunarli</string>
+    <string name="language_button">Til</string>
+    <string name="language_picker_title">Tilni tanlang</string>
+    <string name="language_system_default">Telefon tili</string>
+    <string name="language_confirm">Davom etish</string>
+</resources>

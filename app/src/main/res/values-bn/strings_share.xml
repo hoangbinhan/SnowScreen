@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">অ্যাপ শেয়ার করো</string>
+    <string name="share_app_chooser_title">Snow Screen শেয়ার করো</string>
+    <string name="share_app_message">❄️ ফোনের পুরো স্ক্রিনে তুষার ঝরছে, এমনকি অন্য অ্যাপের ওপরও! Snow Screen চেষ্টা করো: %1$s</string>
+</resources>

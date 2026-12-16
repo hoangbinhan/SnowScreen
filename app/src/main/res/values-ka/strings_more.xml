@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">თოვლის დაგროვება</string>
+    <string name="physics_pile_subtitle">თოვლი ეკრანის ქვედა ნაწილში გროვდება</string>
+    <string name="pro_feature_snow_pile">თოვლი, რომელიც ეკრანის ქვედა ნაწილში გროვდება</string>
+    <string name="how_to_button">ინსტრუქცია</string>
+    <string name="how_to_title">როგორ გამოვიყენოთ Snow Screen</string>
+    <string name="how_to_step_start_title">ჩართე თოვლი</string>
+    <string name="how_to_step_start_body">შეეხე „%1$s“. პირველად დაუშვი Snow Screen-ის ჩვენება სხვა აპების ზემოთ.</string>
+    <string name="how_to_step_style_title">აირჩიე შენი თოვლი</string>
+    <string name="how_to_step_style_body">აირჩიე შაბლონი ან ჩართე და გამორთე ფიფქის ფორმები. ცვლილებები მაშინვე ჩანს.</string>
+    <string name="how_to_step_control_title">პაუზა ან შეჩერება ნებისმიერ დროს</string>
+    <string name="how_to_step_control_body">გამოიყენე შეტყობინების ღილაკები ან დაამატე ფილა „%1$s“ სწრაფ პარამეტრებში.</string>
+    <string name="how_to_step_wallpaper_title">თოვლი ჩაკეტილ ეკრანზე</string>
+    <string name="how_to_step_wallpaper_body">Android ჩაკეტილ ეკრანზე ზედდებას მალავს. შეეხე „%1$s“, რომ თოვლი იქაც და მთავარ ეკრანზეც დაინახო, სურვილისამებრ შენს ფოტოზე.</string>
+    <string name="how_to_step_pro_title">განბლოკე მეტი</string>
+    <string name="how_to_step_pro_body">Pro ყველაფერს ხსნის, მათ შორის სლაიდერებსა და საკუთარ ფერებს. უყურე მოკლე რეკლამას, რომ სცადო %1$s.</string>
+    <string name="how_to_done">გასაგებია</string>
+    <string name="language_button">ენა</string>
+    <string name="language_picker_title">აირჩიე ენა</string>
+    <string name="language_system_default">ტელეფონის ენა</string>
+    <string name="language_confirm">გაგრძელება</string>
+</resources>

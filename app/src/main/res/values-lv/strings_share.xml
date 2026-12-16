@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Kopīgot lietotni</string>
+    <string name="share_app_chooser_title">Kopīgot Snow Screen</string>
+    <string name="share_app_message">❄️ Sniegs krīt pār visu tālruņa ekrānu, pat virs citām lietotnēm! Izmēģini Snow Screen: %1$s</string>
+</resources>

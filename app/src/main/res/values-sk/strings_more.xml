@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Hromadenie snehu</string>
+    <string name="physics_pile_subtitle">Sneh sa hromadí pri spodnom okraji obrazovky</string>
+    <string name="pro_feature_snow_pile">Sneh, ktorý sa hromadí pri spodnom okraji obrazovky</string>
+    <string name="how_to_button">Ako používať</string>
+    <string name="how_to_title">Ako používať Snow Screen</string>
+    <string name="how_to_step_start_title">Spustite sneženie</string>
+    <string name="how_to_step_start_body">Ťuknite na „%1$s“. Prvýkrát povoľte aplikácii Snow Screen zobrazovanie cez iné aplikácie.</string>
+    <string name="how_to_step_style_title">Vyberte si sneh</string>
+    <string name="how_to_step_style_body">Zvoľte predvoľbu alebo zapínajte a vypínajte tvary vločiek. Zmeny sa prejavia hneď.</string>
+    <string name="how_to_step_control_title">Pozastavte alebo zastavte kedykoľvek</string>
+    <string name="how_to_step_control_body">Použite tlačidlá v upozornení alebo pridajte dlaždicu „%1$s“ do Rýchlych nastavení.</string>
+    <string name="how_to_step_wallpaper_title">Sneh na uzamknutej obrazovke</string>
+    <string name="how_to_step_wallpaper_body">Android na uzamknutej obrazovke skryje prekrytie. Ťuknite na „%1$s“ a sneh uvidíte tam aj na ploche, pokojne cez vlastnú fotku.</string>
+    <string name="how_to_step_pro_title">Odomknite viac</string>
+    <string name="how_to_step_pro_body">Pro odomkne všetko, vrátane posúvačov a vlastných farieb. Pozrite si krátku reklamu a vyskúšajte %1$s.</string>
+    <string name="how_to_done">Rozumiem</string>
+    <string name="language_button">Jazyk</string>
+    <string name="language_picker_title">Vyberte jazyk</string>
+    <string name="language_system_default">Jazyk telefónu</string>
+    <string name="language_confirm">Pokračovať</string>
+</resources>

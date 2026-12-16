@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">তুষার জমা</string>
+    <string name="physics_pile_subtitle">স্ক্রিনের নিচে তুষার জমে</string>
+    <string name="pro_feature_snow_pile">স্ক্রিনের নিচে জমে ওঠা তুষার</string>
+    <string name="how_to_button">কীভাবে ব্যবহার করবে</string>
+    <string name="how_to_title">Snow Screen কীভাবে ব্যবহার করবে</string>
+    <string name="how_to_step_start_title">তুষার চালু করো</string>
+    <string name="how_to_step_start_body">\"%1$s\" ট্যাপ করো। প্রথমবার Snow Screen-কে অন্য অ্যাপের ওপর দেখানোর অনুমতি দাও।</string>
+    <string name="how_to_step_style_title">নিজের তুষার বেছে নাও</string>
+    <string name="how_to_step_style_body">একটি প্রিসেট বেছে নাও বা তুষারকণার আকার চালু-বন্ধ করো। পরিবর্তন সঙ্গে সঙ্গে দেখা যায়।</string>
+    <string name="how_to_step_control_title">যেকোনো সময় বিরতি বা বন্ধ</string>
+    <string name="how_to_step_control_body">নোটিফিকেশনের বোতাম ব্যবহার করো বা কুইক সেটিংসে \"%1$s\" টাইল যোগ করো।</string>
+    <string name="how_to_step_wallpaper_title">লক স্ক্রিনে তুষার</string>
+    <string name="how_to_step_wallpaper_body">Android লক স্ক্রিনে ওভারলে লুকিয়ে রাখে। সেখানে ও হোম স্ক্রিনে তুষার দেখতে \"%1$s\" ট্যাপ করো, চাইলে নিজের ছবির ওপর।</string>
+    <string name="how_to_step_pro_title">আরও আনলক করো</string>
+    <string name="how_to_step_pro_body">Pro সবকিছু আনলক করে, স্লাইডার ও নিজের রংসহ। %1$s চেষ্টা করতে একটি ছোট বিজ্ঞাপন দেখো।</string>
+    <string name="how_to_done">বুঝেছি</string>
+    <string name="language_button">ভাষা</string>
+    <string name="language_picker_title">ভাষা বেছে নাও</string>
+    <string name="language_system_default">ফোনের ভাষা</string>
+    <string name="language_confirm">চালিয়ে যাও</string>
+</resources>

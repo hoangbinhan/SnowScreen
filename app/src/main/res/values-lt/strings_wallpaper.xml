@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Snygis pradžios ir užrakinimo ekrane.</string>
+    <string name="wallpaper_title">🖼️ Gyvas ekrano fonas</string>
+    <string name="wallpaper_subtitle_free">Sniegas pradžios ir užrakinimo ekrane, net kai perdanga išjungta. Pro prideda jūsų formas, spalvas ir 3D.</string>
+    <string name="wallpaper_subtitle_pro">Sniegas pradžios ir užrakinimo ekrane, net kai perdanga išjungta, su jūsų Pro formomis, spalvomis ir 3D.</string>
+    <string name="wallpaper_set_button">Nustatyti sniego foną</string>
+    <string name="wallpaper_pick_photo">Pasirinkti fono nuotrauką</string>
+    <string name="wallpaper_use_night_sky">Naudoti naktinį dangų</string>
+    <string name="wallpaper_photo_saved">Fono nuotrauka išsaugota</string>
+    <string name="wallpaper_photo_failed">Nepavyko atidaryti nuotraukos</string>
+    <string name="wallpaper_manual_hint">Nepavyko atidaryti ekrano fono lango. Ilgai paspauskite pradžios ekraną, palieskite Ekrano fonas, tada Gyvi fonai ir pasirinkite Snow Screen.</string>
+</resources>

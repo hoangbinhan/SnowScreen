@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">აპის გაზიარება</string>
+    <string name="share_app_chooser_title">Snow Screen-ის გაზიარება</string>
+    <string name="share_app_message">❄️ თოვლი მოდის ტელეფონის მთელ ეკრანზე, სხვა აპებზეც კი! სცადე Snow Screen: %1$s</string>
+</resources>

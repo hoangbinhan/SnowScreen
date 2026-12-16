@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Gomilanje snijega</string>
+    <string name="physics_pile_subtitle">Snijeg se skuplja na dnu zaslona</string>
+    <string name="pro_feature_snow_pile">Snijeg koji se gomila na dnu zaslona</string>
+    <string name="how_to_button">Upute</string>
+    <string name="how_to_title">Kako koristiti Snow Screen</string>
+    <string name="how_to_step_start_title">Pokreni snijeg</string>
+    <string name="how_to_step_start_body">Dodirni „%1$s”. Prvi put dopusti aplikaciji Snow Screen prikaz iznad drugih aplikacija.</string>
+    <string name="how_to_step_style_title">Odaberi svoj snijeg</string>
+    <string name="how_to_step_style_body">Odaberi postavku ili uključuj i isključuj oblike pahulja. Promjene se vide odmah.</string>
+    <string name="how_to_step_control_title">Pauziraj ili zaustavi bilo kada</string>
+    <string name="how_to_step_control_body">Koristi gumbe u obavijesti ili dodaj pločicu „%1$s” u Brze postavke.</string>
+    <string name="how_to_step_wallpaper_title">Snijeg na zaključanom zaslonu</string>
+    <string name="how_to_step_wallpaper_body">Android na zaključanom zaslonu skriva preklapanje. Dodirni „%1$s” da vidiš snijeg ondje i na početnom zaslonu, po želji preko vlastite fotografije.</string>
+    <string name="how_to_step_pro_title">Otključaj više</string>
+    <string name="how_to_step_pro_body">Pro otključava sve, uključujući klizače i vlastite boje. Pogledaj kratki oglas da isprobaš %1$s.</string>
+    <string name="how_to_done">Razumijem</string>
+    <string name="language_button">Jezik</string>
+    <string name="language_picker_title">Odaberi jezik</string>
+    <string name="language_system_default">Jezik telefona</string>
+    <string name="language_confirm">Nastavi</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Hófelhalmozódás</string>
+    <string name="physics_pile_subtitle">A hó a képernyő alján gyűlik össze</string>
+    <string name="pro_feature_snow_pile">A képernyő alján felhalmozódó hó</string>
+    <string name="how_to_button">Használat</string>
+    <string name="how_to_title">A Snow Screen használata</string>
+    <string name="how_to_step_start_title">Indítsd a havat</string>
+    <string name="how_to_step_start_body">Koppints a(z) „%1$s” gombra. Először engedélyezd, hogy a Snow Screen más alkalmazások fölött jelenjen meg.</string>
+    <string name="how_to_step_style_title">Válaszd ki a havad</string>
+    <string name="how_to_step_style_body">Válassz előbeállítást, vagy kapcsold ki-be a pehelyformákat. A változások azonnal látszanak.</string>
+    <string name="how_to_step_control_title">Szüneteltesd vagy állítsd le bármikor</string>
+    <string name="how_to_step_control_body">Használd az értesítés gombjait, vagy add hozzá a(z) „%1$s” csempét a Gyorsbeállításokhoz.</string>
+    <string name="how_to_step_wallpaper_title">Hó a lezárási képernyőn</string>
+    <string name="how_to_step_wallpaper_body">Az Android elrejti a fedvényt a lezárási képernyőn. Koppints a(z) „%1$s” gombra, hogy ott és a kezdőképernyőn is hóesést láss, ha szeretnéd, a saját fotód fölött.</string>
+    <string name="how_to_step_pro_title">Oldj fel többet</string>
+    <string name="how_to_step_pro_body">A Pro mindent felold, a csúszkákat és az egyéni színeket is. Nézz meg egy rövid hirdetést a kipróbáláshoz: %1$s.</string>
+    <string name="how_to_done">Értem</string>
+    <string name="language_button">Nyelv</string>
+    <string name="language_picker_title">Válaszd ki a nyelvet</string>
+    <string name="language_system_default">A telefon nyelve</string>
+    <string name="language_confirm">Tovább</string>
+</resources>

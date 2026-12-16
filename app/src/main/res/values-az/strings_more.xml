@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Qar yığını</string>
+    <string name="physics_pile_subtitle">Qar ekranın aşağısında yığılır</string>
+    <string name="pro_feature_snow_pile">Ekranın aşağısında yığılan qar</string>
+    <string name="how_to_button">İstifadə qaydası</string>
+    <string name="how_to_title">Snow Screen necə istifadə olunur</string>
+    <string name="how_to_step_start_title">Qarı başlat</string>
+    <string name="how_to_step_start_body">“%1$s” düyməsinə toxun. İlk dəfə Snow Screen-ə digər tətbiqlərin üzərində göstərilməyə icazə ver.</string>
+    <string name="how_to_step_style_title">Qarını seç</string>
+    <string name="how_to_step_style_body">Şablon seç və ya qar dənəciyi formalarını aç-söndür. Dəyişikliklər dərhal görünür.</string>
+    <string name="how_to_step_control_title">İstənilən vaxt fasilə ver və ya dayandır</string>
+    <string name="how_to_step_control_body">Bildirişdəki düymələrdən istifadə et və ya Sürətli ayarlara “%1$s” plitəsini əlavə et.</string>
+    <string name="how_to_step_wallpaper_title">Kilid ekranında qar</string>
+    <string name="how_to_step_wallpaper_body">Android kilid ekranında üst qatları gizlədir. Orada və ana ekranda qarı görmək üçün “%1$s” düyməsinə toxun, istəsən öz şəklinin üzərində.</string>
+    <string name="how_to_step_pro_title">Daha çoxunu aç</string>
+    <string name="how_to_step_pro_body">Pro hər şeyi açır, sürüşdürücülər və fərdi rənglər də daxil. %1$s sınamaq üçün qısa reklama bax.</string>
+    <string name="how_to_done">Aydındır</string>
+    <string name="language_button">Dil</string>
+    <string name="language_picker_title">Dil seç</string>
+    <string name="language_system_default">Telefonun dili</string>
+    <string name="language_confirm">Davam et</string>
+</resources>

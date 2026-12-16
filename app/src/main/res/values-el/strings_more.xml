@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Συσσώρευση χιονιού</string>
+    <string name="physics_pile_subtitle">Το χιόνι μαζεύεται στο κάτω μέρος της οθόνης</string>
+    <string name="pro_feature_snow_pile">Χιόνι που μαζεύεται στο κάτω μέρος της οθόνης</string>
+    <string name="how_to_button">Οδηγίες</string>
+    <string name="how_to_title">Πώς να χρησιμοποιήσεις το Snow Screen</string>
+    <string name="how_to_step_start_title">Ξεκίνα το χιόνι</string>
+    <string name="how_to_step_start_body">Πάτησε «%1$s». Την πρώτη φορά, επίτρεψε στο Snow Screen να εμφανίζεται πάνω από άλλες εφαρμογές.</string>
+    <string name="how_to_step_style_title">Διάλεξε το χιόνι σου</string>
+    <string name="how_to_step_style_body">Διάλεξε μια προεπιλογή ή άναψε και σβήσε σχήματα νιφάδων. Οι αλλαγές φαίνονται αμέσως.</string>
+    <string name="how_to_step_control_title">Παύση ή διακοπή όποτε θες</string>
+    <string name="how_to_step_control_body">Χρησιμοποίησε τα κουμπιά της ειδοποίησης ή πρόσθεσε το πλακίδιο «%1$s» στις Γρήγορες ρυθμίσεις.</string>
+    <string name="how_to_step_wallpaper_title">Χιόνι στην οθόνη κλειδώματος</string>
+    <string name="how_to_step_wallpaper_body">Το Android κρύβει τις επικαλύψεις στην οθόνη κλειδώματος. Πάτησε «%1$s» για να βλέπεις χιόνι εκεί και στην αρχική οθόνη, αν θέλεις πάνω από δική σου φωτογραφία.</string>
+    <string name="how_to_step_pro_title">Ξεκλείδωσε περισσότερα</string>
+    <string name="how_to_step_pro_body">Το Pro ξεκλειδώνει τα πάντα, μαζί με τα ρυθμιστικά και τα δικά σου χρώματα. Δες μια σύντομη διαφήμιση για να δοκιμάσεις %1$s.</string>
+    <string name="how_to_done">Κατάλαβα</string>
+    <string name="language_button">Γλώσσα</string>
+    <string name="language_picker_title">Διάλεξε γλώσσα</string>
+    <string name="language_system_default">Γλώσσα τηλεφώνου</string>
+    <string name="language_confirm">Συνέχεια</string>
+</resources>

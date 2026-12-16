@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Acumulação de neve</string>
+    <string name="physics_pile_subtitle">A neve acumula-se no fundo do ecrã</string>
+    <string name="pro_feature_snow_pile">Neve que se acumula no fundo do ecrã</string>
+    <string name="how_to_button">Como usar</string>
+    <string name="how_to_title">Como usar o Snow Screen</string>
+    <string name="how_to_step_start_title">Inicia a neve</string>
+    <string name="how_to_step_start_body">Toca em \"%1$s\". Da primeira vez, permite que o Snow Screen apareça sobre outras apps.</string>
+    <string name="how_to_step_style_title">Escolhe a tua neve</string>
+    <string name="how_to_step_style_body">Escolhe uma predefinição ou ativa e desativa formas de flocos. As alterações aparecem logo.</string>
+    <string name="how_to_step_control_title">Pausa ou para quando quiseres</string>
+    <string name="how_to_step_control_body">Usa os botões da notificação ou adiciona o mosaico \"%1$s\" às Definições rápidas.</string>
+    <string name="how_to_step_wallpaper_title">Neve no ecrã de bloqueio</string>
+    <string name="how_to_step_wallpaper_body">O Android esconde as sobreposições no ecrã de bloqueio. Toca em \"%1$s\" para ver neve aí e no ecrã principal, se quiseres sobre uma foto tua.</string>
+    <string name="how_to_step_pro_title">Desbloqueia mais</string>
+    <string name="how_to_step_pro_body">O Pro desbloqueia tudo, incluindo os controlos deslizantes e as cores personalizadas. Vê um anúncio curto para experimentar %1$s.</string>
+    <string name="how_to_done">Percebi</string>
+    <string name="language_button">Idioma</string>
+    <string name="language_picker_title">Escolhe o idioma</string>
+    <string name="language_system_default">Idioma do telemóvel</string>
+    <string name="language_confirm">Continuar</string>
+</resources>

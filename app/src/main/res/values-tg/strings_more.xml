@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Ҷамъшавии барф</string>
+    <string name="physics_pile_subtitle">Барф дар поёни экран ҷамъ мешавад</string>
+    <string name="pro_feature_snow_pile">Барфе, ки дар поёни экран ҷамъ мешавад</string>
+    <string name="how_to_button">Тарзи истифода</string>
+    <string name="how_to_title">Тарзи истифодаи Snow Screen</string>
+    <string name="how_to_step_start_title">Барфро оғоз кунед</string>
+    <string name="how_to_step_start_body">«%1$s»-ро пахш кунед. Бори аввал ба Snow Screen иҷозат диҳед, ки болои барномаҳои дигар намоиш дода шавад.</string>
+    <string name="how_to_step_style_title">Барфи худро интихоб кунед</string>
+    <string name="how_to_step_style_body">Танзимоти тайёрро интихоб кунед ё шаклҳои барфдонаро фаъол ва хомӯш кунед. Тағйирот дарҳол намоён мешавад.</string>
+    <string name="how_to_step_control_title">Ҳар вақт тавақкуф ё қатъ кунед</string>
+    <string name="how_to_step_control_body">Аз тугмаҳои огоҳинома истифода баред ё плиткаи «%1$s»-ро ба Танзимоти зуд илова кунед.</string>
+    <string name="how_to_step_wallpaper_title">Барф дар экрани қулф</string>
+    <string name="how_to_step_wallpaper_body">Android қабати болоиро дар экрани қулф пинҳон мекунад. «%1$s»-ро пахш кунед, то барфро дар он ҷо ва дар экрани асосӣ бинед, агар хоҳед, болои акси худ.</string>
+    <string name="how_to_step_pro_title">Бештар кушоед</string>
+    <string name="how_to_step_pro_body">Pro ҳамаро мекушояд, аз ҷумла лағжандаҳо ва рангҳои худро. Барои санҷидани %1$s рекламаи кӯтоҳ тамошо кунед.</string>
+    <string name="how_to_done">Фаҳмо</string>
+    <string name="language_button">Забон</string>
+    <string name="language_picker_title">Забонро интихоб кунед</string>
+    <string name="language_system_default">Забони телефон</string>
+    <string name="language_confirm">Идома</string>
+</resources>

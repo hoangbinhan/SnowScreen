@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Hóesés a kezdő- és a lezárási képernyőn.</string>
+    <string name="wallpaper_title">🖼️ Élő háttérkép</string>
+    <string name="wallpaper_subtitle_free">Hó a kezdő- és lezárási képernyőn, akkor is, ha a fedvény ki van kapcsolva. A Pro hozzáadja a formáidat, színeidet és a 3D-t.</string>
+    <string name="wallpaper_subtitle_pro">Hó a kezdő- és lezárási képernyőn, akkor is, ha a fedvény ki van kapcsolva, a Pro formáiddal, színeiddel és 3D-vel.</string>
+    <string name="wallpaper_set_button">Havas háttérkép beállítása</string>
+    <string name="wallpaper_pick_photo">Háttérfotó kiválasztása</string>
+    <string name="wallpaper_use_night_sky">Éjszakai égbolt</string>
+    <string name="wallpaper_photo_saved">Háttérfotó mentve</string>
+    <string name="wallpaper_photo_failed">Nem sikerült megnyitni a fotót</string>
+    <string name="wallpaper_manual_hint">Nem sikerült megnyitni a háttérkép-képernyőt. Nyomd hosszan a kezdőképernyőt, koppints a Háttérkép, majd az Élő háttérképek lehetőségre, és válaszd a Snow Screent.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Lumen kertyminen</string>
+    <string name="physics_pile_subtitle">Lumi kertyy näytön alareunaan</string>
+    <string name="pro_feature_snow_pile">Lumi, joka kertyy näytön alareunaan</string>
+    <string name="how_to_button">Käyttöohje</string>
+    <string name="how_to_title">Snow Screenin käyttö</string>
+    <string name="how_to_step_start_title">Aloita lumisade</string>
+    <string name="how_to_step_start_body">Napauta ”%1$s”. Salli ensimmäisellä kerralla Snow Screenin näkyä muiden sovellusten päällä.</string>
+    <string name="how_to_step_style_title">Valitse lumesi</string>
+    <string name="how_to_step_style_body">Valitse valmis asetus tai kytke hiutalemuotoja päälle ja pois. Muutokset näkyvät heti.</string>
+    <string name="how_to_step_control_title">Tauota tai lopeta milloin vain</string>
+    <string name="how_to_step_control_body">Käytä ilmoituksen painikkeita tai lisää ”%1$s”-ruutu pika-asetuksiin.</string>
+    <string name="how_to_step_wallpaper_title">Lunta lukitusnäytölle</string>
+    <string name="how_to_step_wallpaper_body">Android piilottaa päällekkäisnäkymän lukitusnäytöllä. Napauta ”%1$s”, niin näet lunta siellä ja aloitusnäytöllä, halutessasi omalla kuvallasi.</string>
+    <string name="how_to_step_pro_title">Avaa lisää</string>
+    <string name="how_to_step_pro_body">Pro avaa kaiken, myös liukusäätimet ja omat värit. Katso lyhyt mainos kokeillaksesi: %1$s.</string>
+    <string name="how_to_done">Selvä</string>
+    <string name="language_button">Kieli</string>
+    <string name="language_picker_title">Valitse kieli</string>
+    <string name="language_system_default">Puhelimen kieli</string>
+    <string name="language_confirm">Jatka</string>
+</resources>

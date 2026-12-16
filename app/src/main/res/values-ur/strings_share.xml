@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">ایپ شیئر کریں</string>
+    <string name="share_app_chooser_title">Snow Screen شیئر کریں</string>
+    <string name="share_app_message">❄️ فون کی پوری اسکرین پر برف گر رہی ہے، دوسری ایپس کے اوپر بھی! Snow Screen آزمائیں: %1$s</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Lumisadetta aloitus- ja lukitusnäytölläsi.</string>
+    <string name="wallpaper_title">🖼️ Elävä taustakuva</string>
+    <string name="wallpaper_subtitle_free">Lunta aloitus- ja lukitusnäytöllä, vaikka päällekkäisnäkymä olisi pois. Pro lisää omat muodot, värit ja 3D:n.</string>
+    <string name="wallpaper_subtitle_pro">Lunta aloitus- ja lukitusnäytöllä, vaikka päällekkäisnäkymä olisi pois, Pro-muodoillasi, -väreilläsi ja 3D:llä.</string>
+    <string name="wallpaper_set_button">Aseta lumitaustakuva</string>
+    <string name="wallpaper_pick_photo">Valitse taustakuva</string>
+    <string name="wallpaper_use_night_sky">Käytä yötaivasta</string>
+    <string name="wallpaper_photo_saved">Taustakuva tallennettu</string>
+    <string name="wallpaper_photo_failed">Kuvaa ei voitu avata</string>
+    <string name="wallpaper_manual_hint">Taustakuvanäkymää ei voitu avata. Paina aloitusnäyttöä pitkään, napauta Taustakuva, sitten Elävät taustakuvat ja valitse Snow Screen.</string>
+</resources>

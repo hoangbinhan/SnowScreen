@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Jaga rakendust</string>
+    <string name="share_app_chooser_title">Jaga Snow Screeni</string>
+    <string name="share_app_message">❄️ Lumi sajab üle kogu telefoniekraani, isegi teiste rakenduste peal! Proovi Snow Screeni: %1$s</string>
+</resources>

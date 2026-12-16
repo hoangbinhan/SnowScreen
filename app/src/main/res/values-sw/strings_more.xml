@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Mrundikano wa theluji</string>
+    <string name="physics_pile_subtitle">Theluji hujikusanya chini ya skrini</string>
+    <string name="pro_feature_snow_pile">Theluji inayorundikana chini ya skrini</string>
+    <string name="how_to_button">Jinsi ya kutumia</string>
+    <string name="how_to_title">Jinsi ya kutumia Snow Screen</string>
+    <string name="how_to_step_start_title">Anzisha theluji</string>
+    <string name="how_to_step_start_body">Gusa \"%1$s\". Mara ya kwanza, ruhusu Snow Screen ionyeshwe juu ya programu nyingine.</string>
+    <string name="how_to_step_style_title">Chagua theluji yako</string>
+    <string name="how_to_step_style_body">Chagua mpangilio au washa na uzime maumbo ya chembe za theluji. Mabadiliko yanaonekana mara moja.</string>
+    <string name="how_to_step_control_title">Sitisha au simamisha wakati wowote</string>
+    <string name="how_to_step_control_body">Tumia vitufe vya arifa au ongeza kigae cha \"%1$s\" kwenye Mipangilio ya Haraka.</string>
+    <string name="how_to_step_wallpaper_title">Theluji kwenye skrini iliyofungwa</string>
+    <string name="how_to_step_wallpaper_body">Android huficha vitu vya juu kwenye skrini iliyofungwa. Gusa \"%1$s\" ili uone theluji hapo na kwenye skrini ya mwanzo, ukipenda juu ya picha yako.</string>
+    <string name="how_to_step_pro_title">Fungua zaidi</string>
+    <string name="how_to_step_pro_body">Pro hufungua kila kitu, pamoja na vitelezi na rangi maalum. Tazama tangazo fupi ili kujaribu %1$s.</string>
+    <string name="how_to_done">Nimeelewa</string>
+    <string name="language_button">Lugha</string>
+    <string name="language_picker_title">Chagua lugha</string>
+    <string name="language_system_default">Lugha ya simu</string>
+    <string name="language_confirm">Endelea</string>
+</resources>

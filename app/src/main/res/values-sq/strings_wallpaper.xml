@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Borë që bie në ekranin bazë dhe në ekranin e kyçjes.</string>
+    <string name="wallpaper_title">🖼️ Sfond i gjallë</string>
+    <string name="wallpaper_subtitle_free">Borë në ekranin bazë dhe të kyçjes, edhe kur mbivendosja është joaktive. Pro shton format, ngjyrat dhe 3D-në tënde.</string>
+    <string name="wallpaper_subtitle_pro">Borë në ekranin bazë dhe të kyçjes, edhe kur mbivendosja është joaktive, me format, ngjyrat dhe 3D-në tënde Pro.</string>
+    <string name="wallpaper_set_button">Vendos sfondin me borë</string>
+    <string name="wallpaper_pick_photo">Zgjidh foton e sfondit</string>
+    <string name="wallpaper_use_night_sky">Përdor qiellin e natës</string>
+    <string name="wallpaper_photo_saved">Fotoja e sfondit u ruajt</string>
+    <string name="wallpaper_photo_failed">Fotoja nuk mund të hapej</string>
+    <string name="wallpaper_manual_hint">Ekrani i sfondeve nuk mund të hapej. Mbaj shtypur ekranin bazë, prek Sfondi, pastaj Sfonde të gjalla dhe zgjidh Snow Screen.</string>
+</resources>

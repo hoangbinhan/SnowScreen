@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Мубодилаи барнома</string>
+    <string name="share_app_chooser_title">Мубодилаи Snow Screen</string>
+    <string name="share_app_message">❄️ Барф дар тамоми экрани телефон, ҳатто болои барномаҳои дигар меборад! Snow Screen-ро санҷед: %1$s</string>
+</resources>

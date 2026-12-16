@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Sniega kupenas</string>
+    <string name="physics_pile_subtitle">Sniegs krājas ekrāna apakšā</string>
+    <string name="pro_feature_snow_pile">Sniegs, kas krājas ekrāna apakšā</string>
+    <string name="how_to_button">Kā lietot</string>
+    <string name="how_to_title">Kā lietot Snow Screen</string>
+    <string name="how_to_step_start_title">Sāc snigšanu</string>
+    <string name="how_to_step_start_body">Pieskaries „%1$s”. Pirmajā reizē atļauj Snow Screen rādīties virs citām lietotnēm.</string>
+    <string name="how_to_step_style_title">Izvēlies savu sniegu</string>
+    <string name="how_to_step_style_body">Izvēlies iestatījumu vai ieslēdz un izslēdz pārslu formas. Izmaiņas redzamas uzreiz.</string>
+    <string name="how_to_step_control_title">Pauzē vai aptur jebkurā laikā</string>
+    <string name="how_to_step_control_body">Izmanto paziņojuma pogas vai pievieno elementu „%1$s” ātrajiem iestatījumiem.</string>
+    <string name="how_to_step_wallpaper_title">Sniegs bloķēšanas ekrānā</string>
+    <string name="how_to_step_wallpaper_body">Android paslēpj pārklājumu bloķēšanas ekrānā. Pieskaries „%1$s”, lai redzētu sniegu tur un sākuma ekrānā, ja vēlies, virs sava foto.</string>
+    <string name="how_to_step_pro_title">Atbloķē vairāk</string>
+    <string name="how_to_step_pro_body">Pro atbloķē visu, arī slīdņus un savas krāsas. Noskaties īsu reklāmu, lai izmēģinātu: %1$s.</string>
+    <string name="how_to_done">Skaidrs</string>
+    <string name="language_button">Valoda</string>
+    <string name="language_picker_title">Izvēlies valodu</string>
+    <string name="language_system_default">Tālruņa valoda</string>
+    <string name="language_confirm">Turpināt</string>
+</resources>

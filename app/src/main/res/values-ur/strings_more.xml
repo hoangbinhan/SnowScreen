@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">برف کا ڈھیر</string>
+    <string name="physics_pile_subtitle">برف اسکرین کے نیچے جمع ہوتی ہے</string>
+    <string name="pro_feature_snow_pile">اسکرین کے نیچے جمع ہوتی برف</string>
+    <string name="how_to_button">استعمال کا طریقہ</string>
+    <string name="how_to_title">Snow Screen کیسے استعمال کریں</string>
+    <string name="how_to_step_start_title">برف شروع کریں</string>
+    <string name="how_to_step_start_body">\"%1$s\" پر ٹیپ کریں۔ پہلی بار Snow Screen کو دوسری ایپس کے اوپر دکھانے کی اجازت دیں۔</string>
+    <string name="how_to_step_style_title">اپنی برف چنیں</string>
+    <string name="how_to_step_style_body">کوئی پری سیٹ چنیں یا گالوں کی شکلیں آن اور آف کریں۔ تبدیلیاں فوراً نظر آتی ہیں۔</string>
+    <string name="how_to_step_control_title">کسی بھی وقت موقوف کریں یا روکیں</string>
+    <string name="how_to_step_control_body">اطلاع کے بٹن استعمال کریں یا فوری ترتیبات میں \"%1$s\" ٹائل شامل کریں۔</string>
+    <string name="how_to_step_wallpaper_title">لاک اسکرین پر برف</string>
+    <string name="how_to_step_wallpaper_body">Android لاک اسکرین پر اوورلے چھپا دیتا ہے۔ وہاں اور ہوم اسکرین پر برف دیکھنے کے لیے \"%1$s\" پر ٹیپ کریں، چاہیں تو اپنی تصویر کے اوپر۔</string>
+    <string name="how_to_step_pro_title">مزید ان لاک کریں</string>
+    <string name="how_to_step_pro_body">Pro سب کچھ ان لاک کرتا ہے، سلائیڈرز اور اپنے رنگوں سمیت۔ %1$s آزمانے کے لیے ایک مختصر اشتہار دیکھیں۔</string>
+    <string name="how_to_done">سمجھ گیا</string>
+    <string name="language_button">زبان</string>
+    <string name="language_picker_title">زبان منتخب کریں</string>
+    <string name="language_system_default">فون کی زبان</string>
+    <string name="language_confirm">جاری رکھیں</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Цас овоорох</string>
+    <string name="physics_pile_subtitle">Цас дэлгэцийн доод хэсэгт хуримтлагдана</string>
+    <string name="pro_feature_snow_pile">Дэлгэцийн доор овоорох цас</string>
+    <string name="how_to_button">Хэрхэн ашиглах</string>
+    <string name="how_to_title">Snow Screen-ийг хэрхэн ашиглах</string>
+    <string name="how_to_step_start_title">Цасаа эхлүүл</string>
+    <string name="how_to_step_start_body">“%1$s” дээр дарна уу. Эхний удаа Snow Screen-ийг бусад апп дээр харуулахыг зөвшөөрнө үү.</string>
+    <string name="how_to_step_style_title">Цасаа сонго</string>
+    <string name="how_to_step_style_body">Бэлэн тохиргоо сонгох эсвэл ширхгийн хэлбэрүүдийг асааж унтраана уу. Өөрчлөлт шууд харагдана.</string>
+    <string name="how_to_step_control_title">Хүссэн үедээ түр зогсоох эсвэл зогсоох</string>
+    <string name="how_to_step_control_body">Мэдэгдлийн товчлуурыг ашиглах эсвэл “%1$s” хавтанг Шуурхай тохиргоонд нэмнэ үү.</string>
+    <string name="how_to_step_wallpaper_title">Түгжээтэй дэлгэц дээрх цас</string>
+    <string name="how_to_step_wallpaper_body">Android түгжээтэй дэлгэц дээр давхаргыг нуудаг. Тэнд болон үндсэн дэлгэц дээр цас харахын тулд “%1$s” дээр дарна уу, хүсвэл өөрийн зураг дээр.</string>
+    <string name="how_to_step_pro_title">Илүү ихийг нээх</string>
+    <string name="how_to_step_pro_body">Pro бүгдийг нээнэ, гулсуур болон өөрийн өнгийг ч мөн. %1$s-ийг туршихын тулд богино зар үзнэ үү.</string>
+    <string name="how_to_done">Ойлголоо</string>
+    <string name="language_button">Хэл</string>
+    <string name="language_picker_title">Хэлээ сонгоно уу</string>
+    <string name="language_system_default">Утасны хэл</string>
+    <string name="language_confirm">Үргэлжлүүлэх</string>
+</resources>

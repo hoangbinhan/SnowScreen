@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Padající sníh na ploše a zamykací obrazovce.</string>
+    <string name="wallpaper_title">🖼️ Živá tapeta</string>
+    <string name="wallpaper_subtitle_free">Sníh na ploše i zamykací obrazovce, i když je překrytí vypnuté. Pro přidá vaše tvary, barvy a 3D.</string>
+    <string name="wallpaper_subtitle_pro">Sníh na ploše i zamykací obrazovce, i když je překrytí vypnuté, s vašimi tvary, barvami a 3D z Pro.</string>
+    <string name="wallpaper_set_button">Nastavit sněhovou tapetu</string>
+    <string name="wallpaper_pick_photo">Vybrat fotku na pozadí</string>
+    <string name="wallpaper_use_night_sky">Použít noční oblohu</string>
+    <string name="wallpaper_photo_saved">Fotka na pozadí uložena</string>
+    <string name="wallpaper_photo_failed">Fotku se nepodařilo otevřít</string>
+    <string name="wallpaper_manual_hint">Obrazovku tapet se nepodařilo otevřít. Podržte prst na ploše, klepněte na Tapeta, pak Živé tapety a vyberte Snow Screen.</string>
+</resources>

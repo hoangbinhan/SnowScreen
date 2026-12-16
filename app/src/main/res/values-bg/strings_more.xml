@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Натрупване на сняг</string>
+    <string name="physics_pile_subtitle">Снегът се трупа в долната част на екрана</string>
+    <string name="pro_feature_snow_pile">Сняг, който се трупа в долната част на екрана</string>
+    <string name="how_to_button">Как се ползва</string>
+    <string name="how_to_title">Как се използва Snow Screen</string>
+    <string name="how_to_step_start_title">Пусни снега</string>
+    <string name="how_to_step_start_body">Докосни „%1$s“. Първия път разреши на Snow Screen да се показва върху други приложения.</string>
+    <string name="how_to_step_style_title">Избери своя сняг</string>
+    <string name="how_to_step_style_body">Избери готова настройка или включвай и изключвай форми на снежинки. Промените се виждат веднага.</string>
+    <string name="how_to_step_control_title">Пауза или спиране по всяко време</string>
+    <string name="how_to_step_control_body">Използвай бутоните в известието или добави плочката „%1$s“ в Бързи настройки.</string>
+    <string name="how_to_step_wallpaper_title">Сняг на заключения екран</string>
+    <string name="how_to_step_wallpaper_body">Android скрива наслагванията на заключения екран. Докосни „%1$s“, за да виждаш сняг там и на началния екран, ако искаш, върху своя снимка.</string>
+    <string name="how_to_step_pro_title">Отключи още</string>
+    <string name="how_to_step_pro_body">Pro отключва всичко, включително плъзгачите и собствените цветове. Гледай кратка реклама, за да пробваш %1$s.</string>
+    <string name="how_to_done">Разбрах</string>
+    <string name="language_button">Език</string>
+    <string name="language_picker_title">Избери език</string>
+    <string name="language_system_default">Език на телефона</string>
+    <string name="language_confirm">Продължи</string>
+</resources>

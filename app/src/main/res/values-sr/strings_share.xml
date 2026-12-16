@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Подели апликацију</string>
+    <string name="share_app_chooser_title">Подели Snow Screen</string>
+    <string name="share_app_message">❄️ Снег пада по целом екрану телефона, чак и преко других апликација! Испробај Snow Screen: %1$s</string>
+</resources>

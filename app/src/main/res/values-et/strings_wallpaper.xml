@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Lumesadu avakuval ja lukustuskuval.</string>
+    <string name="wallpaper_title">🖼️ Elav taustapilt</string>
+    <string name="wallpaper_subtitle_free">Lumi avakuval ja lukustuskuval, isegi kui ülekate on väljas. Pro lisab sinu kujud, värvid ja 3D.</string>
+    <string name="wallpaper_subtitle_pro">Lumi avakuval ja lukustuskuval, isegi kui ülekate on väljas, sinu Pro kujude, värvide ja 3D-ga.</string>
+    <string name="wallpaper_set_button">Määra lume taustapilt</string>
+    <string name="wallpaper_pick_photo">Vali taustafoto</string>
+    <string name="wallpaper_use_night_sky">Kasuta öötaevast</string>
+    <string name="wallpaper_photo_saved">Taustafoto salvestatud</string>
+    <string name="wallpaper_photo_failed">Fotot ei õnnestunud avada</string>
+    <string name="wallpaper_manual_hint">Taustapildi ekraani ei õnnestunud avada. Vajuta pikalt avakuval, puuduta Taustapilt, siis Elavad taustapildid ja vali Snow Screen.</string>
+</resources>

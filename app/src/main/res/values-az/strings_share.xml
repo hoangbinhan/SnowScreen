@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Tətbiqi paylaş</string>
+    <string name="share_app_chooser_title">Snow Screen-i paylaş</string>
+    <string name="share_app_message">❄️ Telefonun bütün ekranına qar yağır, hətta digər tətbiqlərin üzərinə də! Snow Screen-i sına: %1$s</string>
+</resources>

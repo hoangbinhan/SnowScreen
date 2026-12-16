@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Ana və kilid ekranında yağan qar.</string>
+    <string name="wallpaper_title">🖼️ Canlı divar kağızı</string>
+    <string name="wallpaper_subtitle_free">Ana və kilid ekranında qar, hətta üst qat sönülü olanda da. Pro sənin formalarını, rənglərini və 3D əlavə edir.</string>
+    <string name="wallpaper_subtitle_pro">Ana və kilid ekranında qar, hətta üst qat sönülü olanda da, Pro formaların, rənglərin və 3D ilə.</string>
+    <string name="wallpaper_set_button">Qarlı divar kağızı qoy</string>
+    <string name="wallpaper_pick_photo">Fon şəkli seç</string>
+    <string name="wallpaper_use_night_sky">Gecə səmasından istifadə et</string>
+    <string name="wallpaper_photo_saved">Fon şəkli yadda saxlanıldı</string>
+    <string name="wallpaper_photo_failed">Şəkli açmaq mümkün olmadı</string>
+    <string name="wallpaper_manual_hint">Divar kağızı ekranını açmaq mümkün olmadı. Ana ekranı basıb saxla, Divar kağızı, sonra Canlı divar kağızları seç və Snow Screen-i seç.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Ndaj aplikacionin</string>
+    <string name="share_app_chooser_title">Ndaj Snow Screen</string>
+    <string name="share_app_message">❄️ Bie borë në të gjithë ekranin e telefonit, madje edhe mbi aplikacionet e tjera! Provo Snow Screen: %1$s</string>
+</resources>

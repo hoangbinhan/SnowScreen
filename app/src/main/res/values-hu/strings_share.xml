@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Alkalmazás megosztása</string>
+    <string name="share_app_chooser_title">Snow Screen megosztása</string>
+    <string name="share_app_message">❄️ Hó esik a telefon teljes képernyőjén, még más alkalmazások fölött is! Próbáld ki a Snow Screent: %1$s</string>
+</resources>

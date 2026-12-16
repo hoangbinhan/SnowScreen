@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Կիսվել հավելվածով</string>
+    <string name="share_app_chooser_title">Կիսվել Snow Screen-ով</string>
+    <string name="share_app_message">❄️ Ձյուն է գալիս հեռախոսի ամբողջ էկրանին, նույնիսկ այլ հավելվածների վրա։ Փորձիր Snow Screen-ը՝ %1$s</string>
+</resources>

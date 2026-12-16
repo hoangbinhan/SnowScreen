@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Neve a cair no ecrã principal e no ecrã de bloqueio.</string>
+    <string name="wallpaper_title">🖼️ Imagem de fundo animada</string>
+    <string name="wallpaper_subtitle_free">Neve no ecrã principal e no de bloqueio, mesmo com a sobreposição desligada. O Pro junta as tuas formas, cores e 3D.</string>
+    <string name="wallpaper_subtitle_pro">Neve no ecrã principal e no de bloqueio, mesmo com a sobreposição desligada, com as tuas formas, cores e 3D do Pro.</string>
+    <string name="wallpaper_set_button">Definir fundo de neve</string>
+    <string name="wallpaper_pick_photo">Escolher foto de fundo</string>
+    <string name="wallpaper_use_night_sky">Usar céu noturno</string>
+    <string name="wallpaper_photo_saved">Foto de fundo guardada</string>
+    <string name="wallpaper_photo_failed">Não foi possível abrir a foto</string>
+    <string name="wallpaper_manual_hint">Não foi possível abrir o ecrã de imagens de fundo. Mantém premido o ecrã principal, toca em Imagem de fundo, depois em Imagens animadas e escolhe Snow Screen.</string>
+</resources>

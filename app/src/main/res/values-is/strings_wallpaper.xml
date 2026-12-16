@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Snjókoma á heimaskjánum og lásskjánum.</string>
+    <string name="wallpaper_title">🖼️ Lifandi veggfóður</string>
+    <string name="wallpaper_subtitle_free">Snjór á heima- og lásskjánum, jafnvel þegar slökkt er á yfirlaginu. Pro bætir við lögunum, litum og 3D.</string>
+    <string name="wallpaper_subtitle_pro">Snjór á heima- og lásskjánum, jafnvel þegar slökkt er á yfirlaginu, með Pro-lögunum, litum og 3D.</string>
+    <string name="wallpaper_set_button">Setja snjóveggfóður</string>
+    <string name="wallpaper_pick_photo">Velja bakgrunnsmynd</string>
+    <string name="wallpaper_use_night_sky">Nota næturhimin</string>
+    <string name="wallpaper_photo_saved">Bakgrunnsmynd vistuð</string>
+    <string name="wallpaper_photo_failed">Ekki tókst að opna myndina</string>
+    <string name="wallpaper_manual_hint">Ekki tókst að opna veggfóðursskjáinn. Haltu fingri á heimaskjánum, ýttu á Veggfóður, svo Lifandi veggfóður og veldu Snow Screen.</string>
+</resources>

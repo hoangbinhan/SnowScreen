@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Jaa sovellus</string>
+    <string name="share_app_chooser_title">Jaa Snow Screen</string>
+    <string name="share_app_message">❄️ Lunta sataa koko puhelimen näytölle, jopa muiden sovellusten päälle! Kokeile Snow Screeniä: %1$s</string>
+</resources>

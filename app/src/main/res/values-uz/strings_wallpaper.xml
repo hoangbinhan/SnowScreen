@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Bosh va qulf ekranida yogʻayotgan qor.</string>
+    <string name="wallpaper_title">🖼️ Jonli fon rasmi</string>
+    <string name="wallpaper_subtitle_free">Ustki qatlam oʻchiq boʻlsa ham bosh va qulf ekranida qor. Pro shakllaringiz, ranglaringiz va 3D qoʻshadi.</string>
+    <string name="wallpaper_subtitle_pro">Ustki qatlam oʻchiq boʻlsa ham bosh va qulf ekranida qor, Pro shakllaringiz, ranglaringiz va 3D bilan.</string>
+    <string name="wallpaper_set_button">Qor fon rasmini oʻrnatish</string>
+    <string name="wallpaper_pick_photo">Fon rasmini tanlash</string>
+    <string name="wallpaper_use_night_sky">Tungi osmondan foydalanish</string>
+    <string name="wallpaper_photo_saved">Fon rasmi saqlandi</string>
+    <string name="wallpaper_photo_failed">Rasmni ochib boʻlmadi</string>
+    <string name="wallpaper_manual_hint">Fon rasmi ekranini ochib boʻlmadi. Bosh ekranni bosib turing, Fon rasmi, soʻng Jonli fon rasmlari’ni bosing va Snow Screen’ni tanlang.</string>
+</resources>

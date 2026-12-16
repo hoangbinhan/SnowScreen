@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_app_description">Κοινοποίηση εφαρμογής</string>
+    <string name="share_app_chooser_title">Κοινοποίηση του Snow Screen</string>
+    <string name="share_app_message">❄️ Χιόνι πέφτει σε όλη την οθόνη του τηλεφώνου, ακόμα και πάνω από άλλες εφαρμογές! Δοκίμασε το Snow Screen: %1$s</string>
+</resources>

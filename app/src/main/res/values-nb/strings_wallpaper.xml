@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Snøfall på startskjermen og låseskjermen.</string>
+    <string name="wallpaper_title">🖼️ Levende bakgrunn</string>
+    <string name="wallpaper_subtitle_free">Snø på start- og låseskjermen, selv når overlegget er av. Pro legger til dine former, farger og 3D.</string>
+    <string name="wallpaper_subtitle_pro">Snø på start- og låseskjermen, selv når overlegget er av, med dine Pro-former, farger og 3D.</string>
+    <string name="wallpaper_set_button">Angi snøbakgrunn</string>
+    <string name="wallpaper_pick_photo">Velg bakgrunnsbilde</string>
+    <string name="wallpaper_use_night_sky">Bruk nattehimmel</string>
+    <string name="wallpaper_photo_saved">Bakgrunnsbildet er lagret</string>
+    <string name="wallpaper_photo_failed">Kunne ikke åpne bildet</string>
+    <string name="wallpaper_manual_hint">Kunne ikke åpne bakgrunnsskjermen. Trykk lenge på startskjermen, trykk på Bakgrunn, deretter Levende bakgrunner, og velg Snow Screen.</string>
+</resources>

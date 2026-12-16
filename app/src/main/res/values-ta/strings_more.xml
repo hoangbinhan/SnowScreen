@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">பனிக் குவியல்</string>
+    <string name="physics_pile_subtitle">திரையின் அடியில் பனி சேர்கிறது</string>
+    <string name="pro_feature_snow_pile">திரையின் அடியில் குவியும் பனி</string>
+    <string name="how_to_button">பயன்படுத்தும் முறை</string>
+    <string name="how_to_title">Snow Screen-ஐ எப்படிப் பயன்படுத்துவது</string>
+    <string name="how_to_step_start_title">பனியைத் தொடங்குங்கள்</string>
+    <string name="how_to_step_start_body">\"%1$s\" என்பதைத் தட்டுங்கள். முதல் முறை, பிற ஆப்ஸின் மேல் காட்ட Snow Screen-ஐ அனுமதியுங்கள்.</string>
+    <string name="how_to_step_style_title">உங்கள் பனியைத் தேர்ந்தெடுங்கள்</string>
+    <string name="how_to_step_style_body">ஒரு முன்னமைவைத் தேர்ந்தெடுங்கள் அல்லது பனித்துகள் வடிவங்களை இயக்கி முடக்குங்கள். மாற்றங்கள் உடனே தெரியும்.</string>
+    <string name="how_to_step_control_title">எப்போது வேண்டுமானாலும் இடைநிறுத்துங்கள் அல்லது நிறுத்துங்கள்</string>
+    <string name="how_to_step_control_body">அறிவிப்பின் பொத்தான்களைப் பயன்படுத்துங்கள் அல்லது விரைவு அமைப்புகளில் \"%1$s\" டைலைச் சேருங்கள்.</string>
+    <string name="how_to_step_wallpaper_title">பூட்டுத் திரையில் பனி</string>
+    <string name="how_to_step_wallpaper_body">Android பூட்டுத் திரையில் மேலடுக்குகளை மறைக்கிறது. அங்கும் முகப்புத் திரையிலும் பனியைப் பார்க்க \"%1$s\" என்பதைத் தட்டுங்கள், விரும்பினால் உங்கள் சொந்தப் படத்தின் மேல்.</string>
+    <string name="how_to_step_pro_title">மேலும் திறங்கள்</string>
+    <string name="how_to_step_pro_body">Pro எல்லாவற்றையும் திறக்கும், ஸ்லைடர்கள் மற்றும் தனிப்பயன் நிறங்கள் உட்பட. %1$s முயல ஒரு சிறிய விளம்பரத்தைப் பாருங்கள்.</string>
+    <string name="how_to_done">புரிந்தது</string>
+    <string name="language_button">மொழி</string>
+    <string name="language_picker_title">மொழியைத் தேர்ந்தெடுங்கள்</string>
+    <string name="language_system_default">ஃபோன் மொழி</string>
+    <string name="language_confirm">தொடர்க</string>
+</resources>

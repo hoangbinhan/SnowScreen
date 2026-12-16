@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_label">Snow Screen</string>
+    <string name="wallpaper_description">Үндсэн болон түгжээтэй дэлгэц дээр цас орно.</string>
+    <string name="wallpaper_title">🖼️ Хөдөлгөөнт дэлгэцийн зураг</string>
+    <string name="wallpaper_subtitle_free">Давхарга унтарсан ч үндсэн болон түгжээтэй дэлгэц дээр цас. Pro таны хэлбэр, өнгө, 3D-г нэмнэ.</string>
+    <string name="wallpaper_subtitle_pro">Давхарга унтарсан ч үндсэн болон түгжээтэй дэлгэц дээр цас, таны Pro хэлбэр, өнгө, 3D-тэй.</string>
+    <string name="wallpaper_set_button">Цасан дэлгэцийн зураг тавих</string>
+    <string name="wallpaper_pick_photo">Арын зураг сонгох</string>
+    <string name="wallpaper_use_night_sky">Шөнийн тэнгэр ашиглах</string>
+    <string name="wallpaper_photo_saved">Арын зураг хадгалагдлаа</string>
+    <string name="wallpaper_photo_failed">Зургийг нээж чадсангүй</string>
+    <string name="wallpaper_manual_hint">Дэлгэцийн зургийн цонхыг нээж чадсангүй. Үндсэн дэлгэцийг удаан дарж, Дэлгэцийн зураг, дараа нь Хөдөлгөөнт зураг дээр дараад Snow Screen-ийг сонгоно уу.</string>
+</resources>

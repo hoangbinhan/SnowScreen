@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">انباشت برف</string>
+    <string name="physics_pile_subtitle">برف پایین صفحه جمع می‌شود</string>
+    <string name="pro_feature_snow_pile">برفی که پایین صفحه انباشته می‌شود</string>
+    <string name="how_to_button">راهنمای استفاده</string>
+    <string name="how_to_title">چطور از Snow Screen استفاده کنیم</string>
+    <string name="how_to_step_start_title">برف را شروع کن</string>
+    <string name="how_to_step_start_body">روی «%1$s» بزن. بار اول به Snow Screen اجازه نمایش روی برنامه‌های دیگر را بده.</string>
+    <string name="how_to_step_style_title">برفت را انتخاب کن</string>
+    <string name="how_to_step_style_body">یک پیش‌تنظیم انتخاب کن یا شکل‌های دانه برف را روشن و خاموش کن. تغییرات فوراً دیده می‌شوند.</string>
+    <string name="how_to_step_control_title">هر وقت خواستی مکث یا توقف کن</string>
+    <string name="how_to_step_control_body">از دکمه‌های اعلان استفاده کن یا کاشی «%1$s» را به تنظیمات سریع اضافه کن.</string>
+    <string name="how_to_step_wallpaper_title">برف روی صفحه قفل</string>
+    <string name="how_to_step_wallpaper_body">Android نمایش روی صفحه را در صفحه قفل پنهان می‌کند. روی «%1$s» بزن تا برف را آنجا و روی صفحه اصلی ببینی، اگر خواستی روی عکس خودت.</string>
+    <string name="how_to_step_pro_title">بیشتر باز کن</string>
+    <string name="how_to_step_pro_body">Pro همه‌چیز را باز می‌کند، از جمله لغزنده‌ها و رنگ‌های دلخواه. یک تبلیغ کوتاه ببین تا %1$s را امتحان کنی.</string>
+    <string name="how_to_done">فهمیدم</string>
+    <string name="language_button">زبان</string>
+    <string name="language_picker_title">زبان را انتخاب کن</string>
+    <string name="language_system_default">زبان گوشی</string>
+    <string name="language_confirm">ادامه</string>
+</resources>

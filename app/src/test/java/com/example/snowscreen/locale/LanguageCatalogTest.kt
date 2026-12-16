@@ -18,12 +18,19 @@ class LanguageCatalogTest {
         assertEquals("vi", LanguageCatalog.match(Locale.forLanguageTag("vi-VN"))?.tag)
         assertEquals("ru", LanguageCatalog.match(Locale.forLanguageTag("ru-KZ"))?.tag)
         assertEquals("ro", LanguageCatalog.match(Locale.forLanguageTag("ro-MD"))?.tag)
-        assertEquals("pt-BR", LanguageCatalog.match(Locale.forLanguageTag("pt-PT"))?.tag)
+        assertEquals("pt-PT", LanguageCatalog.match(Locale.forLanguageTag("pt-PT"))?.tag)
+        assertEquals("pt-BR", LanguageCatalog.match(Locale.forLanguageTag("pt-BR"))?.tag)
+        assertEquals("pt-BR", LanguageCatalog.match(Locale.forLanguageTag("pt-AO"))?.tag)
+        assertEquals("he", LanguageCatalog.match(Locale("iw", "IL"))?.tag)
+        assertEquals("nb", LanguageCatalog.match(Locale("no", "NO"))?.tag)
+        assertEquals("fi", LanguageCatalog.match(Locale.forLanguageTag("fi-FI"))?.tag)
+        assertEquals("sv", LanguageCatalog.match(Locale.forLanguageTag("sv-FI"))?.tag)
+        assertEquals("sw", LanguageCatalog.match(Locale.forLanguageTag("sw-KE"))?.tag)
         assertEquals("id", LanguageCatalog.match(Locale("in", "ID"))?.tag)
         assertEquals("zh-TW", LanguageCatalog.match(Locale.forLanguageTag("zh-Hant-HK"))?.tag)
         assertEquals("zh-TW", LanguageCatalog.match(Locale.forLanguageTag("zh-TW"))?.tag)
         assertEquals("zh-CN", LanguageCatalog.match(Locale.forLanguageTag("zh-Hans-SG"))?.tag)
-        assertNull(LanguageCatalog.match(Locale.forLanguageTag("sw-KE")))
+        assertNull(LanguageCatalog.match(Locale.forLanguageTag("yo-NG")))
         assertNull(LanguageCatalog.match(null))
     }
 
@@ -31,6 +38,38 @@ class LanguageCatalogTest {
     fun everyChoiceMatchesItself() {
         LanguageCatalog.all.forEach {
             assertEquals(it.tag, LanguageCatalog.match(Locale.forLanguageTag(it.tag))?.tag)
+        }
+    }
+
+    @Test
+    fun snowyMarketsComeFirst() {
+        val tags = LanguageCatalog.all.map { it.tag }
+        assertEquals(listOf("ru", "uk", "kk", "be", "ky"), tags.take(5))
+        assertEquals(tags.size, tags.toSet().size)
+        // Every snowy-country language sits above the big languages of warm places.
+        val lastSnowy = listOf("fi", "sv", "nb", "is", "et", "ja", "ko", "mn").maxOf { tags.indexOf(it) }
+        val firstWarm = listOf("es", "pt-BR", "hi", "ar", "id", "vi", "th").minOf { tags.indexOf(it) }
+        assertTrue(lastSnowy < firstWarm)
+    }
+
+    @Test
+    fun pickerPutsThePhoneLanguageFirst() {
+        val vietnamese = LanguageCatalog.match(Locale.forLanguageTag("vi-VN"))
+        val order = LanguageCatalog.pickerOrder(vietnamese)
+        assertEquals("vi", order.first().tag)
+        assertEquals(LanguageCatalog.all.size, order.size)
+        assertEquals(LanguageCatalog.all.toSet(), order.toSet())
+        assertEquals(LanguageCatalog.all, LanguageCatalog.pickerOrder(null))
+        assertEquals(LanguageCatalog.all, LanguageCatalog.pickerOrder(LanguageCatalog.all.first()))
+    }
+
+    @Test
+    fun everyTranslationHasEveryString() {
+        val english = stringNames(File(resDir, "values"))
+        LanguageCatalog.all.filter { it.tag != "en" }.forEach { language ->
+            val folder = File(resDir, "values-" + resourceQualifier(language.tag))
+            val missing = english - stringNames(folder)
+            assertTrue("${folder.name} is missing $missing", missing.isEmpty())
         }
     }
 
@@ -57,10 +96,15 @@ class LanguageCatalogTest {
         assertTrue(Regex("""language\s*\{\s*enableSplit\s*=\s*false""").containsMatchIn(gradle))
     }
 
-    /** "pt-BR" -> "pt-rBR", "id" -> "in" (Android still names the Indonesian folder "in"). */
+    private fun stringNames(folder: File): Set<String> =
+        folder.listFiles { f -> f.name.endsWith(".xml") }.orEmpty().flatMap { file ->
+            Regex("""<string\s+name="([^"]+)"""").findAll(file.readText()).map { it.groupValues[1] }.toList()
+        }.toSet()
+
+    /** "pt-BR" -> "pt-rBR"; Android still names the Indonesian folder "in" and the Hebrew one "iw". */
     private fun resourceQualifier(tag: String): String {
         val parts = tag.split('-')
-        val lang = if (parts[0] == "id") "in" else parts[0]
+        val lang = when (parts[0]) { "id" -> "in"; "he" -> "iw"; else -> parts[0] }
         return if (parts.size > 1) "$lang-r${parts[1]}" else lang
     }
 }

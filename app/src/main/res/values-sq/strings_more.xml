@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Grumbullimi i borës</string>
+    <string name="physics_pile_subtitle">Bora mblidhet në fund të ekranit</string>
+    <string name="pro_feature_snow_pile">Borë që grumbullohet në fund të ekranit</string>
+    <string name="how_to_button">Si përdoret</string>
+    <string name="how_to_title">Si të përdorësh Snow Screen</string>
+    <string name="how_to_step_start_title">Nis borën</string>
+    <string name="how_to_step_start_body">Prek \"%1$s\". Herën e parë, lejo Snow Screen të shfaqet mbi aplikacionet e tjera.</string>
+    <string name="how_to_step_style_title">Zgjidh borën tënde</string>
+    <string name="how_to_step_style_body">Zgjidh një paracaktim ose aktivizo e çaktivizo format e flokeve. Ndryshimet duken menjëherë.</string>
+    <string name="how_to_step_control_title">Pauzo ose ndalo kur të duash</string>
+    <string name="how_to_step_control_body">Përdor butonat e njoftimit ose shto pllakëzën \"%1$s\" te Cilësimet e shpejta.</string>
+    <string name="how_to_step_wallpaper_title">Borë në ekranin e kyçjes</string>
+    <string name="how_to_step_wallpaper_body">Android i fsheh mbivendosjet në ekranin e kyçjes. Prek \"%1$s\" për të parë borë atje dhe në ekranin bazë, nëse do mbi foton tënde.</string>
+    <string name="how_to_step_pro_title">Zhblloko më shumë</string>
+    <string name="how_to_step_pro_body">Pro zhbllokon gjithçka, përfshirë rrëshqitësit dhe ngjyrat e personalizuara. Shiko një reklamë të shkurtër për të provuar %1$s.</string>
+    <string name="how_to_done">E kuptova</string>
+    <string name="language_button">Gjuha</string>
+    <string name="language_picker_title">Zgjidh gjuhën</string>
+    <string name="language_system_default">Gjuha e telefonit</string>
+    <string name="language_confirm">Vazhdo</string>
+</resources>

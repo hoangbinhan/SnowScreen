@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Snö som samlas</string>
+    <string name="physics_pile_subtitle">Snön samlas längst ner på skärmen</string>
+    <string name="pro_feature_snow_pile">Snö som samlas längst ner på skärmen</string>
+    <string name="how_to_button">Så använder du</string>
+    <string name="how_to_title">Så använder du Snow Screen</string>
+    <string name="how_to_step_start_title">Starta snön</string>
+    <string name="how_to_step_start_body">Tryck på ”%1$s”. Första gången tillåter du Snow Screen att visas över andra appar.</string>
+    <string name="how_to_step_style_title">Välj din snö</string>
+    <string name="how_to_step_style_body">Välj ett förval eller slå på och av snöflingeformer. Ändringar syns direkt.</string>
+    <string name="how_to_step_control_title">Pausa eller stoppa när du vill</string>
+    <string name="how_to_step_control_body">Använd knapparna i aviseringen eller lägg till rutan ”%1$s” i snabbinställningarna.</string>
+    <string name="how_to_step_wallpaper_title">Snö på låsskärmen</string>
+    <string name="how_to_step_wallpaper_body">Android döljer överlägget på låsskärmen. Tryck på ”%1$s” för att se snö där och på startskärmen, gärna över ett eget foto.</string>
+    <string name="how_to_step_pro_title">Lås upp mer</string>
+    <string name="how_to_step_pro_body">Pro låser upp allt, även reglagen och egna färger. Titta på en kort annons för att prova %1$s.</string>
+    <string name="how_to_done">Uppfattat</string>
+    <string name="language_button">Språk</string>
+    <string name="language_picker_title">Välj ditt språk</string>
+    <string name="language_system_default">Telefonens språk</string>
+    <string name="language_confirm">Fortsätt</string>
+</resources>

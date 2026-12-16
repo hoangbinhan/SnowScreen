@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="physics_pile_title">Acumulació de neu</string>
+    <string name="physics_pile_subtitle">La neu s\'acumula a la part inferior de la pantalla</string>
+    <string name="pro_feature_snow_pile">Neu que s\'acumula a la part inferior de la pantalla</string>
+    <string name="how_to_button">Com s\'utilitza</string>
+    <string name="how_to_title">Com s\'utilitza Snow Screen</string>
+    <string name="how_to_step_start_title">Inicia la neu</string>
+    <string name="how_to_step_start_body">Toca «%1$s». La primera vegada, permet que Snow Screen es mostri sobre altres aplicacions.</string>
+    <string name="how_to_step_style_title">Tria la teva neu</string>
+    <string name="how_to_step_style_body">Tria un predefinit o activa i desactiva formes de floc. Els canvis es veuen a l\'instant.</string>
+    <string name="how_to_step_control_title">Posa en pausa o atura quan vulguis</string>
+    <string name="how_to_step_control_body">Fes servir els botons de la notificació o afegeix la icona «%1$s» a la Configuració ràpida.</string>
+    <string name="how_to_step_wallpaper_title">Neu a la pantalla de bloqueig</string>
+    <string name="how_to_step_wallpaper_body">Android amaga les superposicions a la pantalla de bloqueig. Toca «%1$s» per veure-hi neu i també a la pantalla d\'inici, si vols sobre una foto teva.</string>
+    <string name="how_to_step_pro_title">Desbloqueja\'n més</string>
+    <string name="how_to_step_pro_body">Pro ho desbloqueja tot, inclosos els controls lliscants i els colors personalitzats. Mira un anunci curt per provar %1$s.</string>
+    <string name="how_to_done">Entesos</string>
+    <string name="language_button">Idioma</string>
+    <string name="language_picker_title">Tria l\'idioma</string>
+    <string name="language_system_default">Idioma del mòbil</string>
+    <string name="language_confirm">Continua</string>
+</resources>
